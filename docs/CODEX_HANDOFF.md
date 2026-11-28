@@ -31,7 +31,7 @@ Branch `feat/catalogue-search-deadlines`, based on `feat/personal-scholarship-tr
 - "Add to my tracker" uses the existing tracker routes; no tracker backend change. Copied: title, scheme (as provider), official URL, cycle, intake year, destinations, degrees, funding (unknown category omitted), deadline note (as "Dates as stated"), and the deadline as an official deadline with no time or zone. Not copied: opening date, application URL, fields of study, description, call status.
 - No scholarship facts or `last_checked` values changed. All 12 local records still have the three new fields empty.
 
-Verified: one head, `alembic check` clean; migration upgrade, downgrade and upgrade on a throwaway database; 24 importer tests; PostgreSQL integration test on a throwaway database; all three data files preview as unchanged (12 records); frontend build and lint; catalogue and tracker reads and 422 responses on the local database. A scripted headless Edge click-through (30 checks) ran against a throwaway database with fake `[TEST]` records; the script was temporary and is not in the repository. The owner's own browser walkthrough is still pending.
+Verified: one head, `alembic check` clean; migration upgrade, downgrade and upgrade on a throwaway database; 24 importer tests; PostgreSQL integration test on a throwaway database; all three data files preview as unchanged (12 records); frontend build and lint; catalogue and tracker reads and 422 responses on the local database. A scripted headless Edge click-through (30 checks) ran against a throwaway database with fake `[TEST]` records; the script was temporary and is not in the repository. The owner then did a browser walkthrough and reported that it works.
 
 Open items:
 
@@ -45,4 +45,4 @@ Open items:
 - `intake.py` and `test_intake.py`, behind the build plan's "12 mocked intake checks", are not in Git history; only compiled leftovers remain. Not recreated.
 - The duplicate check now applies when the cycle is blank (0 affected records on 28 November). Follow up with a test.
 - The details view can still show saved source evidence, but no screen creates it. "Back to applications" discards unsaved edits without warning.
-- `README.md` is empty. The owner's browser walkthrough is not done.
+- `README.md` is empty.
