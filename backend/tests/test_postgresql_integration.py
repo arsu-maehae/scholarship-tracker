@@ -11,6 +11,7 @@ from unittest.mock import patch
 from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
+from fastapi.testclient import TestClient
 from sqlalchemy import inspect, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -23,12 +24,13 @@ from import_catalogue_json import load_catalogue, run_import, validate_document
 from models import Scholarship, ScholarshipScheme
 import catalogue
 import tracker
+from main import app as api_app
 
 # Fixed "today" for deadline checks, so the results never depend on the clock.
 TODAY = date(2030, 6, 15)
 
 SEARCH_DEFAULTS = dict(
-    country=None, degree=None, field=None, include_unknown_fields=False, funding=None,
+    q=None, country=None, degree=None, field=None, include_unknown_fields=False, funding=None,
     scheme=None, intake_year=None, closing_within_days=None, hide_past_deadlines=False,
     sort="relevance", limit=20, offset=0,
 )
@@ -105,6 +107,7 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.assertEqual(tracker.list_applications()[0]['notes'], 'Private test note')
 
         self.check_catalogue_deadlines()
+        self.check_http_api()
 
     def check_head_schema(self):
         head = ScriptDirectory.from_config(Config("alembic.ini")).get_current_head()
@@ -209,6 +212,107 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         before = datetime.now(bangkok).date()
         actual = catalogue.bangkok_today()
         self.assertIn(actual, {before, datetime.now(bangkok).date()})
+
+    def check_http_api(self):
+        """The real routes over HTTP: keyword search, detail, bad parameters, tracker."""
+        with Session(engine) as session, session.begin():
+            session.add(ScholarshipScheme(name="Chevening [TEST]", slug="chevening-test"))
+            session.add(ScholarshipScheme(name="Plain [TEST]", slug="plain-test"))
+
+        def record(key, scheme, title, **extra):
+            return {
+                "source_key": "test:" + key, "scheme_slug": scheme, "title": title,
+                "cycle": "2030", "review_state": "published", "last_checked": "2026-01-01",
+                "official_url": f"https://example.org/{key}",
+            } | extra
+
+        # Order matters: ids follow it, and the tie-break checks rely on that.
+        records = [
+            record("chev-title", "chevening-test", "Leadership award"),
+            record("chev-notes", "chevening-test", "Second award",
+                   funding_notes="Covers leadership training."),
+            record("chev-other", "chevening-test", "Science award",
+                   description="Marine research."),
+            record("q-desc", "plain-test", "General grant", description="Mentions quokka once.",
+                   application_deadline="2030-07-01", countries=["FI"]),
+            record("q-title", "plain-test", "Quokka grant", application_deadline="2030-08-01"),
+            record("q-desc-ai", "plain-test", "Other grant", description="Mentions quokka once.",
+                   fields_of_study=["ai"]),
+            *[record("q-" + state, "plain-test", "Quokka hidden " + state, review_state=state)
+              for state in ("draft", "needs_review", "archived")],
+        ]
+        clean = validate_document({"schema_version": 1, "scholarships": records})
+        run_import(engine, clean, apply=True, output=lambda _: None)
+        with Session(engine) as session:
+            ids = {row.source_key.removeprefix("test:"): row.id
+                   for row in session.scalars(select(Scholarship)) if row.source_key}
+        names = {value: key for key, value in ids.items()}
+
+        # The tracker only answers local callers, so the client presents itself as one.
+        client = TestClient(api_app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000))
+
+        def found(**params):
+            response = client.get("/api/scholarships", params={"limit": 100} | params)
+            self.assertEqual(response.status_code, 200, response.text)
+            body = response.json()
+            self.assertEqual(body["total"], len(body["items"]))
+            return [names[item["id"]] for item in body["items"]]
+
+        # Words split across the two tables: scheme name plus title or funding notes.
+        self.assertEqual(set(found(q="chevening leadership", scheme="chevening-test")),
+                         {"chev-title", "chev-notes"})
+        self.assertEqual(found(q="chevening marine"), ["chev-other"])
+        # -word excludes, whether the word is in the scholarship or the scheme name.
+        self.assertEqual(found(q="chevening -leadership", scheme="chevening-test"), ["chev-other"])
+        self.assertEqual(found(q="award -chevening", scheme="chevening-test"), [])
+        without = found(q="-chevening")
+        self.assertIn("q-title", without)
+        self.assertFalse({"chev-title", "chev-notes", "chev-other"} & set(without))
+        self.assertEqual(found(q='"leadership training"'), ["chev-notes"])
+        self.assertEqual(found(q='"training leadership"'), [])
+
+        # Ranking: a title match beats description matches; equal ranks fall back to id.
+        self.assertEqual(found(q="quokka"), ["q-title", "q-desc", "q-desc-ai"])
+        self.assertEqual(found(q="  quokkas  "), ["q-title", "q-desc", "q-desc-ai"])
+        # Text rank comes first, then the exact field match, then id.
+        self.assertEqual(found(q="quokka", field="ai", include_unknown_fields=True),
+                         ["q-title", "q-desc-ai", "q-desc"])
+        self.assertEqual(found(q="quokka", field="ai"), ["q-desc-ai"])
+        self.assertEqual(found(q="quokka", country="FI"), ["q-desc"])
+        self.assertEqual(found(q="quokka", scheme="chevening-test"), [])
+        with patch.object(catalogue, "bangkok_today", return_value=TODAY):
+            self.assertEqual(found(q="quokka", sort="deadline"),
+                             ["q-desc", "q-title", "q-desc-ai"])
+        page = client.get("/api/scholarships", params={"q": "quokka", "limit": 1, "offset": 1}).json()
+        self.assertEqual((page["total"], [names[i["id"]] for i in page["items"]]), (3, ["q-desc"]))
+        self.assertNotIn("description", page["items"][0])
+
+        detail = client.get(f"/api/scholarships/{ids['q-desc']}")
+        self.assertEqual(detail.status_code, 200)
+        self.assertEqual(set(detail.json()), set(page["items"][0]) | {"description"})
+        self.assertEqual(detail.json()["description"], "Mentions quokka once.")
+        self.assertEqual(detail.json(), page["items"][0] | {"description": "Mentions quokka once."})
+
+        hidden = [ids["q-draft"], ids["q-needs_review"], ids["q-archived"], 999999]
+        for scholarship_id in hidden:
+            response = client.get(f"/api/scholarships/{scholarship_id}")
+            self.assertEqual((response.status_code, response.json()),
+                             (404, {"detail": "This scholarship is not in the public catalogue"}))
+
+        for query in ({"q": ""}, {"q": "   "}, {"q": "a" * 201}, {"q": "a\x00b"},
+                      {"degree": "diploma"}, {"country": "GBR"}, {"sort": "title"},
+                      {"limit": 0}, {"offset": -1}, {"closing_within_days": 366}, {"field": "  "}):
+            self.assertEqual(client.get("/api/scholarships", params=query).status_code, 422, query)
+        # The length limit applies after trimming.
+        self.assertEqual(found(q=" " + "a" * 200 + " "), [])
+        for path in ("abc", "0", "2147483648"):
+            self.assertEqual(client.get(f"/api/scholarships/{path}").status_code, 422, path)
+
+        applications = client.get("/api/applications")
+        self.assertEqual(applications.status_code, 200)
+        self.assertEqual([row["title"] for row in applications.json()], ["Test application"])
+        # A caller that is not local is still refused.
+        self.assertEqual(TestClient(api_app).get("/api/applications").status_code, 403)
 
     @classmethod
     def tearDownClass(cls):
