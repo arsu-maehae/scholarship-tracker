@@ -5,6 +5,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     String,
     Text,
     func,
@@ -43,6 +44,11 @@ class Scholarship(Base):
             "('draft', 'needs_review', 'published', 'archived')",
             name="ck_scholarships_review_state",
         ),
+        CheckConstraint(
+            "application_opens <= application_deadline",
+            name="ck_scholarships_application_dates",
+        ),
+        Index("ix_scholarships_application_deadline", "application_deadline"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -84,6 +90,11 @@ class Scholarship(Base):
 
     official_url: Mapped[str | None] = mapped_column(Text)
     last_checked: Mapped[date | None] = mapped_column(Date)
+
+    # None means not confirmed. The deadline's time zone belongs in the note.
+    application_opens: Mapped[date | None] = mapped_column(Date)
+    application_deadline: Mapped[date | None] = mapped_column(Date)
+    deadline_note: Mapped[str | None] = mapped_column(Text)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
