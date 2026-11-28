@@ -1,0 +1,224 @@
+"""Safely fetch public HTTPS scholarship pages.
+
+Ported from the restart worktree (caec967). Each host is resolved and checked here,
+and the connection goes to a checked address, so a DNS answer cannot change between
+the check and the request. Every redirect is checked the same way.
+"""
+from contextlib import nullcontext
+from dataclasses import dataclass
+import http.client
+import ipaddress
+import queue
+import socket
+import ssl
+import threading
+import time
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit
+
+USER_AGENT = "ScholarshipTracker/1.0 (+https://github.com/arsu-maehae/scholarship-tracker)"
+MAX_BYTES = 1_048_576
+MAX_REDIRECTS = 3
+TOTAL_TIMEOUT = 15
+CONNECT_TIMEOUT = 5  # per address, so one dead address cannot use the whole budget
+READ_TIMEOUT = 8
+# Characters left as they are when a path or query is percent-encoded.
+URL_SAFE = "/%:@!$&'()*+,;=-._~?"
+
+
+class FetchError(Exception):
+    """A page that was not retrieved, with whatever the server did tell us."""
+
+    def __init__(self, message, *, status=None, final_url=None, content_type=None):
+        super().__init__(message)
+        self.status = status
+        self.final_url = final_url
+        self.content_type = content_type
+
+
+@dataclass
+class Page:
+    status: int
+    final_url: str
+    content_type: str
+    charset: str | None
+    body: bytes
+
+
+def normalize_public_https_url(value):
+    if not isinstance(value, str) or not value or len(value) > 2048 or any(c.isspace() or ord(c) < 32 for c in value):
+        raise FetchError("Enter a valid public HTTPS URL.")
+    try:
+        parsed = urlsplit(value)
+        host = parsed.hostname
+        if parsed.scheme.lower() != "https" or not host or parsed.username is not None or parsed.password is not None or parsed.port not in (None, 443):
+            raise ValueError()
+        try:
+            address = ipaddress.ip_address(host)
+        except ValueError:
+            host = host.encode("idna").decode("ascii").lower().rstrip(".")
+            if len(host) > 253 or "." not in host or host.endswith((".local", ".localhost", ".internal")):
+                raise ValueError()
+        else:
+            if not is_public(address):
+                raise ValueError()
+            host = address.compressed
+            if address.version == 6:
+                host = "[" + host + "]"
+        # Percent-encode non-ASCII (for example Thai) paths; existing escapes stay.
+        path = quote(parsed.path or "/", safe=URL_SAFE)
+        return urlunsplit(("https", host, path, quote(parsed.query, safe=URL_SAFE), ""))
+    except (ValueError, UnicodeError):
+        raise FetchError("Enter a public HTTPS URL without credentials or a custom port.") from None
+
+
+def is_public(address):
+    """True only for an ordinary public unicast address."""
+    ip = ipaddress.ip_address(address)
+    # An IPv6 address can carry an IPv4 destination; that one must be public too.
+    for inner in (getattr(ip, "ipv4_mapped", None), getattr(ip, "sixtofour", None)):
+        if inner is not None and not is_public(inner):
+            return False
+    return (ip.is_global and not ip.is_multicast and not ip.is_reserved
+            and not getattr(ip, "is_site_local", False))
+
+
+def resolve_public(host):
+    """Every address of the host, IPv4 first; refuse the host if any is not public."""
+    result = queue.Queue(maxsize=1)
+
+    def resolve():
+        try:
+            result.put(socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM))
+        except (OSError, UnicodeError):
+            result.put(None)
+
+    threading.Thread(target=resolve, daemon=True).start()
+    try:
+        entries = result.get(timeout=4)
+    except queue.Empty:
+        raise FetchError("DNS lookup timed out.") from None
+    if not entries:
+        raise FetchError("Could not resolve the host.")
+    addresses = list(dict.fromkeys(entry[4][0] for entry in entries))
+    if not all(is_public(address) for address in addresses):
+        raise FetchError("The host resolved to a non-public address.")
+    # Stable sort: the resolver's order is kept within each family. IPv4 goes first
+    # because some networks, GitHub-hosted runners among them, have no IPv6 route.
+    return sorted(addresses, key=lambda address: ipaddress.ip_address(address).version)
+
+
+class PinnedHTTPS(http.client.HTTPSConnection):
+    """HTTPS to already-checked addresses, trying each until one connects."""
+
+    def __init__(self, hostname, addresses, deadline):
+        self.tls = ssl.create_default_context()
+        super().__init__(hostname, 443, timeout=READ_TIMEOUT, context=self.tls)
+        self.addresses = addresses
+        self.deadline = deadline
+
+    def connect(self):
+        failure = TimeoutError("no time left to connect")
+        for address in self.addresses:
+            remaining = self.deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            try:
+                raw = socket.create_connection((address, 443), min(CONNECT_TIMEOUT, remaining))
+                try:
+                    # The certificate is still checked against the host name.
+                    self.sock = self.tls.wrap_socket(raw, server_hostname=self.host)
+                except BaseException:
+                    raw.close()
+                    raise
+                self.sock.settimeout(min(READ_TIMEOUT, remaining))
+                return
+            except OSError as error:
+                failure = error
+        raise failure
+
+
+def _read_body(response, connection, deadline):
+    if response.headers.get("Content-Encoding", "identity").lower() != "identity":
+        raise FetchError("Compressed responses are not supported.")
+    content_length = response.headers.get("Content-Length")
+    try:
+        if content_length and int(content_length) > MAX_BYTES:
+            raise FetchError("The page exceeds the 1 MB size limit.")
+    except ValueError:
+        raise FetchError("The server sent an invalid content length.") from None
+    chunks, size = [], 0
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise FetchError("The fetch timed out.")
+        if connection.sock is not None:
+            connection.sock.settimeout(min(READ_TIMEOUT, remaining))
+        chunk = response.read1(min(8192, MAX_BYTES + 1 - size))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        size += len(chunk)
+        if size > MAX_BYTES:
+            raise FetchError("The page exceeds the 1 MB size limit.")
+    # A cut-off page must not be stored, or it would look like a page that changed.
+    if getattr(response, "length", None):
+        raise FetchError("The connection closed before the whole page arrived.")
+    return b"".join(chunks)
+
+
+def fetch(url, *, accept=("text/html",), gate=lambda _: nullcontext()):
+    """GET one page. accept=None allows any content type.
+
+    gate(url) wraps every request, redirects included; it may wait or raise
+    FetchError. Time spent entering the gate does not count against the timeout.
+    """
+    deadline = time.monotonic() + TOTAL_TIMEOUT
+    current = normalize_public_https_url(url)
+    visited = set()
+    for redirect_count in range(MAX_REDIRECTS + 1):
+        if current in visited:
+            raise FetchError("Redirect loop.", final_url=current)
+        visited.add(current)
+        parsed = urlsplit(current)
+        status = content_type = None
+        waiting_since = time.monotonic()
+        try:
+            with gate(current):
+                deadline += time.monotonic() - waiting_since
+                addresses = resolve_public(parsed.hostname)
+                connection = PinnedHTTPS(parsed.hostname, addresses, deadline)
+                try:
+                    path = parsed.path + (("?" + parsed.query) if parsed.query else "")
+                    connection.request("GET", path, headers={
+                        "Accept": ", ".join(accept) if accept else "*/*",
+                        "Accept-Encoding": "identity",
+                        "User-Agent": USER_AGENT,
+                    })
+                    response = connection.getresponse()
+                    status = response.status
+                    content_type = response.headers.get_content_type()
+                    if status in (301, 302, 303, 307, 308):
+                        location = response.headers.get("Location")
+                        if not location:
+                            raise FetchError("Redirect without a destination.")
+                        if redirect_count == MAX_REDIRECTS:
+                            raise FetchError("Too many redirects.")
+                        current = normalize_public_https_url(urljoin(current, location))
+                        continue
+                    if status != 200:
+                        raise FetchError(f"HTTP {status}.")
+                    if accept and content_type not in accept:
+                        raise FetchError(f"Unsupported content type: {content_type}.")
+                    body = _read_body(response, connection, deadline)
+                    return Page(status, current, content_type, response.headers.get_content_charset(), body)
+                finally:
+                    connection.close()
+        except FetchError as error:
+            error.status = error.status or status
+            error.final_url = error.final_url or current
+            error.content_type = error.content_type or content_type
+            raise
+        except (OSError, ValueError, LookupError, http.client.HTTPException) as error:
+            raise FetchError(f"Could not retrieve the page ({type(error).__name__}).",
+                             status=status, final_url=current, content_type=content_type) from None
+    raise FetchError("Too many redirects.", final_url=current)
