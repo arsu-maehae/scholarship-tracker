@@ -1,5 +1,5 @@
-﻿import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+﻿import { useEffect, useImperativeHandle, useState } from 'react'
+import type { FormEvent, Ref } from 'react'
 import { api } from './api'
 
 type Task = { id:number; title:string; due_date:string|null; completed:boolean }
@@ -11,26 +11,37 @@ const empty:Draft = {title:'',provider:'',source_url:'',cycle:'',programme:'',in
 const facts = [['programme','Study programme'],['intake','Intake'],['destination','Study destination'],['degree','Degree'],['funding','Funding and costs'],['eligibility','Eligibility'],['english','English requirements'],['deadline_details','Dates as stated'],['documents','Documents'],['application_steps','Application steps'],['obligations','Obligations']] as const
 const statuses = ['researching','preparing','submitted','result_received','withdrawn']
 const label = (s:string) => s.replaceAll('_',' ').replace(/^./, c=>c.toUpperCase())
-export default function Tracker(){
+export type TrackerHandle = { open:(id:number)=>void }
+// Compares the editable fields only, treating an empty box and a missing value alike.
+const comparable = (draft:Draft) => JSON.stringify((Object.keys(empty) as (keyof Draft)[]).map(key=>draft[key]||''))
+export default function Tracker({ref,active}:{ref:Ref<TrackerHandle>;active:boolean}){
   const [items,setItems]=useState<Application[]>([]), [archived,setArchived]=useState(false), [search,setSearch]=useState(''), [status,setStatus]=useState('')
   const [editing,setEditing]=useState<number|null>(null), [draft,setDraft]=useState<Draft|null>(null), [error,setError]=useState(''), [busy,setBusy]=useState(false)
   const [task,setTask]=useState(''), [deadline,setDeadline]=useState(''), [deadlineDate,setDeadlineDate]=useState(''), [kind,setKind]=useState<'official'|'personal'>('official')
   const [duplicateId,setDuplicateId]=useState<number|null>(null)
   const [section,setSection]=useState<'overview'|'funding'|'programme'|'process'|'progress'|'tasks'>('overview')
   async function load(){try{const params=new URLSearchParams({archived:String(archived),q:search,status});setItems(await api<Application[]>(`/api/applications?${params}`));setError('')}catch(e){setError(e instanceof Error?e.message:'Could not load applications')}}
+  // Reloads whenever this view is shown, so scholarships added from the catalogue appear.
   useEffect(()=>{
-    let active=true
+    if(!active)return
+    let current=true
     const params=new URLSearchParams({archived:String(archived),q:search,status})
-    api<Application[]>(`/api/applications?${params}`).then(rows=>{if(active){setItems(rows);setError('')}}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Could not load applications')})
-    return ()=>{active=false}
-  },[archived,search,status])
+    api<Application[]>(`/api/applications?${params}`).then(rows=>{if(current){setItems(rows);setError('')}}).catch(e=>{if(current)setError(e instanceof Error?e.message:'Could not load applications')})
+    return ()=>{current=false}
+  },[active,archived,search,status])
   const selected=items.find(x=>x.id===editing)
   const today = new Date().toLocaleDateString('en-CA')
   function edit(item:Application){const {id,tasks,deadlines,sources,...rest}=item; void id; void tasks; void deadlines; void sources;setSection('overview');setDraft(rest);setEditing(item.id);setError('')}
   function change<K extends keyof Draft>(key:K,value:Draft[K]){setDraft(d=>d?{...d,[key]:value}:d)}
   function factField(key:typeof facts[number][0], name:string){if(!draft)return null;return <label className="fact-field" key={key}><span>{name}</span><textarea rows={draft[key]?4:2} value={draft[key]||''} placeholder="Not recorded" onChange={e=>change(key,e.target.value)}/></label>}
   async function save(e:FormEvent){e.preventDefault();if(!draft)return;if(!draft.title.trim()){setSection('overview');setError('Enter a scholarship name before saving.');return}setBusy(true);setDuplicateId(null);try{const body={...draft,provider:draft.provider||null,source_url:draft.source_url||null,cycle:draft.cycle||null,application_url:draft.application_url||null,notes:draft.notes||null,next_action:draft.next_action||null,outcome:draft.outcome||null};const row=await api<Application>(editing===null?'/api/applications':`/api/applications/${editing}`,editing===null?'POST':'PUT',body);setEditing(row.id);await load()}catch(e){setError(e instanceof Error?e.message:'Could not save');setDuplicateId((e as {existingId?:number}).existingId||null)}finally{setBusy(false)}}
-  async function openDuplicate(){try{const rows=await api<Application[]>('/api/applications?archived=false');const old=rows.find(x=>x.id===duplicateId);if(old){setArchived(false);setSearch('');setStatus('');edit(old)}else{const archivedRows=await api<Application[]>('/api/applications?archived=true');const found=archivedRows.find(x=>x.id===duplicateId);if(found){setArchived(true);setSearch('');setStatus('');edit(found)}}setDuplicateId(null)}catch(e){setError(e instanceof Error?e.message:'Could not open application')}}
+  async function show(id:number){try{for(const inArchive of [false,true]){const rows=await api<Application[]>(`/api/applications?archived=${inArchive}`);const found=rows.find(x=>x.id===id);if(found){setArchived(inArchive);setSearch('');setStatus('');setItems(rows);edit(found);break}}setDuplicateId(null)}catch(e){setError(e instanceof Error?e.message:'Could not open application')}}
+  // Used by the catalogue's "Already in your tracker" link.
+  useImperativeHandle(ref,()=>({open(id:number){
+    if(draft&&editing===id)return
+    if(draft&&comparable(draft)!==comparable(selected??empty)&&!window.confirm('You have unsaved changes in My applications. Discard them and open the saved application?'))return
+    void show(id)
+  }}))
   async function updateArchive(item:Application){try{const {id,tasks,deadlines,sources,...data}=item;void tasks;void deadlines;void sources;await api(`/api/applications/${id}`,'PUT',{...data,archived:!item.archived});setDraft(null);setEditing(null);await load()}catch(e){setError(e instanceof Error?e.message:'Could not update')}}
   async function addTask(e:FormEvent){e.preventDefault();if(!editing||!task.trim())return;try{await api(`/api/applications/${editing}/tasks`,'POST',{title:task.trim(),due_date:null,completed:false});setTask('');await load()}catch(e){setError(e instanceof Error?e.message:'Could not add task')}}
   async function saveTask(t:Task,changes:Partial<Task>){if(!editing)return;try{await api(`/api/applications/${editing}/tasks/${t.id}`,'PUT',{...t,...changes});await load()}catch(e){setError(e instanceof Error?e.message:'Could not update task')}}
@@ -41,7 +52,7 @@ export default function Tracker(){
   return <main className="app-shell">
     {!draft && <section className="workspace-heading"><div><p className="eyebrow">YOUR APPLICATION WORKSPACE</p><h1>My Applications</h1><p>Keep your opportunities, deadlines and next steps together.</p></div><div className="actions"><button className="primary" onClick={()=>{setEditing(null);setSection('overview');setDraft({...empty});setError('')}}>Add scholarship</button></div></section>}
     {error && <div className="alert" role="alert">{error}</div>}
-    {duplicateId && <button onClick={()=>void openDuplicate()}>Open existing application</button>}
+    {duplicateId && <button onClick={()=>void show(duplicateId)}>Open existing application</button>}
     {!draft && <section className="card"><h2>Planning overview</h2>{items.length===0?<p>No saved applications in this view.</p>:items.map(item=><div key={item.id}><strong>{item.title}</strong><p>{item.next_action||'No next action recorded'}</p>{item.deadlines.map(d=><p key={d.id}>{d.due_date ? `${d.due_date<today?'Overdue':'Upcoming'}: ${d.label} (${label(d.kind)}) — ${d.due_date}${d.due_time?' '+d.due_time:''}${d.timezone?' '+d.timezone:''}`:`Date unknown: ${d.label} (${label(d.kind)})`}</p>)}{!item.deadlines.length && <p>No deadline recorded</p>}{item.tasks.filter(t=>!t.completed).map(t=><p key={t.id}>Task: {t.title}{t.due_date?` — ${t.due_date<today?'Overdue':'Upcoming'} ${t.due_date}`:' — date unknown'}</p>)}</div>)}</section>}
     {!draft && <div className="toolbar"><input aria-label="Search applications" placeholder="Search applications" value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Filter by status" value={status} onChange={e=>setStatus(e.target.value)}><option value="">All statuses</option>{statuses.map(s=><option key={s} value={s}>{label(s)}</option>)}</select><label><input type="checkbox" checked={archived} onChange={e=>{setArchived(e.target.checked);setDraft(null);setEditing(null)}}/> Show archived</label></div>}
     <div className={draft?'layout layout-focus':'layout'}>{!draft && <section aria-label="Applications">{items.length===0?<div className="empty-state"><h2>No applications yet</h2><p>Add an application to start tracking it.</p></div>:items.map(item=><article className="card" key={item.id}><div className="card-head"><h2>{item.title}</h2><span className="badge">{label(item.status)}</span></div><p>{item.provider||'Provider not recorded'}{item.cycle?` · ${item.cycle}`:''}</p><p><strong>Next deadline:</strong> {item.deadlines.find(d=>d.due_date)?.due_date||'Not recorded'}</p><p><strong>Next action:</strong> {item.next_action||'Not recorded'}</p><div className="actions"><button onClick={()=>edit(item)}>Open application</button><button onClick={()=>void updateArchive(item)}>{item.archived?'Restore':'Archive'}</button></div></article>)}</section>}

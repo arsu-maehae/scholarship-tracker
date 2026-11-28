@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import AddToTracker from './AddToTracker'
 import { countryCodes } from './countries'
 import { bangkokToday, closingBadge, countryName, formatDate, label } from './catalogueData'
 import type { Scholarship } from './catalogueData'
@@ -23,7 +24,7 @@ async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
   return response.json() as Promise<T>
 }
 
-export default function Catalogue() {
+export default function Catalogue({ onShowTracker }: { onShowTracker: (applicationId?: number) => void }) {
   const [draft, setDraft] = useState<Filters>(emptyFilters)
   const [query, setQuery] = useState('limit=20&offset=0')
   const [retry, setRetry] = useState(0)
@@ -146,6 +147,7 @@ export default function Catalogue() {
               <dl className="card-facts"><div><dt>Study destinations</dt><dd>{item.countries?.length ? item.countries.map(countryName).join(' · ') : 'Not recorded'}</dd></div><div><dt>Fields of study</dt><dd>{item.fields_of_study?.length ? item.fields_of_study.map(label).join(' · ') : 'Not recorded'}</dd></div></dl>
               <details><summary>Funding and source details</summary><p>{item.funding_notes ?? 'Funding details have not been recorded.'}</p><p className="source-note">Last checked: {item.last_checked ?? 'Not recorded'}. Confirm current eligibility, coverage and dates on the official website.</p></details>
               <div className="card-footer"><span>Check official requirements</span>{url ? <a className="official-link" href={url} target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a> : <span>Official link not recorded</span>}</div>
+              <AddToTracker item={item} onShowTracker={onShowTracker} />
             </article>
           })}
           {page && page.total > page.limit && <nav className="pagination" aria-label="Result pages"><button disabled={page.offset === 0} onClick={() => paginate(Math.max(0, page.offset - page.limit))}>Previous</button><span>{page.offset + 1}–{Math.min(page.offset + page.limit, page.total)} of {page.total}</span><button disabled={page.offset + page.limit >= page.total} onClick={() => paginate(page.offset + page.limit)}>Next</button></nav>}
