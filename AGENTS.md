@@ -4,7 +4,7 @@ Read docs/CODEX_HANDOFF.md before your first change. Read the actual repository 
 
 ## Product
 
-Build a private, local scholarship application tracker for Arsu Maehae. Follow docs/SCHOLARSHIP_TRACKER_BUILD_PLAN.md. Preserve the existing catalogue, source links, uncertainty, migration history, and personal data.
+Build a private, local scholarship application tracker for Arsu Maehae. docs/PLAN.md is the roadmap for this week; docs/SCHOLARSHIP_TRACKER_BUILD_PLAN.md is kept for history. Preserve the existing catalogue, source links, uncertainty, migration history, and personal data.
 
 ## Stack and local commands
 
