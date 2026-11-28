@@ -1,5 +1,7 @@
 # Scholarship Tracker — Codex build plan
 
+> **Scope update:** The owner has requested a manual scholarship tracker only. URL ingestion, Gemini extraction, and source refresh are retired. Keep existing applications, source records, catalogue data, and migration history. The earlier intake requirements and milestone entries below are historical context, not current product requirements.
+
 **Owner instruction to Codex.** Implement this plan in my existing scholarship-tracker repository. This file supersedes the old discovery, worldwide search, and AI search roadmaps. Work through all milestones in order. Test, commit, and push each completed milestone to GitHub. Update the progress table as you go. Continue independent work when something is blocked, and use this same file to resume in a new session.
 
 ## 1. What we are building
@@ -117,8 +119,8 @@ Update the table in this file as work advances. For each stage record the actual
 | --- | --- | --- |
 | 1. Pivot and cleanup | Complete locally | Discovery paths retired; tracker home established. Build, lint, 17 importer tests, fresh PostgreSQL migrations/import and local startup checks passed; existing 12 published rows retained. |
 | 2. Manual tracker | In progress; browser walkthrough pending | Additive migration, tracker API and manual UI implemented. Fresh and upgrade PostgreSQL checks, service-restart persistence, importer tests, frontend build/lint and mocked UI passed; local database migrated with 12 catalogue entries preserved. Browser automation unavailable. |
-| 3. Link intake | Pending | Reuse Gemini CLI components if present |
-| 4. Planning | Pending | |
+| 3. Link intake | In progress; browser walkthrough pending | Source intake, evidence validation and manual fallback implemented. Twelve mocked intake checks, importer checks, fresh PostgreSQL migration and snapshot rollback checks, frontend build/lint passed. Local DB upgraded additively; 12 published catalogue rows remain. One live Gemini extraction of the EU-CONEXUS page returned six fields with verified excerpts and expected model version using the user's verified unbilled Free-tier project. Supported hosts remain limited; browser verification pending. |
+| 4. Planning | In progress | Initial planning overview, duplicate opening and refresh comparison added; interaction verification and full acceptance checks remain. |
 | 5. Delivery | Pending | |
 
 **Start now.** Inspect the repository, preserve existing work, and implement Milestone 1. Continue through the remaining milestones under this plan. When I say “continue the build plan,” resume from the first unfinished milestone.
