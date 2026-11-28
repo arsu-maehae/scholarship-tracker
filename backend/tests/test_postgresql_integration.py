@@ -4,11 +4,15 @@ Run separately from the SQLite unit suite. The test never drops or clears tables
 """
 import os
 import unittest
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import inspect, select
+from alembic.script import ScriptDirectory
+from sqlalchemy import inspect, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 if os.environ.get("POSTGRES_DB") != "scholarship_tracker_test":
@@ -17,7 +21,21 @@ if os.environ.get("POSTGRES_DB") != "scholarship_tracker_test":
 from database import engine
 from import_catalogue_json import load_catalogue, run_import, validate_document
 from models import Scholarship, ScholarshipScheme
+import catalogue
 import tracker
+
+# Fixed "today" for deadline checks, so the results never depend on the clock.
+TODAY = date(2030, 6, 15)
+
+SEARCH_DEFAULTS = dict(
+    country=None, degree=None, field=None, include_unknown_fields=False, funding=None,
+    scheme=None, intake_year=None, closing_within_days=None, hide_past_deadlines=False,
+    sort="relevance", limit=20, offset=0,
+)
+
+
+def search(**changes):
+    return catalogue.search_scholarships(**(SEARCH_DEFAULTS | changes))
 
 
 class PostgreSQLIntegrationTests(unittest.TestCase):
@@ -46,6 +64,9 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.assertEqual(run_import(engine, self.records, apply=True, output=quiet)["UNCHANGED"], 5)
         with Session(engine) as session:
             self.assertEqual([(row.id, row.source_key) for row in session.scalars(select(Scholarship).order_by(Scholarship.id))], before)
+
+        self.check_head_schema()
+        self.check_catalogue_search()
 
         for filename, expected in [("data/reviewed_2026-11-18.json", 3), ("data/reviewed_global_2026-11-18.json", 4)]:
             batch = load_catalogue(Path(filename))
@@ -82,6 +103,112 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         with self.assertRaises(tracker.HTTPException):
             tracker.update_application(app['id'], body.model_copy(update={'notes':'Must roll back', 'source_snapshot':invalid}))
         self.assertEqual(tracker.list_applications()[0]['notes'], 'Private test note')
+
+        self.check_catalogue_deadlines()
+
+    def check_head_schema(self):
+        head = ScriptDirectory.from_config(Config("alembic.ini")).get_current_head()
+        with engine.connect() as connection:
+            self.assertEqual(connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one(), head)
+        inspector = inspect(engine)
+        columns = {column["name"]: column["nullable"] for column in inspector.get_columns("scholarships")}
+        for name in ("application_opens", "application_deadline", "deadline_note"):
+            self.assertTrue(columns[name])
+        self.assertIn("ix_scholarships_application_deadline",
+                      {index["name"] for index in inspector.get_indexes("scholarships")})
+        # The database itself refuses a reversed pair, even without the importer.
+        with self.assertRaisesRegex(IntegrityError, "ck_scholarships_application_dates"):
+            with engine.begin() as connection:
+                connection.execute(text(
+                    "UPDATE scholarships SET application_opens = '2030-02-02', application_deadline = '2030-02-01'"))
+
+    def check_catalogue_search(self):
+        """Search behaviour restored from main, run against the five starter records."""
+        drafts = validate_document({"schema_version": 1, "scholarships": [
+            {"source_key": "test:" + state, "scheme_slug": "fulbright", "title": "Test " + state,
+             "cycle": None, "review_state": state, "fields_of_study": ["ai"]}
+            for state in ("draft", "needs_review", "archived")
+        ]})
+        run_import(engine, drafts, apply=True, output=lambda _: None)
+        self.assertEqual(search()["total"], 5)
+        self.assertEqual(search(country="FI", degree="master", funding="full")["total"], 1)
+        self.assertEqual(search(country="US", degree="master", funding="full")["total"], 0)
+        self.assertEqual(search(field="ai")["total"], 2)
+        possible = search(field="ai", include_unknown_fields=True)
+        self.assertEqual(possible["total"], 5)
+        self.assertEqual([item["field_match"] for item in possible["items"]],
+                         ["exact", "exact", "unverified", "unverified", "unverified"])
+        possible_gb = search(country="GB", degree="master", field="ai", include_unknown_fields=True)
+        self.assertEqual(possible_gb["total"], 1)
+        self.assertEqual(possible_gb["items"][0]["field_match"], "unverified")
+        self.assertEqual(search(country="GB", degree="master", field="ai")["total"], 0)
+        self.assertEqual(search(field="ai", limit=1, offset=1)["total"], 2)
+        self.assertEqual(len(search(field="ai", limit=1, offset=1)["items"]), 1)
+        self.assertIn("ai", catalogue.filter_options()["fields"])
+        self.assertIn("fulbright", {scheme["slug"] for scheme in catalogue.list_schemes()})
+
+    def check_catalogue_deadlines(self):
+        """Fictional records in their own scheme, only ever in the disposable database."""
+        with Session(engine) as session, session.begin():
+            session.add(ScholarshipScheme(name="Deadline test", slug="deadline-test"))
+        # Deliberately not in date order, so id order cannot pass for deadline order.
+        deadlines = [
+            ("unknown", None), ("past-old", "2030-05-01"), ("in-31", "2030-07-16"),
+            ("in-30-first", "2030-07-15"), ("today", "2030-06-15"), ("far", "2031-07-01"),
+            ("past-recent", "2030-06-14"), ("in-30-second", "2030-07-15"),
+        ]
+        records = []
+        for name, deadline in deadlines:
+            records.append({
+                "source_key": "test:" + name, "scheme_slug": "deadline-test", "title": name,
+                "cycle": "2030", "review_state": "published", "last_checked": "2026-01-01",
+                "official_url": f"https://example.org/{name}", "application_deadline": deadline,
+            })
+        records[4] |= {"application_opens": "2030-01-10", "deadline_note": "23:59 Bangkok time", "countries": ["FI"]}
+        records.append(records[4] | {"source_key": "test:hidden-draft", "title": "hidden-draft", "review_state": "draft"})
+        clean = validate_document({"schema_version": 1, "scholarships": records})
+        self.assertEqual(run_import(engine, clean, apply=True, output=lambda _: None)["INSERT"], 9)
+        self.assertEqual(run_import(engine, clean, output=lambda _: None)["UNCHANGED"], 9)
+
+        def titles(**changes):
+            return [item["title"] for item in search(scheme="deadline-test", **changes)["items"]]
+
+        with patch.object(catalogue, "bangkok_today", return_value=TODAY):
+            item = next(i for i in search(scheme="deadline-test")["items"] if i["title"] == "today")
+            self.assertEqual(
+                (item["source_key"], item["application_opens"], item["application_deadline"], item["deadline_note"]),
+                ("test:today", date(2030, 1, 10), TODAY, "23:59 Bangkok time"))
+            self.assertEqual(titles(), [name for name, _ in deadlines])
+
+            self.assertEqual(titles(closing_within_days=1), ["today"])
+            self.assertEqual(set(titles(closing_within_days=30)), {"today", "in-30-first", "in-30-second"})
+            self.assertEqual(set(titles(closing_within_days=365)),
+                             {"today", "in-30-first", "in-30-second", "in-31"})
+            self.assertEqual(titles(closing_within_days=30, country="FI"), ["today"])
+            self.assertEqual(set(titles(hide_past_deadlines=True)),
+                             {"unknown", "in-31", "in-30-first", "today", "far", "in-30-second"})
+
+            upcoming = ["today", "in-30-first", "in-30-second", "in-31", "far"]
+            by_deadline = upcoming + ["past-recent", "past-old", "unknown"]
+            self.assertEqual(titles(sort="deadline"), by_deadline)
+            self.assertEqual(titles(sort="deadline", hide_past_deadlines=True), upcoming + ["unknown"])
+            self.assertEqual(titles(sort="deadline", limit=3, offset=3), by_deadline[3:6])
+            self.assertEqual(search(scheme="deadline-test", sort="deadline", limit=3)["total"], 8)
+
+            # Across the whole catalogue, every unknown deadline sorts after every known one.
+            everything = [i["application_deadline"] for i in search(sort="deadline", limit=100)["items"]]
+            known = sum(value is not None for value in everything)
+            self.assertEqual(known, 7)
+            self.assertTrue(all(value is None for value in everything[known:]))
+
+        # A day later the former "today" counts as past.
+        with patch.object(catalogue, "bangkok_today", return_value=TODAY + timedelta(days=1)):
+            self.assertNotIn("today", titles(hide_past_deadlines=True))
+
+        bangkok = timezone(timedelta(hours=7))
+        before = datetime.now(bangkok).date()
+        actual = catalogue.bangkok_today()
+        self.assertIn(actual, {before, datetime.now(bangkok).date()})
 
     @classmethod
     def tearDownClass(cls):
