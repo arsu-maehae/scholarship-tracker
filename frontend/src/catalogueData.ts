@@ -10,6 +10,18 @@ export type Scholarship = {
   official_url: string | null; last_checked: string | null
   application_opens: string | null; application_deadline: string | null; deadline_note: string | null
 }
+// The detail endpoint adds the description, which the list leaves out.
+export type ScholarshipDetails = Scholarship & { description: string | null }
+
+export function officialLink(value: string | null) {
+  if (!value) return null
+  try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.href : null } catch { return null }
+}
+
+const calls: Record<string, string> = { open: 'Call open', upcoming: 'Upcoming call', closed: 'Call closed' }
+export const callStatus = (value: string) => value in calls
+  ? { tone: value, text: calls[value] }
+  : { tone: 'unknown', text: 'Call unverified' }
 
 const labels: Record<string, string> = {
   bachelor: "Bachelor's", master: "Master's", phd: 'PhD', master_phd: 'Combined master’s / PhD',

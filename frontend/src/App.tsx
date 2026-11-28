@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import Catalogue from './Catalogue'
 import Tracker from './Tracker'
@@ -10,6 +10,12 @@ const views: [View, string][] = [['catalogue', 'Find scholarships'], ['tracker',
 export default function App() {
   const [view, setView] = useState<View>('catalogue')
   const tracker = useRef<TrackerHandle>(null)
+  // A changed address (a detail link, or Back) always refers to the catalogue.
+  useEffect(() => {
+    const showCatalogue = () => setView('catalogue')
+    window.addEventListener('hashchange', showCatalogue)
+    return () => window.removeEventListener('hashchange', showCatalogue)
+  }, [])
   function showTracker(applicationId?: number) {
     setView('tracker')
     if (applicationId !== undefined) tracker.current?.open(applicationId)
