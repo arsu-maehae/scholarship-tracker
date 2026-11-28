@@ -108,6 +108,20 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
 
         self.check_catalogue_deadlines()
         self.check_http_api()
+        self.check_blank_cycle_duplicate()
+
+    def check_blank_cycle_duplicate(self):
+        body = tracker.ApplicationInput(title='No cycle', source_url='https://example.org/no-cycle')
+        self.assertIsNone(body.cycle)
+        first = tracker.create_application(body)
+        with self.assertRaises(tracker.HTTPException) as refused:
+            tracker.create_application(body.model_copy(update={'title': 'Same call again'}))
+        self.assertEqual((refused.exception.status_code, refused.exception.detail['existing_id']),
+                         (409, first['id']))
+        # The duplicate check must not stop the existing application being archived.
+        tracker.update_application(first['id'], body.model_copy(update={'archived': True}))
+        self.assertIn(first['id'], [row['id'] for row in tracker.list_applications(archived=True)])
+        self.assertNotIn(first['id'], [row['id'] for row in tracker.list_applications()])
 
     def check_head_schema(self):
         head = ScriptDirectory.from_config(Config("alembic.ini")).get_current_head()
