@@ -65,6 +65,16 @@ class NormalisationTests(unittest.TestCase):
         self.assertEqual(visible_text("<body><p>Outside</p><main> </main></body>"), "Outside")
         self.assertEqual(visible_text("<body><main>One</main><main>Two</main></body>"), "One\nTwo")
 
+    def test_omitted_closing_tags_lose_nothing(self):
+        for html in ("<html><head><title>t</title><body><p>Content</p></body></html>",
+                     "<html><head><meta charset=utf-8><title>t</title><p>Content</p>"):
+            with self.subTest(html=html):
+                self.assertEqual(visible_text(html), "Content")
+        self.assertEqual(visible_text("<table><tr><td>a<td>b<tr><td>c<td>d</table>"), "a | b\nc | d")
+        # Whitespace between cells does not change the line, so it cannot change the hash.
+        self.assertEqual(visible_text("<table><tr>\n <td>a</td>\n <td></td>\n <td>c</td></tr></table>"),
+                         visible_text("<table><tr><td>a</td><td></td><td>c</td></tr></table>"))
+
     def test_unclosed_nav_does_not_swallow_the_page(self):
         self.assertIn("Content", visible_text("<body><nav>Menu<main><p>Content</p></main></body>"))
 

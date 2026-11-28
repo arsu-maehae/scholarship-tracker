@@ -10,8 +10,9 @@ import unicodedata
 from bs4 import BeautifulSoup
 from bs4.element import CData, NavigableString, Tag
 
-# Never visible text, or form controls such as long country lists.
-INVISIBLE = ["head", "script", "style", "noscript", "template", "svg", "iframe", "select", "textarea", "datalist"]
+# Never visible text, or form controls such as long country lists. <head> itself is
+# not listed: when </head> is omitted, html.parser nests the whole page inside it.
+INVISIBLE = ["title", "script", "style", "noscript", "template", "svg", "iframe", "select", "textarea", "datalist"]
 # Site furniture around the content.
 FURNITURE = ["nav", "footer", '[role="navigation"]']
 BLOCKS = frozenset(
@@ -58,7 +59,7 @@ def visible_text(html, charset=None):
             if node.name in BLOCKS:
                 end_line()
                 stack.append(_END_OF_BLOCK)
-            elif node.name in CELLS and node.find_previous_sibling(CELLS):
+            elif node.name in CELLS and parts:  # unclosed cells nest, so not siblings
                 parts.append(" | ")
             stack.extend(reversed(node.contents))
         elif type(node) in (NavigableString, CData):  # not comments or doctypes
