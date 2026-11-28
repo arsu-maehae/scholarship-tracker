@@ -1,53 +1,65 @@
-# Day 1 brief — application deadline fields
+# Day 1 brief — restore catalogue search, catalogue deadlines, "Add to my tracker"
 
-Paste this into Claude Code from the project root. Ask it to plan first; approve the plan before it edits files.
+Replaces the earlier Day 1 brief. Start Claude Code from the project root, then say:
+"Read docs/briefs/DAY1_DEADLINES.md and follow it. Plan first and wait for my approval."
 
 ---
 
-Read CLAUDE.md, AGENTS.md, docs/CODEX_HANDOFF.md and docs/PLAN.md. Check git status, then create branch `feat/application-deadlines` from an up-to-date `main` (do not discard local changes; stop and tell me if there are any).
+Read CLAUDE.md, AGENTS.md, docs/CODEX_HANDOFF.md and docs/PLAN.md (v2). Check `git status`, make sure `feat/personal-scholarship-tracker` is up to date with origin, and create branch `feat/catalogue-search-deadlines` from it. Stop and tell me if there are local changes (except the known no-content `backend/main.py` entry).
 
 ## Goal
 
-Add application dates so users can see when to apply and filter by upcoming deadlines. Unknown dates must stay visibly unknown. Do NOT add or guess dates for the existing five records; their dates stay unset until I verify them.
+The app gets two parts (see PLAN.md): the existing private tracker, and a public catalogue search. Today: bring catalogue search back onto this branch, add application dates to catalogue scholarships, and link the two with "Add to my tracker". The tracker's existing behaviour, routes and local-only write guard must keep working unchanged.
 
-## 1. Database (new Alembic migration, down_revision `de4ceda7784b`)
+Do NOT add or guess dates for existing catalogue records; they stay unset until I verify them. Do not touch the restart worktree.
 
-- `scholarships.application_opens` DATE NULL
-- `scholarships.application_deadline` DATE NULL
-- `scholarships.deadline_note` TEXT NULL (time, time zone, or why the date is unknown)
-- Named check constraint `ck_scholarships_application_dates`: both null-safe, `application_opens <= application_deadline` when both are set
-- Index on `application_deadline`
-- Write upgrade and downgrade by hand with explicit names (no unnamed constraints). Update `models.py` to match.
+## 0. Docs first (small commit)
 
-## 2. Importer (`backend/import_catalogue_json.py`)
+- `AGENTS.md`: say `docs/PLAN.md` is the roadmap for this week and `docs/SCHOLARSHIP_TRACKER_BUILD_PLAN.md` is kept for history. Keep all other rules.
 
-- Accept the three new optional properties. Dates: `YYYY-MM-DD`, real calendar dates (past deadlines are allowed: they are history). `deadline_note`: nonblank text up to 2000 characters, or null.
-- Reject `application_opens` later than `application_deadline`, checked AFTER merging with the existing database row (so updating one side cannot create an invalid pair).
-- Omitted properties preserve existing values; explicit null clears them (same rules as other fields). New records default all three to null.
-- Tests in `tests/test_import_catalogue_json.py`: valid dates accepted; invalid date rejected; opens after deadline rejected (both in one record and after merging with the DB); omission preserves; null clears. Keep all 17 existing tests passing.
+## 1. Restore catalogue search (from `main`)
 
-## 3. API (`backend/main.py`, bump version to 0.3.0)
+- Compare `main` with this branch for `GET /api/schemes`, `/api/filter-options`, `/api/scholarships` (backend) and the search UI (frontend, including `countries.ts` and `filters.css` if removed). Restore them with the same behaviour as on `main`: published-only, AND filters, `field_match`, pagination.
+- Put catalogue routes in their own module (e.g. `backend/catalogue.py`, an APIRouter) so `main.py` stays small, like `tracker.py`.
+- Frontend: a simple top-level switch between "Find scholarships" (catalogue) and "My applications" (tracker). No router library needed today. Keep the tracker UI as it is; move code into separate components/files only where it keeps `App.tsx` manageable.
+- Catalogue routes are read-only and need no write guard.
 
-- Return `application_opens`, `application_deadline`, `deadline_note` and `source_key` in each item.
-- New query parameters (all optional, other filters stay AND):
-  - `closing_within_days` (int 1–365): deadline between today and today + N, inclusive. Records without a deadline are excluded only when this filter is used.
-  - `hide_past_deadlines` (bool, default false): exclude records whose deadline is before today; records with no deadline stay.
-  - `sort`: `relevance` (default, current ordering) or `deadline` (soonest first, unknown deadlines last, then id).
-- "Today" comes from one small function so tests can replace it. Use the server's local date and document that deadline time zones live in `deadline_note`.
-- Extend `tests/test_postgresql_integration.py`: migrations reach the new head; the new fields round-trip through the importer; `closing_within_days`, `hide_past_deadlines` and `sort=deadline` behave as specified (use fixed dates and a patched "today").
+## 2. Catalogue deadline fields (Alembic migration, down_revision `2a0b2c3d4e5f`)
 
-## 4. Frontend (`frontend/src/App.tsx`, CSS as needed)
+- `scholarships.application_opens` DATE NULL, `scholarships.application_deadline` DATE NULL, `scholarships.deadline_note` TEXT NULL.
+- Named check constraint `ck_scholarships_application_dates` (`application_opens <= application_deadline` when both set); index on `application_deadline`.
+- Write upgrade/downgrade by hand with explicit names; update `models.py`. `alembic heads` must show one head and `alembic check` must pass afterwards.
 
-- Add the new fields to the `Scholarship` type.
-- Card: show "Applications open: <date>" and "Deadline: <date>" in a readable format (e.g. 15 Jan 2027) plus `deadline_note` when present. No deadline → "Deadline not confirmed — check the official website".
-- Badge: "Closes in N days" when the deadline is 0–30 days away; "Deadline passed" when before today. No badge when unknown.
-- Filters (same draft → "Find scholarships" pattern as the others, included in Reset): "Closing within" select (Any, 30, 60, 90 days), "Hide past deadlines" checkbox, "Sort by" select (Relevance, Soonest deadline).
-- `npm run build` and `npm run lint` must pass.
+## 3. Importer
 
-## 5. Docs
+- Accept the three optional properties: real `YYYY-MM-DD` dates (past dates allowed), `deadline_note` nonblank text up to 2000 characters or null.
+- Reject opens later than deadline, checked after merging with the existing row. Omission preserves, explicit null clears, new records default to null.
+- Tests: valid, invalid date, opens after deadline (in one record and after merging), omission preserves, null clears. All 17 existing tests keep passing.
 
-- Add the new fields to the importer section of `docs/CODEX_HANDOFF.md`, with a dated milestone note.
-- Do not change any scholarship facts or `last_checked` values in `data/scholarships.json`.
+## 4. Catalogue API
+
+- Items also return `application_opens`, `application_deadline`, `deadline_note`, `source_key`.
+- New optional filters (AND with the rest): `closing_within_days` (1–365; deadline between today and today+N; excludes unknown deadlines only when used), `hide_past_deadlines` (bool; unknown deadlines stay), `sort` = `relevance` (default) | `deadline` (soonest first, unknown last, then id).
+- "Today" comes from one replaceable function using the Asia/Bangkok date (match the tracker dashboard). Deadline time zones live in `deadline_note`.
+- Bump the API version from 0.3.0 to 0.4.0.
+- Extend `tests/test_postgresql_integration.py`: migration to the new head, fields round-trip through the importer, the three new parameters with fixed dates and a patched "today".
+
+## 5. Catalogue UI
+
+- Card: "Applications open" / "Deadline" dates (e.g. 15 Jan 2027) plus `deadline_note`; unknown → "Deadline not confirmed — check the official website".
+- Badge: "Closes in N days" for 0–30 days; "Deadline passed" when before today; none when unknown.
+- Filters with the existing draft → "Find scholarships" pattern and Reset: "Closing within" (Any, 30, 60, 90 days), "Hide past deadlines", "Sort by" (Relevance, Soonest deadline).
+
+## 6. "Add to my tracker"
+
+- Button on each catalogue card. It calls the existing `POST /api/applications` from the frontend (respecting the tracker's origin/header guard), pre-filling what the tracker supports: title, scheme, official URL, cycle/intake, and the catalogue deadline as an official deadline when known.
+- If the tracker's duplicate check rejects it (409), show "Already in your tracker" with a way to open it. Success → confirmation and a link to "My applications".
+- Read `tracker.py` first and map fields honestly; anything without a matching tracker field is left out, not invented. Add a backend test if any tracker code changes; ideally none needs to.
+
+## 7. Docs
+
+- `docs/CODEX_HANDOFF.md`: dated milestone note (restored search, new fields, add-to-tracker, new Alembic head).
+- Do not change scholarship facts or `last_checked` values.
 
 ## Checks to run and report
 
@@ -55,15 +67,14 @@ From `backend`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m alembic current
+.\.venv\Scripts\python.exe -m alembic heads
+.\.venv\Scripts\python.exe -m alembic check
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p test_import_catalogue_json.py -v
 .\.venv\Scripts\python.exe import_catalogue_json.py data/scholarships.json
 ```
 
-The preview must show 5 UNCHANGED. From `frontend`: `npm run build` and `npm run lint`.
-
-If an isolated empty `scholarship_tracker_test` database is available, also run `test_postgresql_integration.py` (never against the real catalogue). Otherwise say it was not run locally; CI will run it.
+Show me the pending migration before running `upgrade head` on my real database. The import preview must show only UNCHANGED records. Run the PostgreSQL integration test on a temporary database as you did on Day 0. From `frontend`: `npm run build` and `npm run lint`. Start the backend and confirm the catalogue endpoints and tracker reads respond.
 
 ## Finish
 
-Commit in focused steps (migration + model, importer + tests, API + tests, frontend, docs). Show `git diff --stat main`, then explain in plain English what changed and why, in a way I can repeat in an interview. Ask me before pushing.
+Focused commits (docs; migration + model; importer + tests; catalogue API + tests; frontend search + deadlines; add-to-tracker; handoff). Show `git diff --stat feat/personal-scholarship-tracker`, explain the change in plain English for an interview, then ask me before pushing. After I approve: push and open a PR into `feat/personal-scholarship-tracker` (not `main`). Don't merge it.

@@ -1,60 +1,69 @@
-# Scholarship Tracker — v1.0 week plan
+# Scholarship Tracker — v1.0 week plan (v2)
 
-Target: v1.0 finished Saturday 5 December 2026. Prepared 28 November 2026.
+Target: v1.0 finished Saturday 5 December 2026. Revised 28 November 2026 after the Day 0 cleanup.
+This plan is the roadmap for this week. `docs/SCHOLARSHIP_TRACKER_BUILD_PLAN.md` is kept for history.
 
-The project must demonstrate Software Engineer, Data Engineer, AI Engineer and Data Scientist skills through one product:
+## Product shape
+
+One app with two parts:
+
+- **Private tracker (local only).** The existing PostgreSQL tracker on `feat/personal-scholarship-tracker`: applications, official and personal deadlines, tasks, notes, archive. It holds personal data, keeps its local-only write guard and is never deployed publicly.
+- **Public catalogue.** Scholarship search over verified official facts, kept fresh by a fetch pipeline and AI-drafted updates that a human reviews. Only public facts, so it is safe to deploy.
+- **Link:** "Add to my tracker" on a catalogue scholarship creates a tracker application pre-filled from the catalogue (local app only).
 
 ```
-Official websites → fetch + snapshot (DE) → LLM draft with evidence (AI)
-→ validate + human review (SE) → search API + React app + tracker (SE)
-                                   ↘ evaluation + analytics (DS)
+Official pages → fetch + snapshot (DE) → pattern / Gemini / Gemma drafts with evidence (AI)
+→ importer validation + human review (SE) → public catalogue search (SE) ──→ "Add to my tracker" (private, local)
+                                  ↘ evaluation: baseline vs Gemini vs Gemma (DS)
 ```
 
-AI output is always a draft. Only a human publishes facts, and only from official sources.
+## Rules
+
+- AI output is always a draft. Only a human publishes facts, only from official sources.
+- Zero spending: Gemini free tier or local Ollama; free hosting tiers only.
+- Only public official pages are ever sent to an AI provider, never personal tracker data.
+- One migration chain. New migrations follow the current head (`2a0b2c3d4e5f` today). Never copy `models.py` from the restart worktree (it lacks this branch's columns; autogenerate would drop them).
+- Base branch for this week: `feat/personal-scholarship-tracker`. Each day: a branch from it, a PR back into it, merged by the owner after CI passes. `main` is updated at the end of the week.
+
+## AI providers (Day 4–5)
+
+Chosen by `.env`:
+
+- `LLM_PROVIDER=gemini` — free tier, cloud.
+- `LLM_PROVIDER=ollama` — local Gemma, `OLLAMA_MODEL=gemma4:e4b` (fallback `gemma4:e2b`), `OLLAMA_HOST=http://localhost:11434`. Verified at 100% GPU on the owner's RTX 4060 (close games first).
+- A third, non-AI **pattern baseline** reuses the restart worktree's extraction patterns for comparison.
+
+Models return structured JSON (ISO dates, enum values). Evidence quotes are stored beside the record, not inside it, because `validate_document()` rejects unknown properties. Every quote must appear in the saved snapshot text. The deployed backend never calls Ollama; extraction runs locally.
 
 ## Definition of done (v1.0)
 
-- [ ] Public URL; at least 25 verified scholarships with deadlines (or explicit unknowns).
+- [ ] Public URL for the catalogue; at least 25 verified scholarships with deadlines (or explicit unknowns).
 - [ ] Every published fact links to an official source with a `last_checked` date.
-- [ ] Users can save scholarships and track application status.
-- [ ] Official pages are fetched on a schedule; content changes flag records `needs_review`.
-- [ ] An LLM drafts records with evidence quotes; a human approves before publishing.
-- [ ] `docs/EVALUATION.md` measures extraction accuracy against verified records.
-- [ ] CI passes: importer, integration, pipeline tests and frontend build.
+- [ ] Private tracker works locally, including "Add to my tracker" from the catalogue.
+- [ ] Official pages are fetched on a schedule; content changes flag catalogue records `needs_review`.
+- [ ] Drafts with evidence quotes from pattern, Gemini and Gemma extractors; human approves before publishing.
+- [ ] `docs/EVALUATION.md` compares the three extractors against verified records.
+- [ ] CI passes: importer, integration, pipeline and extraction tests, frontend build.
 - [ ] README explains product, architecture, decisions and results per role.
 
 ## Daily plan
 
 | Day | Build | Data work (owner) | Done when |
 | --- | --- | --- | --- |
-| Sun 29 Nov | Day 1 — application deadline fields: migration, importer, API filters/sort, UI | `docs/REVIEW_CHECKLIST.md`; verify 5 new records | Deadlines show in the app; tests pass |
-| Mon 30 Nov | Day 2 — detail endpoint/page, text search (`q`), localStorage tracker, API tests | Verify 5 more (15 total) | Find → open → save → track works |
-| Tue 1 Dec | Day 3 — `sources` + `source_snapshots` tables, generic fetcher, hash change detection, daily GitHub Actions cron | Source URLs for all records | A run stores snapshots and flags changes |
-| Wed 2 Dec | Day 4 — LLM extraction with two providers (Gemini or local Ollama, see AI providers) to structured draft JSON with an evidence quote per field, quote check, `validate_document()` guardrail | Verify 5 more (20 total) | A new URL becomes a reviewed draft |
-| Thu 3 Dec | Day 5 — evaluation notebook (per-field accuracy, 2 prompts), landscape charts, `docs/EVALUATION.md` | Verify 5 more (25 total) | Evaluation report committed |
-| Fri 4 Dec | Day 6 — deploy (Vercel + Render + Neon), CORS/production config; NL search if time | Check live site | Public link works |
-| Sat 5 Dec | Day 7 — README, architecture diagram, demo video, CV bullets, `v1.0.0` release | — | Every done item ticked |
+| Sun 29 Nov | Day 1 — restore catalogue search from `main` onto this branch; catalogue deadline fields (migration after `2a0b2c3d4e5f`); "Add to my tracker" | Verify 5 new records | Search, deadlines and add-to-tracker work locally; tests pass |
+| Mon 30 Nov | Day 2 — catalogue detail page, text search `q`, API tests; tracker fixes (unsaved-edit warning, blank-cycle duplicate test) | Verify 5 more (15 total) | Find → open → add to tracker works |
+| Tue 1 Dec | Day 3 — port `official_page.py` + fetch tests from restart; `catalogue_sources` + `source_snapshots` tables; hash change detection → `needs_review`; local run command (cron enabled on Day 6) | Source URLs for all records | A run stores snapshots and flags changes |
+| Wed 2 Dec | Day 4 — extraction providers (pattern baseline, Gemini, Ollama), `html_blocks()` text prep, evidence stored separately, quote check, drafts go through importer preview | Verify 5 more (20 total) | A snapshot becomes a reviewed draft with evidence |
+| Thu 3 Dec | Day 5 — evaluation: per-field accuracy of baseline vs Gemini vs Gemma on verified records; landscape charts; `docs/EVALUATION.md` | Verify 5 more (25 total) | Evaluation report committed |
+| Fri 4 Dec | Day 6 — deploy catalogue only (Vercel + Render + Neon free tiers); tracker routes disabled in production by config; GitHub Actions cron against Neon; adapt backup scripts | Check live site | Public link works; scheduled run succeeds |
+| Sat 5 Dec | Day 7 — README, diagram, demo video, CV bullets; merge into `main`; `v1.0.0` release | — | Every done item ticked |
 
-## AI providers
+## Cut from the week
 
-Extraction supports two providers, chosen in `.env`:
-
-- `LLM_PROVIDER=gemini`: cloud, free tier.
-- `LLM_PROVIDER=ollama`: local Gemma on the owner's PC through Ollama at `http://localhost:11434`. Model `gemma4:e4b`, fallback `gemma4:e2b`. The owner has verified that both run at 100% GPU on an RTX 4060.
-
-Rules for both providers:
-
-- The model returns structured JSON (ISO dates, enum values) that passes `validate_document()`, with an evidence quote per field.
-- Only public official pages are ever sent to an AI provider, never personal tracker data.
-
-The Day 5 evaluation compares both providers on the verified records.
-
-## Cut from the week (after v1.0)
-
-Admin review page (review uses importer preview), user accounts, email reminders, per-source fetchers, Prefect orchestration, frontend test suite, more than 25 records.
+Restart worktree's tracker, checker and student profile, and its migrations 3a–8a; public tracker or accounts; email reminders; admin review page (review uses importer preview); frontend test suite beyond what exists.
 
 ## Workflow
 
-- Claude Code (local) implements each day's brief on a feature branch, runs checks, opens a PR.
-- The owner tests the feature in the browser, verifies data from official sources, and merges after CI passes.
+- Claude Code (local) implements each day's brief on a branch, runs checks, opens a PR into `feat/personal-scholarship-tracker`.
+- The owner tests in the browser, verifies data from official sources, and merges after CI passes.
 - The planning chat writes briefs, reviews PRs and explains changes for interviews.
