@@ -30,10 +30,24 @@ AI output is always a draft. Only a human publishes facts, and only from officia
 | Sun 29 Nov | Day 1 — application deadline fields: migration, importer, API filters/sort, UI | `docs/REVIEW_CHECKLIST.md`; verify 5 new records | Deadlines show in the app; tests pass |
 | Mon 30 Nov | Day 2 — detail endpoint/page, text search (`q`), localStorage tracker, API tests | Verify 5 more (15 total) | Find → open → save → track works |
 | Tue 1 Dec | Day 3 — `sources` + `source_snapshots` tables, generic fetcher, hash change detection, daily GitHub Actions cron | Source URLs for all records | A run stores snapshots and flags changes |
-| Wed 2 Dec | Day 4 — LLM extraction to draft JSON with evidence quotes, quote check, `validate_document()` guardrail | Verify 5 more (20 total) | A new URL becomes a reviewed draft |
+| Wed 2 Dec | Day 4 — LLM extraction with two providers (Gemini or local Ollama, see AI providers) to structured draft JSON with an evidence quote per field, quote check, `validate_document()` guardrail | Verify 5 more (20 total) | A new URL becomes a reviewed draft |
 | Thu 3 Dec | Day 5 — evaluation notebook (per-field accuracy, 2 prompts), landscape charts, `docs/EVALUATION.md` | Verify 5 more (25 total) | Evaluation report committed |
 | Fri 4 Dec | Day 6 — deploy (Vercel + Render + Neon), CORS/production config; NL search if time | Check live site | Public link works |
 | Sat 5 Dec | Day 7 — README, architecture diagram, demo video, CV bullets, `v1.0.0` release | — | Every done item ticked |
+
+## AI providers
+
+Extraction supports two providers, chosen in `.env`:
+
+- `LLM_PROVIDER=gemini`: cloud, free tier.
+- `LLM_PROVIDER=ollama`: local Gemma on the owner's PC through Ollama at `http://localhost:11434`. Model `gemma4:e4b`, fallback `gemma4:e2b`. The owner has verified that both run at 100% GPU on an RTX 4060.
+
+Rules for both providers:
+
+- The model returns structured JSON (ISO dates, enum values) that passes `validate_document()`, with an evidence quote per field.
+- Only public official pages are ever sent to an AI provider, never personal tracker data.
+
+The Day 5 evaluation compares both providers on the verified records.
 
 ## Cut from the week (after v1.0)
 
