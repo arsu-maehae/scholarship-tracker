@@ -1,16 +1,27 @@
 """Public, read-only catalogue search. Only published records are ever returned."""
 from datetime import date, datetime, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import case, func, or_, select
+from fastapi import APIRouter, HTTPException, Path, Query
+from pydantic import StringConstraints
+from sqlalchemy import case, func, literal_column, or_, select
 from sqlalchemy.orm import Session
 
 from database import engine
 from models import Scholarship, ScholarshipScheme
 
 router = APIRouter(prefix="/api")
+
+# One message for missing and unpublished records, so hidden ones stay undiscoverable.
+NOT_PUBLIC = "This scholarship is not in the public catalogue"
+
+# Trimmed keyword text. PostgreSQL cannot store a NUL character, so reject it here.
+Keywords = Annotated[str, StringConstraints(
+    strip_whitespace=True, min_length=1, max_length=200, pattern=r"^[^\x00]*$")]
+
+# SQL constants: these functions need real regconfig and "char" types, not bound text.
+ENGLISH = literal_column("'english'::regconfig")
 
 
 def bangkok_today() -> date:
@@ -19,6 +30,64 @@ def bangkok_today() -> date:
     Each deadline's own time zone is described in deadline_note.
     """
     return datetime.now(ZoneInfo("Asia/Bangkok")).date()
+
+
+def search_document():
+    """The text searched by q; title and scheme name rank above the longer text.
+
+    The scheme name comes through the join, so it is never copied onto scholarships.
+    There is deliberately no GIN index: at about 25 records it gives no benefit, and
+    an index covers one table, so it could not serve this two-table document. If the
+    catalogue passes a few thousand records, revisit with a stored search column or
+    by searching the two tables in separate paths.
+    """
+    def weighted(column, weight):
+        vector = func.to_tsvector(ENGLISH, func.coalesce(column, ""))
+        return func.setweight(vector, literal_column(f"'{weight}'"))
+
+    return (
+        weighted(Scholarship.title, "A")
+        .op("||")(weighted(ScholarshipScheme.name, "A"))
+        .op("||")(weighted(Scholarship.description, "B"))
+        .op("||")(weighted(Scholarship.funding_notes, "B"))
+    )
+
+
+def published_scholarships():
+    """Published records with their scheme: the only rows the public routes may see."""
+    return (
+        select(Scholarship, ScholarshipScheme.name, ScholarshipScheme.slug)
+        .join(ScholarshipScheme, Scholarship.scheme_id == ScholarshipScheme.id)
+        .where(Scholarship.review_state == "published")
+    )
+
+
+def public_item(scholarship, scheme_name, scheme_slug, normalized_field=None) -> dict:
+    """The fields shared by the list and detail responses."""
+    return {
+        "id": scholarship.id,
+        "source_key": scholarship.source_key,
+        "title": scholarship.title,
+        "scheme": {"name": scheme_name, "slug": scheme_slug},
+        "cycle": scholarship.cycle,
+        "intake_year": scholarship.intake_year,
+        "countries": scholarship.countries,
+        "degree_levels": scholarship.degree_levels,
+        "fields_of_study": scholarship.fields_of_study,
+        "field_match": (
+            "not_filtered" if normalized_field is None
+            else "exact" if normalized_field in (scholarship.fields_of_study or [])
+            else "unverified"
+        ),
+        "funding_category": scholarship.funding_category,
+        "funding_notes": scholarship.funding_notes,
+        "call_status": scholarship.call_status,
+        "official_url": scholarship.official_url,
+        "last_checked": scholarship.last_checked,
+        "application_opens": scholarship.application_opens,
+        "application_deadline": scholarship.application_deadline,
+        "deadline_note": scholarship.deadline_note,
+    }
 
 
 @router.get("/schemes")
@@ -49,6 +118,10 @@ def filter_options() -> dict:
 
 @router.get("/scholarships")
 def search_scholarships(
+    q: Annotated[Keywords | None, Query(
+        description="Keywords in the title, scheme name, description or funding notes. "
+                    'Supports "quoted phrases", or, and -excluded words.',
+    )] = None,
     country: str | None = Query(default=None, pattern=r"^[A-Za-z]{2}$"),
     degree: Literal["bachelor", "master", "phd", "master_phd"] | None = None,
     field: str | None = Query(default=None, min_length=1, max_length=100),
@@ -71,11 +144,14 @@ def search_scholarships(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> dict:
-    statement = (
-        select(Scholarship, ScholarshipScheme.name, ScholarshipScheme.slug)
-        .join(ScholarshipScheme, Scholarship.scheme_id == ScholarshipScheme.id)
-        .where(Scholarship.review_state == "published")
-    )
+    statement = published_scholarships()
+    rank = []
+
+    if q is not None:
+        document = search_document()
+        keywords = func.websearch_to_tsquery(ENGLISH, q)
+        statement = statement.where(document.op("@@")(keywords))
+        rank = [func.ts_rank(document, keywords).desc()]
 
     if country:
         statement = statement.where(Scholarship.countries.contains([country.upper()]))
@@ -87,7 +163,7 @@ def search_scholarships(
     if normalized_field == "":
         raise HTTPException(status_code=422, detail="Field must not be blank")
 
-    ordering = [Scholarship.id]
+    field_order = []
     if normalized_field:
         exact_field = Scholarship.fields_of_study.contains([normalized_field])
         missing_fields = or_(
@@ -98,7 +174,7 @@ def search_scholarships(
             or_(exact_field, missing_fields) if include_unknown_fields else exact_field
         )
         # Exact recorded matches first; unknowns remain visibly unverified.
-        ordering = [case((exact_field, 0), else_=1), Scholarship.id]
+        field_order = [case((exact_field, 0), else_=1)]
 
     if funding:
         statement = statement.where(Scholarship.funding_category == funding)
@@ -108,6 +184,9 @@ def search_scholarships(
 
     if intake_year is not None:
         statement = statement.where(Scholarship.intake_year == intake_year)
+
+    # Relevance: best keyword match, then exact field match, then id.
+    ordering = [*rank, *field_order, Scholarship.id]
 
     today = bangkok_today()
     deadline = Scholarship.application_deadline
@@ -137,32 +216,19 @@ def search_scholarships(
             statement.order_by(*ordering).offset(offset).limit(limit)
         ).all()
 
-        items = [
-            {
-                "id": scholarship.id,
-                "source_key": scholarship.source_key,
-                "title": scholarship.title,
-                "scheme": {"name": scheme_name, "slug": scheme_slug},
-                "cycle": scholarship.cycle,
-                "intake_year": scholarship.intake_year,
-                "countries": scholarship.countries,
-                "degree_levels": scholarship.degree_levels,
-                "fields_of_study": scholarship.fields_of_study,
-                "field_match": (
-                    "not_filtered" if normalized_field is None
-                    else "exact" if normalized_field in (scholarship.fields_of_study or [])
-                    else "unverified"
-                ),
-                "funding_category": scholarship.funding_category,
-                "funding_notes": scholarship.funding_notes,
-                "call_status": scholarship.call_status,
-                "official_url": scholarship.official_url,
-                "last_checked": scholarship.last_checked,
-                "application_opens": scholarship.application_opens,
-                "application_deadline": scholarship.application_deadline,
-                "deadline_note": scholarship.deadline_note,
-            }
-            for scholarship, scheme_name, scheme_slug in rows
-        ]
+        items = [public_item(*row, normalized_field) for row in rows]
 
     return {"total": total, "limit": limit, "offset": offset, "items": items}
+
+
+@router.get("/scholarships/{scholarship_id}")
+def get_scholarship(
+    scholarship_id: Annotated[int, Path(ge=1, le=2_147_483_647)],
+) -> dict:
+    """One published record: every list field plus the description."""
+    statement = published_scholarships().where(Scholarship.id == scholarship_id)
+    with Session(engine) as session:
+        row = session.execute(statement).first()
+        if row is None:
+            raise HTTPException(status_code=404, detail=NOT_PUBLIC)
+        return public_item(*row) | {"description": row[0].description}

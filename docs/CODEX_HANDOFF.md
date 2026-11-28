@@ -46,3 +46,32 @@ Open items:
 - The duplicate check now applies when the cycle is blank (0 affected records on 28 November). Follow up with a test.
 - The details view can still show saved source evidence, but no screen creates it. "Back to applications" discards unsaved edits without warning.
 - `README.md` is empty.
+
+## 28 November 2026 - Day 2: detail page, keyword search, API tests, tracker fixes
+
+Branch `feat/catalogue-detail-search`, based on `feat/personal-scholarship-tracker` after PR #2. The PR goes back into that branch.
+
+- `GET /api/scholarships/{id}`: published records only, every list field plus `description`. Draft, needs_review, archived and missing ids return the same 404; ids outside 1 to 2147483647 return 422.
+- `q` on `GET /api/scholarships` (trimmed, 1-200 characters): PostgreSQL English full-text search with `websearch_to_tsquery` over title, scheme name (through the join), description and funding notes. Title and scheme name rank higher. With `sort=relevance`: text rank, then exact field match, then id. `sort=deadline` is unchanged.
+- **No index and no migration; the Alembic head is still `470702a0dda2`.** Owner decision: at about 25 records an index gives no benefit, and one PostgreSQL index covers one table, so it could not serve the combined scholarship and scheme text. Revisit with a stored search column, or by searching the two tables in separate paths, if the catalogue grows past a few thousand records.
+- The PostgreSQL integration suite now calls the real routes with `TestClient`, including cross-table words ("chevening leadership"), `-word`, ranking, detail 404s, 422s, a tracker read and the blank-cycle duplicate check. Same CI command as before.
+- `requirements.txt` now has ranges for `fastapi`, `starlette` and `httpx2` (Starlette 1.10 marks plain `httpx` as deprecated). Verified with FastAPI 0.163.1 and 0.165.0, Starlette 1.10.0, `httpx2` 2.16.2. Re-run the API tests before widening them.
+- UI: keyword box, and a detail view at `#/scholarships/{id}` with no router library. Back keeps filters and page.
+- Tracker: asks before discarding unsaved edits, uses the Bangkok date for "Overdue", keeps a saved application open when it no longer matches the filters (by clearing them), and the BOM in `Tracker.tsx` is gone. The tracker guard and backend routes are unchanged.
+- No scholarship facts or `last_checked` values changed, and the local database was not written to.
+
+Verified locally: one head, database current, `alembic check` clean; 24 importer tests; integration and API suite on a temporary database; all three data files preview as unchanged (12 records); frontend build and lint; a scripted headless Edge click-through (67 checks after the review fixes below) against a temporary database with fake `[TEST]` records. The script was temporary and is not in the repository. On 29 November the owner did a browser walkthrough and reported that everything works; the one visual issue it found, a focus outline box on the detail title, is fixed (the title still receives focus for screen readers).
+
+From the Day 1 list, now done: the "Overdue" date, the blank-cycle test and the discard warning. Still open from it: the other items.
+
+Review fixes before the PR (29 November):
+
+- On a detail view, "Find scholarships" in the top bar returns to the results with filters and page kept. Coming from "My applications" it still shows the page that was left.
+- A card and its detail view share the "Add to my tracker" state, so the other one shows "Already in your tracker". This lasts until the page is reloaded.
+- A keyword search with no results suggests more specific words.
+
+Known limits:
+
+- A search made only of common words (for example "the") returns nothing.
+- A quoted phrase can match across two adjacent fields, such as the end of a title and the start of a scheme name.
+- A shared detail link works only on this computer until the catalogue is deployed.

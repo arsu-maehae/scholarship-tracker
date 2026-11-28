@@ -1,4 +1,8 @@
-fastapi
+# fastapi, starlette and httpx2 (used by TestClient) move together. These ranges
+# cover fastapi 0.163.1 and 0.165.0; re-run the API tests before widening them.
+fastapi>=0.163.1,<0.166
+starlette>=1.10.0,<1.11
+httpx2>=2.16.2,<2.17
 uvicorn[standard]
 sqlalchemy>=2.0,<3.0
 psycopg[binary]>=3.1,<4.0
