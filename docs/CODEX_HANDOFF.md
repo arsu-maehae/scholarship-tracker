@@ -60,7 +60,7 @@ Branch `feat/catalogue-detail-search`, based on `feat/personal-scholarship-track
 - Tracker: asks before discarding unsaved edits, uses the Bangkok date for "Overdue", keeps a saved application open when it no longer matches the filters (by clearing them), and the BOM in `Tracker.tsx` is gone. The tracker guard and backend routes are unchanged.
 - No scholarship facts or `last_checked` values changed, and the local database was not written to.
 
-Verified locally: one head, database current, `alembic check` clean; 24 importer tests; integration and API suite on a temporary database; all three data files preview as unchanged (12 records); frontend build and lint; a scripted headless Edge click-through (67 checks after the review fixes below) against a temporary database with fake `[TEST]` records. The script was temporary and is not in the repository. The owner's own browser walkthrough is pending.
+Verified locally: one head, database current, `alembic check` clean; 24 importer tests; integration and API suite on a temporary database; all three data files preview as unchanged (12 records); frontend build and lint; a scripted headless Edge click-through (67 checks after the review fixes below) against a temporary database with fake `[TEST]` records. The script was temporary and is not in the repository. On 29 November the owner did a browser walkthrough and reported that everything works; the one visual issue it found, a focus outline box on the detail title, is fixed (the title still receives focus for screen readers).
 
 From the Day 1 list, now done: the "Overdue" date, the blank-cycle test and the discard warning. Still open from it: the other items.
 
