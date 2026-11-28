@@ -1,5 +1,6 @@
-﻿"""Local personal application tracker API."""
-from datetime import date
+"""Local personal application tracker API."""
+from datetime import date, datetime, timezone
+import json
 from typing import Literal
 from urllib.parse import urlsplit
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -7,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 from database import engine
-from models import Application, ApplicationDeadline, ApplicationTask
+from models import Application, ApplicationDeadline, ApplicationTask, ApplicationSource
 
 router = APIRouter(prefix='/api/applications')
 Status = Literal['researching','preparing','submitted','result_received','withdrawn']
@@ -21,11 +22,37 @@ def local_only(request: Request):
         raise HTTPException(403, 'Changes must come from the local tracker')
 
 
+class SourceInput(BaseModel):
+    source_url: str | None = Field(default=None, max_length=2048)
+    source_text: str = Field(min_length=1, max_length=12000)
+    evidence: dict[str, str]
+    facts: dict[str, str] = Field(default_factory=dict)
+    retrieved_at: datetime | None = None
+    reviewed: bool = False
+
+    @field_validator('source_url')
+    @classmethod
+    def valid_source_url(cls, v):
+        return ApplicationInput.valid_url(v)
+
+
 class ApplicationInput(BaseModel):
     title: str = Field(min_length=1, max_length=250)
     provider: str | None = Field(default=None,max_length=250)
     source_url: str | None = Field(default=None,max_length=2048)
     cycle: str | None = Field(default=None,max_length=100)
+    programme: str | None = Field(default=None,max_length=10000)
+    intake: str | None = Field(default=None,max_length=10000)
+    destination: str | None = Field(default=None,max_length=10000)
+    degree: str | None = Field(default=None,max_length=10000)
+    funding: str | None = Field(default=None,max_length=10000)
+    eligibility: str | None = Field(default=None,max_length=10000)
+    english: str | None = Field(default=None,max_length=10000)
+    obligations: str | None = Field(default=None,max_length=10000)
+    deadline_details: str | None = Field(default=None,max_length=10000)
+    documents: str | None = Field(default=None,max_length=10000)
+    application_steps: str | None = Field(default=None,max_length=10000)
+    application_url: str | None = Field(default=None,max_length=2048)
     status: Status = 'researching'
     notes: str | None = Field(default=None,max_length=20000)
     next_action: str | None = Field(default=None,max_length=2000)
@@ -33,6 +60,7 @@ class ApplicationInput(BaseModel):
     submission_date: date | None = None
     interview_date: date | None = None
     outcome: str | None = Field(default=None,max_length=100)
+    source_snapshot: SourceInput | None = None
 
     @field_validator('title')
     @classmethod
@@ -40,7 +68,7 @@ class ApplicationInput(BaseModel):
         if not v.strip(): raise ValueError('Title is required')
         return v.strip()
 
-    @field_validator('source_url')
+    @field_validator('source_url','application_url')
     @classmethod
     def valid_url(cls, v):
         if not v: return None
@@ -80,6 +108,20 @@ def as_dict(row):
     return {column.name: getattr(row, column.name) for column in row.__table__.columns}
 
 
+def save_snapshot(session, app_id, snapshot, body):
+    if snapshot is None: return
+    if snapshot.evidence and not snapshot.reviewed:
+        raise HTTPException(422, 'Review the source evidence before saving')
+    if len(snapshot.evidence) > 20 or any(len(k)>100 or not v.strip() or len(v)>1000 or v not in snapshot.source_text for k,v in snapshot.evidence.items()):
+        raise HTTPException(422, 'Evidence must appear in the original source text')
+    evidence = {key: quote for key, quote in snapshot.evidence.items()
+                if key in snapshot.facts and getattr(body, key, None) == snapshot.facts[key]}
+    session.add(ApplicationSource(application_id=app_id,source_url=snapshot.source_url,
+                source_text=snapshot.source_text,evidence_json=json.dumps(evidence),
+                retrieved_at=snapshot.retrieved_at or datetime.now(timezone.utc),
+                reviewed_at=datetime.now(timezone.utc) if snapshot.reviewed else None))
+
+
 def get_application(session, app_id):
     app = session.get(Application, app_id)
     if not app: raise HTTPException(404, 'Application not found')
@@ -87,7 +129,7 @@ def get_application(session, app_id):
 
 
 def duplicate(session, body, exclude=None):
-    if not body.source_url or not body.cycle: return
+    if not body.source_url: return
     statement=select(Application).where(Application.source_url == body.source_url, Application.cycle == body.cycle)
     if exclude is not None: statement=statement.where(Application.id != exclude)
     existing=session.scalar(statement)
@@ -110,6 +152,7 @@ def list_applications(q: str = '', status: str = '', archived: bool = False):
             deadlines=session.scalars(select(ApplicationDeadline).where(ApplicationDeadline.application_id==app.id).order_by(ApplicationDeadline.due_date.asc().nullslast())).all()
             item['deadlines']=[as_dict(x) for x in deadlines]
             item['tasks']=[as_dict(x) for x in session.scalars(select(ApplicationTask).where(ApplicationTask.application_id==app.id).order_by(ApplicationTask.id))]
+            item['sources']=[{**as_dict(x), 'evidence':json.loads(x.evidence_json)} for x in session.scalars(select(ApplicationSource).where(ApplicationSource.application_id==app.id).order_by(ApplicationSource.id.desc()))]
             items.append(item)
         return items
 
@@ -118,8 +161,9 @@ def list_applications(q: str = '', status: str = '', archived: bool = False):
 def create_application(body: ApplicationInput):
     with Session(engine) as session, session.begin():
         duplicate(session,body)
-        app=Application(**body.model_dump())
+        app=Application(**body.model_dump(exclude={'source_snapshot'}))
         session.add(app); session.flush()
+        save_snapshot(session, app.id, body.source_snapshot, body)
         return as_dict(app)
 
 
@@ -127,7 +171,8 @@ def create_application(body: ApplicationInput):
 def update_application(app_id: int, body: ApplicationInput):
     with Session(engine) as session, session.begin():
         app=get_application(session,app_id); duplicate(session,body,app_id)
-        for key,value in body.model_dump().items(): setattr(app,key,value)
+        for key,value in body.model_dump(exclude={'source_snapshot'}).items(): setattr(app,key,value)
+        save_snapshot(session, app.id, body.source_snapshot, body)
         session.flush(); return as_dict(app)
 
 

@@ -72,6 +72,16 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.assertEqual(len(tracker.list_applications(archived=True)), 1)
         tracker.update_application(app['id'], body.model_copy(update={'archived': False}))
         self.assertEqual(len(tracker.list_applications()), 1)
+        snapshot = tracker.SourceInput(source_url='https://example.org/award', source_text='Tuition is covered.', evidence={'funding':'Tuition is covered.'}, facts={'funding':'Tuition'}, reviewed=True)
+        tracker.update_application(app['id'], body.model_copy(update={'funding':'Tuition', 'source_snapshot':snapshot}))
+        saved = tracker.list_applications()[0]
+        self.assertEqual(saved['notes'], 'Private test note')
+        self.assertEqual(saved['sources'][0]['evidence'], {'funding':'Tuition is covered.'})
+        self.assertIsNotNone(saved['sources'][0]['reviewed_at'])
+        invalid = snapshot.model_copy(update={'evidence':{'funding':'Made up evidence'}})
+        with self.assertRaises(tracker.HTTPException):
+            tracker.update_application(app['id'], body.model_copy(update={'notes':'Must roll back', 'source_snapshot':invalid}))
+        self.assertEqual(tracker.list_applications()[0]['notes'], 'Private test note')
 
     @classmethod
     def tearDownClass(cls):
