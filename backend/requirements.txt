@@ -9,3 +9,4 @@ psycopg[binary]>=3.1,<4.0
 python-dotenv
 alembic
 tzdata
+beautifulsoup4>=4.12,<5
