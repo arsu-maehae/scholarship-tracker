@@ -29,9 +29,12 @@ REQUIRED = {"source_key", "scheme_slug", "title", "cycle"}
 TEXT_LIMITS = {
     "source_key": 200, "scheme_slug": 100, "title": 250, "cycle": 100,
     "description": 20000, "funding_notes": 20000, "official_url": 2048,
+    "deadline_note": 2000,
 }
 ARRAY_FIELDS = {"countries", "degree_levels", "fields_of_study"}
-ALLOWED = set(TEXT_LIMITS) | ARRAY_FIELDS | {
+# Past dates are valid here: a closed round keeps its recorded deadline.
+APPLICATION_DATE_FIELDS = ("application_opens", "application_deadline")
+ALLOWED = set(TEXT_LIMITS) | ARRAY_FIELDS | set(APPLICATION_DATE_FIELDS) | {
     "intake_year", "funding_category", "call_status", "review_state", "last_checked",
 }
 DEFAULTS = {
@@ -40,11 +43,23 @@ DEFAULTS = {
     "funding_category": "unknown", "funding_notes": None,
     "call_status": "unknown", "review_state": "draft",
     "official_url": None, "last_checked": None,
+    "application_opens": None, "application_deadline": None, "deadline_note": None,
 }
 
 
 class CatalogueError(ValueError):
     """User-actionable validation or identity conflict."""
+
+
+def parse_date(value):
+    """Return a date for a real YYYY-MM-DD string; raise ValueError otherwise."""
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        raise ValueError("not YYYY-MM-DD")
+    return date.fromisoformat(value)
+
+
+def opens_after_deadline(opens, deadline):
+    return opens is not None and deadline is not None and opens > deadline
 
 
 def no_duplicate_keys(pairs):
@@ -136,6 +151,14 @@ def validate_document(document, today=None):
             if checked > today:
                 fail("last_checked must not be in the future")
             record["last_checked"] = checked
+        for field in APPLICATION_DATE_FIELDS:
+            if record.get(field) is not None:
+                try:
+                    record[field] = parse_date(record[field])
+                except ValueError:
+                    fail(f"{field} must be a real date as YYYY-MM-DD, or null")
+        if opens_after_deadline(record.get("application_opens"), record.get("application_deadline")):
+            fail("application_opens must not be later than application_deadline")
         key = record["source_key"]
         identity = (record["scheme_slug"], record["title"], record["cycle"])
         if key in keys:
@@ -219,6 +242,11 @@ def make_plan(session, records):
         checked = values.get("last_checked", row.last_checked if row is not None else None)
         if effective_review == "published" and (not url or not checked):
             raise CatalogueError(f"{key}: publishing requires official_url and last_checked; use draft or needs_review until checked")
+        # An update may supply only one of the two dates, so compare the merged result.
+        opens, deadline = (values.get(name, getattr(row, name) if row is not None else None)
+                           for name in APPLICATION_DATE_FIELDS)
+        if opens_after_deadline(opens, deadline):
+            raise CatalogueError(f"{key}: application_opens ({opens}) would be later than application_deadline ({deadline})")
         if row is None:
             changes = {name: (None, value) for name, value in values.items()}
             action = "INSERT"

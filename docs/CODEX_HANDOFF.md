@@ -20,15 +20,29 @@ Restart review (28 November, read-only): `restart/scholarship-tracker` (`caec967
 - Leave behind: its tracker, checker, student profile and revisions `3a0b2c3d4e5f` to `8a0b2c3d4e5f`. Never copy its `models.py`.
 - Keep its worktree and Docker volume.
 
+## 28 November 2026 - Day 1: catalogue search, deadlines, add to tracker
+
+Branch `feat/catalogue-search-deadlines`, based on `feat/personal-scholarship-tracker`. The PR goes back into that branch, not `main`.
+
+- Search restored from `main`: `backend/catalogue.py` holds `/api/schemes`, `/api/filter-options` and `/api/scholarships` (published only, AND filters, `field_match`, pagination). API version 0.4.0. The UI opens on "Find scholarships"; "My applications" is one click away.
+- New Alembic head `470702a0dda2` (after `2a0b2c3d4e5f`): nullable `application_opens`, `application_deadline`, `deadline_note`, constraint `ck_scholarships_application_dates`, index on the deadline. Applied to the local database. The backup taken just before is in `C:\Users\s6601\work\backups\` (outside the repository).
+- Importer accepts the three fields: omission preserves, `null` clears, opening after deadline is rejected, also after merging with the stored row.
+- Search parameters `closing_within_days` (1-365), `hide_past_deadlines` and `sort=deadline` (upcoming soonest first, then past most recent first, then unknown, then id). "Today" is `catalogue.bangkok_today()`.
+- "Add to my tracker" uses the existing tracker routes; no tracker backend change. Copied: title, scheme (as provider), official URL, cycle, intake year, destinations, degrees, funding (unknown category omitted), deadline note (as "Dates as stated"), and the deadline as an official deadline with no time or zone. Not copied: opening date, application URL, fields of study, description, call status.
+- No scholarship facts or `last_checked` values changed. All 12 local records still have the three new fields empty.
+
+Verified: one head, `alembic check` clean; migration upgrade, downgrade and upgrade on a throwaway database; 24 importer tests; PostgreSQL integration test on a throwaway database; all three data files preview as unchanged (12 records); frontend build and lint; catalogue and tracker reads and 422 responses on the local database. A scripted headless Edge click-through (30 checks) ran against a throwaway database with fake `[TEST]` records; the script was temporary and is not in the repository. The owner then did a browser walkthrough and reported that it works.
+
 Open items:
 
-- This branch has no catalogue search API or UI yet. Day 1 restores it from `main`.
-- `AGENTS.md` still names `docs/SCHOLARSHIP_TRACKER_BUILD_PLAN.md` as the plan to follow. The Day 1 brief fixes this first.
-- For catalogue "today", use Asia/Bangkok as the Day 1 brief says (owner decision). This branch has no "tracker dashboard" code to match; the tracker screen uses the browser's local date.
-- The brief asks for a PR, but the GitHub CLI (`gh`) is not installed.
+- Day 6: the public deploy must hide "Add to my tracker" along with the tracker routes; today the button always shows.
+- The duplicate check matches official URL and cycle. If either is edited in the tracker, adding the scholarship again creates a second application.
+- Call status and deadline are recorded separately, so a card can show "Call open" with "Deadline passed". Check both when verifying records.
+- CI builds the frontend but does not run lint.
+- The tracker screen uses the browser's local date for "Overdue"; the catalogue uses Asia/Bangkok.
 - Day 6: merge into `main` after CI passes, before enabling the cron, because scheduled workflows run only from the default branch (now in `docs/PLAN.md`).
 - Before Day 3: `official_page.py` takes the first address in sorted order, which may be IPv6 and fail on GitHub's runners (from reading the code, not tested).
 - `intake.py` and `test_intake.py`, behind the build plan's "12 mocked intake checks", are not in Git history; only compiled leftovers remain. Not recreated.
 - The duplicate check now applies when the cycle is blank (0 affected records on 28 November). Follow up with a test.
 - The details view can still show saved source evidence, but no screen creates it. "Back to applications" discards unsaved edits without warning.
-- `README.md` is empty. Browser walkthrough not done.
+- `README.md` is empty.

@@ -1,0 +1,76 @@
+/* Catalogue search styles, restored from main. :where() keeps their original
+   specificity while stopping them from reaching the tracker. */
+:where(.catalogue) .intro{max-width:1200px;margin:auto;padding:44px 32px 36px}
+.catalogue .eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:700;color:#637563;margin-bottom:14px}
+:where(.catalogue) h1{font-family:Manrope,system-ui,sans-serif;font-size:clamp(32px,4vw,48px);letter-spacing:-1.8px;line-height:1.22;margin-bottom:18px}
+:where(.catalogue) h1 span{color:#6f8067}
+:where(.catalogue) .intro>p:last-child{color:#647164;font-size:15px;margin-bottom:0}
+:where(.catalogue) .workspace{max-width:1200px;margin:auto;padding:0 32px 64px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:30px;align-items:start}
+:where(.catalogue) .filter-panel{padding:23px;background:white;border:1px solid #dce3d6;border-radius:12px}
+:where(.catalogue) .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+:where(.catalogue) .panel-heading h2{font-size:15px;margin:0}
+:where(.catalogue) .text-button{color:#526f49;background:transparent;font-size:12px;padding:2px;text-decoration:underline;text-underline-offset:3px}
+:where(.catalogue) .filter-panel form{display:flex;flex-direction:column}
+:where(.catalogue) .filter-panel label{font-size:12px;font-weight:700;margin:18px 0 8px}
+:where(.catalogue) .filter-panel label:first-child{margin-top:0}
+:where(.catalogue) .filter-panel input,:where(.catalogue) .filter-panel select{border:1px solid #d9dfd4;border-radius:6px;background:#fcfdf9;padding:11px 10px;width:100%;color:#294135;font-size:13px;min-height:42px}
+:where(.catalogue) .filter-panel small{color:#69766a;font-size:11px;line-height:1.55;margin-top:6px}
+:where(.catalogue) .primary-button{background:#294e3b;color:#fff;border-radius:6px;padding:12px 18px;font-weight:600;font-size:13px}
+:where(.catalogue) .primary-button:hover{background:#1c3f2d}
+:where(.catalogue) .search-button{margin-top:25px;display:flex;justify-content:space-between}
+:where(.catalogue) .results-heading{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:7px 0 15px}
+:where(.catalogue) .results-heading .eyebrow{margin-bottom:7px}
+:where(.catalogue) .results-heading h2{font-family:Manrope,system-ui,sans-serif;font-size:25px;letter-spacing:-.7px;margin:0}
+:where(.catalogue) .result-count{font-size:12px;color:#697569}
+:where(.catalogue) .coverage-note{font-size:12px;color:#657263;line-height:1.7;background:#edf1e6;padding:14px 17px;border-radius:7px;margin-bottom:22px}
+:where(.catalogue) .scholarship-card{background:white;border:1px solid #dbe2d6;border-radius:12px;padding:25px;margin-bottom:18px;box-shadow:0 4px 12px #244c3010}
+:where(.catalogue) .card-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+:where(.catalogue) .scheme-name{font-size:19px;font-weight:700;letter-spacing:-.4px;margin:0}
+:where(.catalogue) .card-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+:where(.catalogue) .status-badge,:where(.catalogue) .deadline-badge{font-size:10px;border-radius:5px;padding:6px 8px;white-space:nowrap}
+:where(.catalogue) .status-unknown{background:#f5edda;color:#82601d}
+:where(.catalogue) .status-open{background:#e5f0e2;color:#345b30}
+:where(.catalogue) .status-closed{background:#edece7;color:#665f55}
+:where(.catalogue) .status-upcoming{background:#e8edf6;color:#35527f}
+:where(.catalogue) .deadline-soon{background:#fbe6d4;color:#8a4312;font-weight:700}
+:where(.catalogue) .deadline-past{background:#edece7;color:#665f55}
+:where(.catalogue) .scholarship-card h3{font-size:15px;font-weight:500;margin:12px 0 6px}
+:where(.catalogue) .cycle{font-size:12px;color:#778073;margin-bottom:17px}
+:where(.catalogue) .tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:23px}
+:where(.catalogue) .tags span{background:#f1f3ec;border-radius:4px;padding:6px 9px;font-size:11px}
+:where(.catalogue) .tags .funding-tag{background:#e9efdf;color:#456132}
+:where(.catalogue) .card-facts{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 0 22px}
+:where(.catalogue) .card-dates{margin-bottom:14px}
+:where(.catalogue) .deadline-note{font-size:12px;line-height:1.6;color:#647164;margin:0 0 22px;white-space:pre-wrap;overflow-wrap:anywhere}
+:where(.catalogue) .card-facts dt{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#7b8578;margin-bottom:8px}
+:where(.catalogue) .card-facts dd{margin:0;font-size:13px;line-height:1.6}
+:where(.catalogue) .scholarship-card details{font-size:12px;line-height:1.7;border-top:1px solid #edf0e7;padding-top:15px}
+:where(.catalogue) .scholarship-card summary{cursor:pointer;font-weight:600}
+:where(.catalogue) .scholarship-card details p{margin:12px 0 0}
+:where(.catalogue) .source-note{color:#75806f}
+:where(.catalogue) .card-footer{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-top:23px;font-size:11px;color:#75806f}
+:where(.catalogue) .official-link{color:#294e3b;font-size:12px;font-weight:700;text-decoration:none}
+:where(.catalogue) .official-link:hover{text-decoration:underline}
+:where(.catalogue) .tracker-action{border-top:1px solid #edf0e7;margin-top:16px;padding-top:15px;font-size:12px;line-height:1.6;color:#47643d}
+:where(.catalogue) .tracker-action p{margin:0}
+:where(.catalogue) .tracker-action .primary-button+p{margin-top:10px;color:#8a4312}
+:where(.catalogue) .state-card{background:white;border:1px solid #dbe2d6;border-radius:12px;text-align:center;padding:48px 25px;color:#6d7969}
+:where(.catalogue) .state-card h3{color:#294e3b;font-size:20px}
+:where(.catalogue) .state-card p{font-size:14px;line-height:1.7;max-width:450px;margin:0 auto 20px}
+:where(.catalogue) .empty-symbol{font-size:48px;color:#7d8e6c;margin-bottom:12px}
+:where(.catalogue) .pagination{display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:12px;padding:10px 0}
+:where(.catalogue) .pagination button{padding:9px 14px;border:1px solid #d5dfcd;border-radius:5px;color:#294e3b;background:white}
+:where(.catalogue) .site-footer{border-top:1px solid #dfe5d9;padding:24px 32px;font-size:11px;color:#7b8578;text-align:center}
+@media(max-width:760px){
+  :where(.catalogue) .workspace{grid-template-columns:1fr;gap:24px;padding:0 20px 40px}
+  :where(.catalogue) .intro{padding:35px 20px 26px}
+  :where(.catalogue) .filter-panel{padding:20px}
+  :where(.catalogue) .filter-panel form{display:grid;grid-template-columns:1fr}
+  :where(.catalogue) .card-facts{grid-template-columns:1fr;gap:16px}
+  :where(.catalogue) .scholarship-card{padding:20px}
+  :where(.catalogue) .card-top{align-items:flex-start}
+  :where(.catalogue) .scheme-name{font-size:18px}
+  :where(.catalogue) .card-footer{flex-wrap:wrap}
+  :where(.catalogue) .results-heading h2{font-size:23px}
+}
+@media(prefers-reduced-motion:no-preference){:where(.catalogue) button,:where(.catalogue) a{transition:background-color .15s ease}}

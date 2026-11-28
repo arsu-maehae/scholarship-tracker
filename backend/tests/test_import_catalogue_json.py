@@ -44,6 +44,35 @@ class ValidationTests(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(CatalogueError):
                 validate_document(document(record(**changes)))
 
+    def test_valid_application_dates_including_past_ones(self):
+        cleaned = validate_document(document(record(
+            application_opens="2020-01-15", application_deadline="2020-03-01",
+            deadline_note="23:59 CET")))[0]
+        self.assertEqual(cleaned["application_opens"], date(2020, 1, 15))
+        self.assertEqual(cleaned["application_deadline"], date(2020, 3, 1))
+        self.assertEqual(cleaned["deadline_note"], "23:59 CET")
+        # Same day, one date only, and explicit nulls are all acceptable.
+        for changes in [dict(application_opens="2027-01-15", application_deadline="2027-01-15"),
+                        dict(application_opens="2027-01-15"),
+                        dict(application_deadline="2028-02-29"),
+                        dict(application_opens=None, application_deadline=None, deadline_note=None),
+                        dict(deadline_note="x" * 2000)]:
+            with self.subTest(changes=changes):
+                validate_document(document(record(**changes)))
+
+    def test_invalid_application_dates_and_note(self):
+        bad_dates = ["2027-02-30", "2027-2-3", "20270115", "15/01/2027", "2027-01-15T00:00:00",
+                     " 2027-01-15", "", 20270115, "٢٠٢٧-01-15"]
+        invalid = [{field: value} for field in ("application_opens", "application_deadline") for value in bad_dates]
+        invalid += [dict(deadline_note=value) for value in ["", "   ", " padded ", "x" * 2001, 5]]
+        for changes in invalid:
+            with self.subTest(changes=changes), self.assertRaises(CatalogueError):
+                validate_document(document(record(**changes)))
+
+    def test_opens_after_deadline_in_one_record(self):
+        with self.assertRaisesRegex(CatalogueError, "application_opens"):
+            validate_document(document(record(application_opens="2027-03-02", application_deadline="2027-03-01")))
+
     def test_duplicate_keys_and_natural_identity(self):
         with self.assertRaises(CatalogueError):
             validate_document(document(record(), record(title="Other")))
@@ -169,6 +198,42 @@ class ImportTests(unittest.TestCase):
         self.run_records(record(description="Old note"), apply=True)
         self.run_records(record(description=None), apply=True)
         self.assertIsNone(self.rows()[0].description)
+
+    def application_dates(self):
+        row = self.rows()[0]
+        return row.application_opens, row.application_deadline, row.deadline_note
+
+    def test_new_record_without_application_dates_stores_nulls(self):
+        self.run_records(record(), apply=True)
+        self.assertEqual(self.application_dates(), (None, None, None))
+
+    def test_opens_after_deadline_after_merging_with_existing_row(self):
+        self.run_records(record(application_deadline="2027-03-01"), apply=True)
+        with self.assertRaisesRegex(CatalogueError, "application_opens"):
+            self.run_records(record(application_opens="2027-03-02"), apply=True)
+        self.assertEqual(self.application_dates(), (None, date(2027, 3, 1), None))
+        # The other direction: a new deadline earlier than the stored opening date.
+        self.run_records(record(application_opens="2027-01-01"), apply=True)
+        with self.assertRaisesRegex(CatalogueError, "application_opens"):
+            self.run_records(record(application_deadline="2026-12-31"), apply=True)
+        self.assertEqual(self.application_dates(), (date(2027, 1, 1), date(2027, 3, 1), None))
+        # Clearing the old deadline in the same update makes a later opening date valid.
+        self.run_records(record(application_opens="2027-04-01", application_deadline=None), apply=True)
+        self.assertEqual(self.application_dates(), (date(2027, 4, 1), None, None))
+
+    def test_omitted_application_dates_are_preserved(self):
+        self.run_records(record(application_opens="2027-01-01", application_deadline="2027-03-01",
+                                deadline_note="23:59 CET"), apply=True)
+        self.assertEqual(self.run_records(record(), apply=True)["UNCHANGED"], 1)
+        self.assertEqual(self.application_dates(), (date(2027, 1, 1), date(2027, 3, 1), "23:59 CET"))
+
+    def test_explicit_null_clears_application_dates(self):
+        full = record(application_opens="2027-01-01", application_deadline="2027-03-01", deadline_note="23:59 CET")
+        self.run_records(full, apply=True)
+        self.assertEqual(self.run_records(full)["UNCHANGED"], 1)
+        cleared = record(application_opens=None, application_deadline=None, deadline_note=None)
+        self.assertEqual(self.run_records(cleared, apply=True)["UPDATE"], 1)
+        self.assertEqual(self.application_dates(), (None, None, None))
 
     def test_array_reordering_is_not_a_change(self):
         self.run_records(record(countries=["FI", "SE"]), apply=True)
