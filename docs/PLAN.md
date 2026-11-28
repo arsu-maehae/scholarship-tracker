@@ -23,7 +23,7 @@ Official pages → fetch + snapshot (DE) → pattern / Gemini / Gemma drafts wit
 - Zero spending: Gemini free tier or local Ollama; free hosting tiers only.
 - Only public official pages are ever sent to an AI provider, never personal tracker data.
 - One migration chain. New migrations follow the current head (`2a0b2c3d4e5f` today). Never copy `models.py` from the restart worktree (it lacks this branch's columns; autogenerate would drop them).
-- Base branch for this week: `feat/personal-scholarship-tracker`. Each day: a branch from it, a PR back into it, merged by the owner after CI passes. `main` is updated at the end of the week.
+- Base branch for this week: `feat/personal-scholarship-tracker`. Each day: a branch from it, a PR back into it, merged by the owner after CI passes. `main` is updated on Day 6, before the scheduled cron is enabled; any last fixes are merged on Day 7.
 
 ## AI providers (Day 4–5)
 
@@ -55,8 +55,8 @@ Models return structured JSON (ISO dates, enum values). Evidence quotes are stor
 | Tue 1 Dec | Day 3 — port `official_page.py` + fetch tests from restart; `catalogue_sources` + `source_snapshots` tables; hash change detection → `needs_review`; local run command (cron enabled on Day 6) | Source URLs for all records | A run stores snapshots and flags changes |
 | Wed 2 Dec | Day 4 — extraction providers (pattern baseline, Gemini, Ollama), `html_blocks()` text prep, evidence stored separately, quote check, drafts go through importer preview | Verify 5 more (20 total) | A snapshot becomes a reviewed draft with evidence |
 | Thu 3 Dec | Day 5 — evaluation: per-field accuracy of baseline vs Gemini vs Gemma on verified records; landscape charts; `docs/EVALUATION.md` | Verify 5 more (25 total) | Evaluation report committed |
-| Fri 4 Dec | Day 6 — deploy catalogue only (Vercel + Render + Neon free tiers); tracker routes disabled in production by config; GitHub Actions cron against Neon; adapt backup scripts | Check live site | Public link works; scheduled run succeeds |
-| Sat 5 Dec | Day 7 — README, diagram, demo video, CV bullets; merge into `main`; `v1.0.0` release | — | Every done item ticked |
+| Fri 4 Dec | Day 6 — deploy catalogue only (Vercel + Render + Neon free tiers); tracker routes disabled in production by config; after CI passes, merge `feat/personal-scholarship-tracker` into `main`, THEN enable the GitHub Actions cron against Neon (scheduled workflows only run from the default branch); adapt backup scripts | Check live site | Public link works; scheduled run succeeds |
+| Sat 5 Dec | Day 7 — README, diagram, demo video, CV bullets; final merge of any last fixes into `main`; `v1.0.0` release tag | — | Every done item ticked |
 
 ## Cut from the week
 
