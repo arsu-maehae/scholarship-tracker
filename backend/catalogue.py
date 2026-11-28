@@ -87,6 +87,7 @@ def public_item(scholarship, scheme_name, scheme_slug, normalized_field=None) ->
         "application_opens": scholarship.application_opens,
         "application_deadline": scholarship.application_deadline,
         "deadline_note": scholarship.deadline_note,
+        "source_changed_since_check": scholarship.source_changed_at is not None,
     }
 
 
