@@ -1,11 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { FormEvent, MouseEvent } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import type { FormEvent, MouseEvent, Ref } from 'react'
 import AddToTracker from './AddToTracker'
+import type { TrackerState, TrackerStates } from './AddToTracker'
 import CardBadges from './CardBadges'
 import { countryCodes } from './countries'
 import { countryName, formatDate, label, officialLink } from './catalogueData'
 import type { Scholarship } from './catalogueData'
-import { detailHash, useDetailId } from './detailRoute'
+import { detailHash, resultsHash, useDetailId } from './detailRoute'
 import ScholarshipDetail from './ScholarshipDetail'
 import './catalogue.css'
 import './filters.css'
@@ -23,7 +24,10 @@ async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
   return response.json() as Promise<T>
 }
 
-export default function Catalogue({ onShowTracker }: { onShowTracker: (applicationId?: number) => void }) {
+export type CatalogueHandle = { showResults: () => void }
+type Props = { ref: Ref<CatalogueHandle>; onShowTracker: (applicationId?: number) => void }
+
+export default function Catalogue({ ref, onShowTracker }: Props) {
   const [draft, setDraft] = useState<Filters>(emptyFilters)
   const [query, setQuery] = useState('limit=20&offset=0')
   const [retry, setRetry] = useState(0)
@@ -36,6 +40,8 @@ export default function Catalogue({ onShowTracker }: { onShowTracker: (applicati
   const [results, setResults] = useState<Results>({ status: 'loading' })
   const [resultQuery, setResultQuery] = useState('')
   const loading = results.status === 'loading' || resultQuery !== query
+  const [trackerStates, setTrackerStates] = useState<TrackerStates>({})
+  const setTrackerState = (id: number, state: TrackerState) => setTrackerStates(current => ({ ...current, [id]: state }))
 
   // The results stay mounted behind the detail view, keeping filters and page.
   const detailId = useDetailId()
@@ -46,6 +52,12 @@ export default function Catalogue({ onShowTracker }: { onShowTracker: (applicati
     // Going back keeps the history clean; a shared link has no results to go back to.
     if (openedFromResults.current) { event.preventDefault(); window.history.back() }
   }
+  // Used by the top "Find scholarships" button.
+  useImperativeHandle(ref, () => ({ showResults() {
+    if (detailId === null) return
+    if (openedFromResults.current) window.history.back()
+    else window.location.hash = resultsHash
+  } }))
   useLayoutEffect(() => {
     if (detailId === null) openedFromResults.current = false
     window.scrollTo(0, detailId === null ? resultsScroll.current : 0)
@@ -112,7 +124,7 @@ export default function Catalogue({ onShowTracker }: { onShowTracker: (applicati
   const resultOrder = applied.get('sort') === 'deadline' ? 'ordered by deadline' : applied.has('q') ? 'ordered by keyword match' : null
 
   return <main className="catalogue">
-      {detailId !== null && <ScholarshipDetail key={detailId} id={detailId} onBack={leaveDetail} onShowTracker={onShowTracker} />}
+      {detailId !== null && <ScholarshipDetail key={detailId} id={detailId} onBack={leaveDetail} trackerStates={trackerStates} onTrackerState={setTrackerState} onShowTracker={onShowTracker} />}
       <div hidden={detailId !== null}>
       <section className="intro"><p className="eyebrow">YOUR NEXT CHAPTER</p><h1>Find a scholarship.<br /><span>Open a new possibility.</span></h1><p>Explore study opportunities by destination, degree and funding.</p></section>
       <div className="workspace">
@@ -148,7 +160,7 @@ export default function Catalogue({ onShowTracker }: { onShowTracker: (applicati
           {applied.has('closing_within_days') && <p className="field-search-note">Showing confirmed deadlines in the next {applied.get('closing_within_days')} days. Scholarships without a confirmed deadline are not listed.</p>}
           {loading && <div className="state-card" role="status">Loading opportunities…</div>}
           {!loading && results.status === 'error' && <div className="state-card" role="alert"><h3>We couldn’t load the catalogue</h3><p>{results.message}</p><button className="primary-button" onClick={() => { setResults({ status: 'loading' }); setRetry(value => value + 1) }}>Try again</button></div>}
-          {page?.items.length === 0 && <div className="state-card"><div className="empty-symbol" aria-hidden="true">⌕</div><h3>No matching scholarships yet</h3><p>Try fewer filters. A zero result means no matching entry in this database; other scholarships may exist.</p><button className="primary-button" onClick={reset}>Clear filters</button></div>}
+          {page?.items.length === 0 && <div className="state-card"><div className="empty-symbol" aria-hidden="true">⌕</div><h3>No matching scholarships yet</h3><p>Try fewer filters. A zero result means no matching entry in this database; other scholarships may exist.</p>{applied.has('q') && <p>Try more specific words; very common words such as 'the' are ignored.</p>}<button className="primary-button" onClick={reset}>Clear filters</button></div>}
           {page && page.items.map(item => {
             const url = officialLink(item.official_url)
             return <article className="scholarship-card" key={item.id}>
@@ -165,7 +177,7 @@ export default function Catalogue({ onShowTracker }: { onShowTracker: (applicati
               <dl className="card-facts"><div><dt>Study destinations</dt><dd>{item.countries?.length ? item.countries.map(countryName).join(' · ') : 'Not recorded'}</dd></div><div><dt>Fields of study</dt><dd>{item.fields_of_study?.length ? item.fields_of_study.map(label).join(' · ') : 'Not recorded'}</dd></div></dl>
               <details><summary>Funding and source details</summary><p>{item.funding_notes ?? 'Funding details have not been recorded.'}</p><p className="source-note">Last checked: {item.last_checked ?? 'Not recorded'}. Confirm current eligibility, coverage and dates on the official website.</p></details>
               <div className="card-footer"><a className="details-link" href={detailHash(item.id)} onClick={rememberResults}>View details<span className="sr-only">: {item.title}</span></a><span>Check official requirements</span>{url ? <a className="official-link" href={url} target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a> : <span>Official link not recorded</span>}</div>
-              <AddToTracker item={item} onShowTracker={onShowTracker} />
+              <AddToTracker item={item} place="card" state={trackerStates[item.id]} onState={setTrackerState} onShowTracker={onShowTracker} />
             </article>
           })}
           {page && page.total > page.limit && <nav className="pagination" aria-label="Result pages"><button disabled={page.offset === 0} onClick={() => paginate(Math.max(0, page.offset - page.limit))}>Previous</button><span>{page.offset + 1}–{Math.min(page.offset + page.limit, page.total)} of {page.total}</span><button disabled={page.offset + page.limit >= page.total} onClick={() => paginate(page.offset + page.limit)}>Next</button></nav>}

@@ -34,7 +34,7 @@ export function deadlineFor(item: Scholarship) {
 }
 
 export type AddResult =
-  | { kind: 'added'; unsavedDeadline: string | null }
+  | { kind: 'added'; id: number; unsavedDeadline: string | null }
   | { kind: 'duplicate'; id: number }
 
 export async function addToTracker(item: Scholarship): Promise<AddResult> {
@@ -47,12 +47,12 @@ export async function addToTracker(item: Scholarship): Promise<AddResult> {
     throw error
   }
   const deadline = deadlineFor(item)
-  if (!deadline) return { kind: 'added', unsavedDeadline: null }
+  if (!deadline) return { kind: 'added', id: created.id, unsavedDeadline: null }
   // A second request: if it fails the application still exists, so say so.
   try {
     await api(`/api/applications/${created.id}/deadlines`, 'POST', deadline)
   } catch {
-    return { kind: 'added', unsavedDeadline: deadline.due_date }
+    return { kind: 'added', id: created.id, unsavedDeadline: deadline.due_date }
   }
-  return { kind: 'added', unsavedDeadline: null }
+  return { kind: 'added', id: created.id, unsavedDeadline: null }
 }

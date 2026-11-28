@@ -1,18 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import AddToTracker from './AddToTracker'
+import type { TrackerState, TrackerStates } from './AddToTracker'
 import CardBadges from './CardBadges'
 import { callStatus, countryName, formatDate, label, officialLink } from './catalogueData'
 import type { ScholarshipDetails } from './catalogueData'
 import { resultsHash } from './detailRoute'
 
 type State = { status: 'loading' } | { status: 'missing' } | { status: 'error'; message: string } | { status: 'ready'; item: ScholarshipDetails }
-type Props = { id: string; onBack: (event: MouseEvent<HTMLAnchorElement>) => void; onShowTracker: (applicationId?: number) => void }
+type Props = {
+  id: string; onBack: (event: MouseEvent<HTMLAnchorElement>) => void
+  trackerStates: TrackerStates; onTrackerState: (id: number, state: TrackerState) => void
+  onShowTracker: (applicationId?: number) => void
+}
 
 const list = (values: string[] | null, name: (value: string) => string) => values?.length ? values.map(name).join(' · ') : 'Not recorded'
 
 // The parent gives this component key={id}, so each scholarship starts fresh.
-export default function ScholarshipDetail({ id, onBack, onShowTracker }: Props) {
+export default function ScholarshipDetail({ id, onBack, trackerStates, onTrackerState, onShowTracker }: Props) {
   const [state, setState] = useState<State>(() => /^\d+$/.test(id) ? { status: 'loading' } : { status: 'missing' })
   const [attempt, setAttempt] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -71,7 +76,7 @@ export default function ScholarshipDetail({ id, onBack, onShowTracker }: Props) 
       <h2>Official source</h2>
       <p>{url ? <a className="official-link" href={url} target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a> : 'Official link not recorded'}</p>
       <p className="source-note">Last checked: {item.last_checked ?? 'Not recorded'}. Confirm current eligibility, coverage and dates on the official website.</p>
-      <AddToTracker item={item} onShowTracker={onShowTracker} />
+      <AddToTracker item={item} place="detail" state={trackerStates[item.id]} onState={onTrackerState} onShowTracker={onShowTracker} />
     </article>}
   </section>
 }
