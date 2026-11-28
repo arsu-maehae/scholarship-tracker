@@ -69,7 +69,9 @@
 :where(.catalogue) .back-link{display:inline-block;margin-bottom:18px;color:#526f49;font-size:13px}
 .catalogue .scholarship-detail h1{font-size:28px;letter-spacing:-.8px;margin:14px 0 6px;overflow-wrap:anywhere}
 /* Focused by code for screen readers; tabIndex -1 keeps it out of the Tab order. */
-.catalogue .scholarship-detail h1:focus{outline:none}
+.catalogue .scholarship-detail h1:focus,
+.catalogue .results-heading h2:focus{outline:none}
+.catalogue .source-changed-notice{background:#fdf3e1;border:1px solid #e6c98f;border-radius:6px;color:#7a4510;font-size:12px;line-height:1.5;margin:0 0 14px;padding:9px 12px}
 .catalogue .scholarship-detail h2{font-size:15px;margin:0 0 10px;padding-top:20px;border-top:1px solid #edf0e7}
 :where(.catalogue) .scholarship-detail p{font-size:13px;line-height:1.7}
 :where(.catalogue) .detail-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 22px}

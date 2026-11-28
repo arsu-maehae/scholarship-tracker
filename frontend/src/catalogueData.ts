@@ -9,6 +9,7 @@ export type Scholarship = {
   funding_notes: string | null; call_status: string
   official_url: string | null; last_checked: string | null
   application_opens: string | null; application_deadline: string | null; deadline_note: string | null
+  source_changed_since_check: boolean
 }
 // The detail endpoint adds the description, which the list leaves out.
 export type ScholarshipDetails = Scholarship & { description: string | null }

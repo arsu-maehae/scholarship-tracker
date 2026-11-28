@@ -6,6 +6,7 @@ import CardBadges from './CardBadges'
 import { callStatus, countryName, formatDate, label, officialLink } from './catalogueData'
 import type { ScholarshipDetails } from './catalogueData'
 import { resultsHash } from './detailRoute'
+import SourceChangeNotice from './SourceChangeNotice'
 
 type State = { status: 'loading' } | { status: 'missing' } | { status: 'error'; message: string } | { status: 'ready'; item: ScholarshipDetails }
 type Props = {
@@ -50,6 +51,7 @@ export default function ScholarshipDetail({ id, onBack, trackerStates, onTracker
       <div className="card-top"><p className="scheme-name">{item.scheme.name}</p><CardBadges item={item} /></div>
       <h1 ref={heading} tabIndex={-1}>{item.title}</h1>
       <p className="cycle">{item.cycle ?? 'Cycle not recorded'}{item.intake_year ? ` · ${item.intake_year} intake` : ''}</p>
+      <SourceChangeNotice changed={item.source_changed_since_check} />
 
       <h2>About this scholarship</h2>
       <p className="detail-text">{item.description ?? 'No description has been recorded.'}</p>

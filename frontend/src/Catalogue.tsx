@@ -8,6 +8,7 @@ import { countryName, formatDate, label, officialLink } from './catalogueData'
 import type { Scholarship } from './catalogueData'
 import { detailHash, resultsHash, useDetailId } from './detailRoute'
 import ScholarshipDetail from './ScholarshipDetail'
+import SourceChangeNotice from './SourceChangeNotice'
 import './catalogue.css'
 import './filters.css'
 
@@ -166,6 +167,7 @@ export default function Catalogue({ ref, onShowTracker }: Props) {
             return <article className="scholarship-card" key={item.id}>
               <div className="card-top"><p className="scheme-name">{item.scheme.name}</p><CardBadges item={item} /></div>
               <h3><a className="card-title-link" href={detailHash(item.id)} onClick={rememberResults}>{item.title}</a></h3><p className="cycle">{item.cycle ?? 'Cycle not recorded'}{item.intake_year ? ` · ${item.intake_year} intake` : ''}</p>
+              <SourceChangeNotice changed={item.source_changed_since_check} />
               {item.field_match === 'exact' && <p className="field-match-note">Selected field is recorded. Check course and personal eligibility.</p>}
               {item.field_match === 'unverified' && <p className="field-match-note field-unverified">Possible match — fields unrecorded. Check whether your subject is supported.</p>}
               <div className="tags"><span className="funding-tag">{label(item.funding_category)}</span>{item.degree_levels?.map(degree => <span key={degree}>{label(degree)}</span>)}</div>
