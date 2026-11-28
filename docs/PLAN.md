@@ -40,7 +40,7 @@ Models return structured JSON (ISO dates, enum values). Evidence quotes are stor
 - [ ] Public URL for the catalogue; at least 25 verified scholarships with deadlines (or explicit unknowns).
 - [ ] Every published fact links to an official source with a `last_checked` date.
 - [ ] Private tracker works locally, including "Add to my tracker" from the catalogue.
-- [ ] Official pages are fetched on a schedule; content changes flag catalogue records `needs_review`.
+- [ ] Official pages are fetched on a schedule; content changes mark catalogue records as changed since their last check (they stay published).
 - [ ] Drafts with evidence quotes from pattern, Gemini and Gemma extractors; human approves before publishing.
 - [ ] `docs/EVALUATION.md` compares the three extractors against verified records.
 - [ ] CI passes: importer, integration, pipeline and extraction tests, frontend build.
@@ -52,7 +52,7 @@ Models return structured JSON (ISO dates, enum values). Evidence quotes are stor
 | --- | --- | --- | --- |
 | Sun 29 Nov | Day 1 — restore catalogue search from `main` onto this branch; catalogue deadline fields (migration after `2a0b2c3d4e5f`); "Add to my tracker" | Verify 5 new records | Search, deadlines and add-to-tracker work locally; tests pass |
 | Mon 30 Nov | Day 2 — catalogue detail page, text search `q`, API tests; tracker fixes (unsaved-edit warning, blank-cycle duplicate test) | Verify 5 more (15 total) | Find → open → add to tracker works |
-| Tue 1 Dec | Day 3 — port `official_page.py` + fetch tests from restart; `catalogue_sources` + `source_snapshots` tables; hash change detection → `needs_review`; local run command (cron enabled on Day 6) | Source URLs for all records | A run stores snapshots and flags changes |
+| Tue 1 Dec | Day 3 — port `official_page.py` + fetch tests from restart; `catalogue_sources` + `source_snapshots` tables; hash change detection → `source_changed_at` and a public notice (not `needs_review`, which would hide the record); local run command (cron enabled on Day 6) | Source URLs for all records | A run stores snapshots and flags changes |
 | Wed 2 Dec | Day 4 — extraction providers (pattern baseline, Gemini, Ollama), `html_blocks()` text prep, evidence stored separately, quote check, drafts go through importer preview | Verify 5 more (20 total) | A snapshot becomes a reviewed draft with evidence |
 | Thu 3 Dec | Day 5 — evaluation: per-field accuracy of baseline vs Gemini vs Gemma on verified records; landscape charts; `docs/EVALUATION.md` | Verify 5 more (25 total) | Evaluation report committed |
 | Fri 4 Dec | Day 6 — deploy catalogue only (Vercel + Render + Neon free tiers); tracker routes disabled in production by config; after CI passes, merge `feat/personal-scholarship-tracker` into `main`, THEN enable the GitHub Actions cron against Neon (scheduled workflows only run from the default branch); adapt backup scripts | Check live site | Public link works; scheduled run succeeds |
