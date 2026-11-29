@@ -82,7 +82,7 @@ def format_report(report, today):
         f"source {source_id} {name}: {count} in a row{' (DEAD)' if count >= DEAD_AFTER else ''}. {error}\n    {url}"
         for source_id, name, url, count, error in report["failing"]])
     section("Manual-only sources (check by hand)", [
-        f"{name}: {reason} Record last checked {day or 'never'}."
+        f"{name}: {reason.rstrip('.')}. Record last checked {day or 'never'}."
         f"{' STILL FETCHED: run sync --apply.' if still_active else ''}\n    {url}"
         for name, url, reason, day, still_active in report["manual"]])
     section("Records whose official page changed since they were checked",

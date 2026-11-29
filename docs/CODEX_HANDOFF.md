@@ -127,10 +127,14 @@ Second real run (29 November, once): `sync --apply` made 3 sources inactive. `ru
 | `australian-rtp:research-degrees:overview` | `robots.txt` timed out at 15 seconds (2 in a row) |
 | `nus-research:graduate:overview` | 212 bytes of HTML loading `_Incapsula_Resource`, a bot-protection check (2 in a row) |
 
+Owner decisions after the second run (29 November):
+
+- NUS joined `manual_only` ("Imperva bot protection blocks automated requests"). `sync --apply` made its source inactive: 8 sources active, 4 manual-only. No further run.
+- `australian-rtp` stays active. At 3 failures in a row the report calls it dead, and the owner decides then.
+
 Open items:
 
-- Owner to decide whether NUS joins `manual_only`.
-- `australian-rtp` timed out twice; the cause is not known. Check it by hand.
+- `australian-rtp` has timed out twice; the cause is not known. Check it by hand.
 - Unchanged results so far are from runs on the same day. Later runs will show whether any page changes often without real edits.
 - A baseline cannot show edits made between a record's `last_checked` and 29 November.
 - IPv4 fallback is tested with a fake network, not yet on GitHub's runners.

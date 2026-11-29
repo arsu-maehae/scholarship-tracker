@@ -126,7 +126,7 @@ class SourcesFileTests(unittest.TestCase):
         extras, manual = load_file(DEFAULT_FILE)
         self.assertEqual(sorted(entry["source_key"] for entry in manual),
                          ["clarendon:full-time-graduate:overview", "erasmus-mundus:emai:funding-overview",
-                          "thai-government:regional-pre-study:fy2570"])
+                          "nus-research:graduate:overview", "thai-government:regional-pre-study:fy2570"])
 
     def test_manual_only_entries(self):
         entry = {"source_key": "test:award", "url": AWARD + "#x", "reason": "Refused with HTTP 403."}
@@ -285,6 +285,11 @@ class DatabaseTests(unittest.TestCase):
         printed = format_report(after, date(2030, 1, 12))
         self.assertIn("Manual-only sources (check by hand): 1", printed)
         self.assertNotIn("STILL FETCHED", printed)
+        # One full stop after the reason, whether or not it was written with one.
+        for reason in ("Blocked", "Blocked."):
+            unpunctuated = {**after, "manual": [("test:award", AWARD, reason, CHECKED, False)]}
+            self.assertIn(f"test:award: Blocked. Record last checked {CHECKED}.",
+                          format_report(unpunctuated, date(2030, 1, 12)))
         # Taken off the list, it is fetched again.
         self.assertEqual(self.sync(funding)["REACTIVATE"], 1)
 
