@@ -31,8 +31,8 @@ Filled by an AI assistant (Claude), not by the owner.
 | `deadline_note` | (empty) | Application deadlines are updated each year and are not stated on this page. |
 | `call_status` | unknown | unknown |
 | `description` | For high-achieving applicants from eligible developing and emerging countries pursuing a full-time, on-campus STEM master's in Germany. A recognised first degree is required; applicants who already hold a master's at the deadline are ineligible. Check country eligibility and language requirements with DAAD. | kept (confirmed) |
-| `open_to_thai` | (empty) | unknown |
-| `eligibility_note` | (empty) | High-achieving applicants from developing and emerging countries (check the country list) with a first degree and no master's. Not resident in Germany for more than 15 months at the deadline. |
+| `open_to_thai` | (empty) | true |
+| `eligibility_note` | (empty) | Only for the countries in the page's list, which includes Thailand. The page means the country you live in and apply from; others are told to ask DAAD. Needs a first degree and no master's, and no more than 15 months' residence in Germany at the deadline. |
 | `english_requirement` | (empty) | At least level B1 in the programme's language of instruction (German, English or both) when applying to DAAD. University admission may require more. |
 
 **Checked on (YYYY-MM-DD):** 2026-11-29
@@ -69,8 +69,14 @@ Filled by an AI assistant (Claude), not by the owner.
 - `description`
   - "high-achieving students from developing and emerging countries" (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
   - "If you already have a Master’s degree by the application deadline, you cannot apply." (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
+- `open_to_thai`
+  - "If your status and/or country is not included in the list, you cannot apply for this scholarship programme." (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
+  - "Thailand" (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, country drop-down of 24 entries on the page, not in the saved text; fetched 2026-11-29)
 - `eligibility_note`
-  - "high-achieving students from developing and emerging countries" (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
+  - "„Country“ is the country in which you are living and from which you are applying. If you come from another country, please contact us" (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
+  - "If your status and/or country is not included in the list, you cannot apply" (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
+  - "Thailand" (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, country drop-down of 24 entries on the page, not in the saved text; fetched 2026-11-29)
+  - "If you already have a Master’s degree by the application deadline, you cannot apply." (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
   - "resident in Germany for longer than 15 months at the application deadline." (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
 - `english_requirement`
   - "You must have already reached at least level B1." (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
