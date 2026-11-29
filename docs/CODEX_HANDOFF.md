@@ -244,3 +244,16 @@ The pipeline could not read 4 of the 14, so their titles and cycles rest on scre
 - Checks: 28 importer tests and 62 pipeline tests passed; `alembic check` found no new operations; pipeline report ran (its one failing source is the earlier Australian RTP timeout).
 - Source sync **preview only**: 14 add (13 new primaries and the EDISS rounds page), 8 unchanged, 0 deactivate; GIST listed as manual-only.
 - Owner decision: Thai eligibility and English requirement stay in the sheets for now. Catalogue fields and filters for them are planned as milestone **U1**, after the sprint.
+
+### Sources fetched; waiting for Ollama (29 November)
+
+- Source sync applied (owner approved): 14 added, 22 active sources, 0 deactivated.
+- Fetched only the 14 new sources, one at a time through one shared polite fetcher: 11 baselines, 3 failures as expected (KAUST compressed response; DEAI and TaiwanICDF certificate error while reading `robots.txt`). 0 records flagged.
+- Pipeline report: 4 failing sources (those 3 and Australian RTP), 5 manual-only.
+- Titles and cycles checked against the saved text: **no corrections**. Notes:
+  - CYBERUS: name and intake year are not in the saved page; both were confirmed on its front page, read with the pipeline fetcher and not stored.
+  - JEMARO and IFRoS: the full name is not in the saved page; confirmed earlier on their front pages.
+  - Gates: the saved page says "Gates Cambridge" without the word "Scholarship". Title kept.
+  - DEAI, TaiwanICDF, KAUST and GIST have no saved text, so their titles and cycles are unchecked until the owner checks them.
+- For the sheets: the Thai science page mixes FY2569 and FY2570 content; CYBERUS's front page and schedule page appear to disagree on whether applications are open yet.
+- Next: once the owner has Ollama ready (model `gemma4:e4b`), run `extraction.run` with `pattern` and `ollama` on sources 13, 14, 15, 17, 19, 20, 21, 23, 24, 25 and 26, with `v2-date-support` unchanged. Then step 3 sheets.
