@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import AddToTracker from './AddToTracker'
+import CalendarLinks from './CalendarLinks'
 import type { TrackerState, TrackerStates } from './AddToTracker'
 import CardBadges from './CardBadges'
 import { callStatus, countryName, formatDate, label, officialLink } from './catalogueData'
@@ -15,6 +16,7 @@ type Props = {
   onShowTracker: (applicationId?: number) => void
 }
 
+const thaiAnswer = (value: boolean | null) => value === null ? 'Not recorded' : value ? 'Yes' : 'No'
 const list = (values: string[] | null, name: (value: string) => string) => values?.length ? values.map(name).join(' · ') : 'Not recorded'
 
 // The parent gives this component key={id}, so each scholarship starts fresh.
@@ -66,6 +68,14 @@ export default function ScholarshipDetail({ id, onBack, trackerStates, onTracker
         <div><dt>Deadline</dt><dd>{item.application_deadline ? formatDate(item.application_deadline) : 'Deadline not confirmed — check the official website'}</dd></div>
       </dl>
       {item.deadline_note && <p className="deadline-note">{item.deadline_note}</p>}
+      <CalendarLinks item={item} />
+
+      <h2>Eligibility</h2>
+      <dl className="card-facts eligibility-facts">
+        <div><dt>Open to Thai nationals</dt><dd>{thaiAnswer(item.open_to_thai)}</dd></div>
+        <div><dt>English requirement</dt><dd>{item.english_requirement ?? 'Not recorded'}</dd></div>
+        <div className="wide-fact"><dt>Who can apply</dt><dd>{item.eligibility_note ?? 'Not recorded'}</dd></div>
+      </dl>
 
       <h2>Study details</h2>
       <dl className="card-facts">

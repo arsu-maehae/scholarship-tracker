@@ -5,6 +5,9 @@ export type Scholarship = {
   cycle: string | null; intake_year: number | null
   countries: string[] | null; degree_levels: string[] | null
   fields_of_study: string[] | null; funding_category: string
+  // null: not stated or not yet checked, which is not the same as false.
+  open_to_thai: boolean | null; eligibility_note: string | null; english_requirement: string | null
+  eligibility_match?: 'not_filtered' | 'confirmed' | 'unverified'
   field_match?: 'not_filtered' | 'exact' | 'unverified'
   funding_notes: string | null; call_status: string
   official_url: string | null; last_checked: string | null
@@ -42,6 +45,27 @@ export const formatDate = (value: string) => dateFormat.format(new Date(`${value
 // The same "today" as the backend filters: the date in Bangkok.
 const bangkokFormat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' })
 export const bangkokToday = (now = new Date()) => bangkokFormat.format(now)
+
+const compactDate = (value: Date) => value.toISOString().slice(0, 10).replaceAll('-', '')
+
+// The .ics file comes from the backend. The Google link is built from the same
+// facts, as an all-day event, with no tracking parameters.
+export function calendarLinks(item: Scholarship, today: string) {
+  const deadline = item.application_deadline
+  if (!deadline || deadline < today) return null
+  const start = new Date(`${deadline}T00:00:00Z`)
+  const end = new Date(start.getTime() + 86_400_000)
+  const google = (note: string | null) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `Deadline: ${item.title}`,
+    dates: `${compactDate(start)}/${compactDate(end)}`,
+    details: [note, item.official_url && `Official page: ${item.official_url}`,
+      'Confirm the deadline on the official website before relying on it'].filter(Boolean).join('\n'),
+  }).toString()
+  const full = google(item.deadline_note)
+  // A very long note would make an address that is refused; leave the note out then.
+  return { file: `/api/scholarships/${item.id}/deadline.ics`, google: full.length > 6000 ? google(null) : full }
+}
 
 export function closingBadge(deadline: string | null, today: string) {
   if (!deadline) return null
