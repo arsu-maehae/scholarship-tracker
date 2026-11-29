@@ -257,3 +257,12 @@ The pipeline could not read 4 of the 14, so their titles and cycles rest on scre
   - DEAI, TaiwanICDF, KAUST and GIST have no saved text, so their titles and cycles are unchecked until the owner checks them.
 - For the sheets: the Thai science page mixes FY2569 and FY2570 content; CYBERUS's front page and schedule page appear to disagree on whether applications are open yet.
 - Next: once the owner has Ollama ready (model `gemma4:e4b`), run `extraction.run` with `pattern` and `ollama` on sources 13, 14, 15, 17, 19, 20, 21, 23, 24, 25 and 26, with `v2-date-support` unchanged. Then step 3 sheets.
+
+### Extraction run and empty review sheets (29 November) - waiting for the owner to fill sheets
+
+- Both extractors ran on the 11 new pages with `v2-date-support` unchanged: all 22 runs succeeded. Proposals that passed the checks: 15 pattern, 64 Ollama (`gemma4:e4b`; 15 more rejected: 11 quotes not found, 4 values not stated in the quote). These are hints, not facts, and nothing was imported from them.
+- The 7 existing records use their stored `v2-date-support` runs on the current saved pages.
+- `docs/review/sprint1/`: README and 26 empty sheets (17 with a saved copy and hints, 9 without). File names are the `source_key` with `:` replaced by `__`. OCSC and HKPFS are first in the README.
+- Hints sit in their own section below the fields to be verified, so the owner can read the page before them. The README records the bias M5 must mention.
+- Filling rules are written in each sheet. Sheet-only rows (Thai nationals, English requirement, better official page) are not imported.
+- **Next (step 4):** when the owner names filled sheets, read only Verified value, Checked on and the decision; preview, show exact changes, apply after approval. Nothing has been pushed.
