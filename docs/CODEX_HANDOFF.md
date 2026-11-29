@@ -109,11 +109,29 @@ First real run (29 November, once): `sync --apply` added 12 primary sources. `ru
 
 The report also lists all 12 published records as having no deadline, and none unchecked for 90 days or more. The failed sites were not retried or worked around.
 
+Fixes after the first run (29 November, same branch, no migration):
+
+- Size limit raised from 1 MB to a hard cap of 5 MB.
+- `robots.txt` has its own 15-second limit, and the stored reason now says which case it was: timeout, 401 or 403 on `robots.txt`, or a matching rule. It is obeyed in every case.
+- A page with too little text keeps its first 8 KB of raw HTML under the reason in `source_snapshots.error`.
+- `data/sources.json` has a `manual_only` list (URL and reason). `sync` makes those sources inactive and the report lists them apart from failures. Listed: OCSC, UPF (EMAI) and Oxford (Clarendon), because they refused the pipeline. Oxford's refusal was before reasons were recorded, so rule or 401/403 is not known.
+- `docs/PLAN.md` is now planned by milestones (this work is M3); goal date 5 December.
+
+Second real run (29 November, once): `sync --apply` made 3 sources inactive. `run` stored 9 snapshots: 5 unchanged, 2 baseline, 0 changed, 2 failed, 0 records marked.
+
+| Record | Result |
+| --- | --- |
+| `chevening`, `mext`, `daad`, `global-korea`, `nl-scholarship` | unchanged |
+| `erasmus-mundus:ediss:2027-2029` | baseline |
+| `fulbright:thai-graduate:overview` | baseline |
+| `australian-rtp:research-degrees:overview` | `robots.txt` timed out at 15 seconds (2 in a row) |
+| `nus-research:graduate:overview` | 212 bytes of HTML loading `_Incapsula_Resource`, a bot-protection check (2 in a row) |
+
 Open items:
 
-- The 7 failing sources have no change detection. Check them by hand.
-- Nothing has been compared on real pages yet: the second run is the first test for false marks.
+- Owner to decide whether NUS joins `manual_only`.
+- `australian-rtp` timed out twice; the cause is not known. Check it by hand.
+- Unchanged results so far are from runs on the same day. Later runs will show whether any page changes often without real edits.
 - A baseline cannot show edits made between a record's `last_checked` and 29 November.
-- The robots message could say when `robots.txt` itself answered 401 or 403.
 - IPv4 fallback is tested with a fake network, not yet on GitHub's runners.
-- Day 6: schedule the run (see `docs/PIPELINE.md`).
+- M6: schedule the run (see `docs/PIPELINE.md`).

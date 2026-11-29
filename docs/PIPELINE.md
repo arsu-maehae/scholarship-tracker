@@ -18,9 +18,9 @@ Run every command from `backend`, with the database up and at Alembic head `b7e4
 
 On Windows, `python` is `.\.venv\Scripts\python.exe`.
 
-`sync` gives every record that has an `official_url`, except archived ones, a `primary` source, and adds the extra pages in `data/sources.json`. A source whose URL changed or was removed becomes inactive; it and its snapshots are kept. Run `sync` again after changing the catalogue or the file.
+`sync` gives every record that has an `official_url`, except archived ones, a `primary` source, and adds the extra pages in `data/sources.json`. A source whose URL changed, was removed or is now manual-only becomes inactive; it and its snapshots are kept. Run `sync` again after changing the catalogue or the file.
 
-The report lists failing sources (called dead after 3 failures in a row), records changed since they were checked, records not checked for 90 days or never, and published records without a deadline. Findings do not change the exit code. It exits with 1 only if the database cannot be read, and `run` does the same: a page that fails to download is a recorded result.
+The report lists failing sources (called dead after 3 failures in a row), manual-only sources, records changed since they were checked, records not checked for 90 days or never, and published records without a deadline. Findings do not change the exit code. It exits with 1 only if the database or `data/sources.json` cannot be read; `run` exits with 1 only for the database or an unknown `--source-id`. A page that fails to download is a recorded result.
 
 ## Adding a source
 
@@ -41,6 +41,18 @@ The report lists failing sources (called dead after 3 failures in a row), record
 
 The whole file is validated first: exact properties, public HTTPS URLs, known `source_key` values and no duplicates, including a repeat of the record's own official URL.
 
+## Manual-only sources
+
+When a site refuses the pipeline, list the page under `manual_only` in `data/sources.json` with a one-line reason, then run `sync --apply`:
+
+```json
+"manual_only": [
+  {"source_key": "the-record-source-key", "url": "https://official.example/award", "reason": "Refused with HTTP 403 on 2026-11-29."}
+]
+```
+
+The URL must be the record's official URL or one of its extra pages. Its source becomes inactive, so `run` does not request it, and the report lists it apart from failures with the date the record was last checked. Check these pages by hand. Remove the entry and run `sync --apply` to fetch the page again. Until `sync --apply` has run, the report says `STILL FETCHED`.
+
 ## How a change is detected
 
 - The page is reduced to its visible text: scripts, styles, menus and footers are removed, and each block becomes one line. A SHA-256 hash of that text is compared, so changes to markup, scripts, tracking or whitespace do not count.
@@ -57,9 +69,9 @@ Check the official page, correct the record if needed, and import it with a new 
 - HTTPS on port 443 only, with no credentials in the URL.
 - A host is refused if any of its addresses is not public: loopback, private, link-local (including cloud metadata), shared, multicast or reserved. The connection goes to a checked address, and every redirect is checked again.
 - Each address is tried in turn, IPv4 first.
-- At most 3 redirects, 1 MB per page and about 15 seconds per page, not counting politeness waits.
+- At most 3 redirects, a hard cap of 5 MB per response and about 15 seconds per page, not counting politeness waits.
 - HTML only. Anything else is recorded as an unsupported content type. Compressed and cut-off responses are refused.
-- `robots.txt` is obeyed on every host, redirects included, and downloaded with the same safe fetcher. 401 or 403 means keep out; other 4xx means no rules; if it cannot be read (429, server or network error) the host is skipped for that run.
+- `robots.txt` is obeyed on every host, redirects included, and downloaded with the same safe fetcher, with its own 15-second limit. 401 or 403 means keep out; other 4xx means no rules; if it cannot be read (timeout, 429, server or network error) the host is skipped for that run.
 - At least 5 seconds between requests to a host, or the site's `Crawl-delay` if longer. A site asking for more than 60 seconds is skipped.
 - The User-Agent names the project and links to its GitHub repository.
 - Stored text is capped at 200,000 characters. The hash covers the whole page.
@@ -69,19 +81,26 @@ Check the official page, correct the record if needed, and import it with a new 
 
 Open the official page in a browser and check it by hand. Do not work around a site that refuses automated requests or needs JavaScript.
 
-- "Disallowed by robots.txt" means a rule covers the page, **or** `robots.txt` itself answered 401 or 403. The message does not say which.
-- "Almost no visible text" does not say why. The HTML of a failed attempt is not kept, so the cause cannot be read from the database.
+| Reason | Meaning |
+| --- | --- |
+| `A robots.txt rule disallows this page.` | A rule covers the page. |
+| `robots.txt answered HTTP 401` or `403` | The site closed `robots.txt` itself, so the whole host is left alone. |
+| `robots.txt timed out (limit 15 seconds)` | No answer in time; the page was not requested. |
+| `HTTP 403.` and other statuses | The page request was answered with that status. |
+| `Almost no visible text` | See below. |
+
+For "Almost no visible text", the first 8 KB of raw HTML is stored under the reason in `source_snapshots.error`; `run` and the report print only the reason. The sample shows whether the page is a JavaScript shell, a bot check (for example a script loading `_Incapsula_Resource`) or real content the text extraction missed. If the sample stops inside `<head>`, it cannot tell.
 
 ## Known limits
 
 - An edit made between the last human check and the first snapshot cannot be detected.
-- Pages that need JavaScript, refuse automated requests or exceed 1 MB show as failures. Check those by hand.
+- Pages that need JavaScript, refuse automated requests or exceed 5 MB show as failures. Check those by hand.
 - A page with rotating content (news lists, today's date, counters) may be marked often.
 - A bot-check page that answers 200 with enough text looks like a changed page.
 - Python's `robotparser` does not understand `*` or `$` inside rules.
 - The time limit does not strictly bound a server that sends its headers very slowly.
 - IPv4 fallback is tested with a fake network, not yet on GitHub's runners.
 
-## Scheduling (Day 6, not enabled yet)
+## Scheduling (milestone M6, not enabled yet)
 
 A GitHub Actions workflow on a schedule will run `python -m pipeline.run` and then `pipeline.report` against the hosted (Neon) database, with the connection details held in repository secrets. Scheduled workflows run only from the default branch, so `feat/personal-scholarship-tracker` is merged into `main` first. Sources are still changed by hand with `sync`.
