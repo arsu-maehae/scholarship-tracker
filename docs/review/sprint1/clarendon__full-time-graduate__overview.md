@@ -15,9 +15,9 @@
 
 ## Verify
 
-Open the official page yourself and write only what you read there.
+Not checked. Nothing in the catalogue changed.
 
-| Field | Current catalogue value | Verified value |
+| Field | Value before | Verified value |
 | --- | --- | --- |
 | `title` | Oxford Clarendon Scholarships - Full-time Graduate Study |  |
 | `cycle` | Programme overview - course deadlines vary |  |
@@ -32,17 +32,19 @@ Open the official page yourself and write only what you read there.
 | `deadline_note` | (empty) |  |
 | `call_status` | unknown |  |
 | `description` | Oxford considers eligible applicants for new full-time master's and DPhil courses who apply by the relevant course funding deadline. Open across nationalities and subjects; selection is competitive. Check the course's December or January deadline and current requirements. |  |
-| Open to Thai nationals | (sheet only) |  |
-| English requirement | (sheet only) |  |
-| Better official page (optional) | (sheet only) |  |
+| `open_to_thai` | (empty) |  |
+| `eligibility_note` | (empty) |  |
+| `english_requirement` | (empty) |  |
 
-**Checked on (YYYY-MM-DD):**
+**Checked on (YYYY-MM-DD):** not checked
 
-**URL verified from:**
+**URL verified from:** none
 
-**Decision (write publish or hold):**
+**Decision (write publish or hold):** hold (catalogue state stays published)
 
 **My notes:**
+
+- Manual-only: robots.txt refused. Not requested.
 
 ## How to write values
 
@@ -60,7 +62,7 @@ Open the official page yourself and write only what you read there.
 - `funding_notes`, `deadline_note`, `description`: short plain text in your own words.
 - Open to Thai nationals: `yes`, `no` or `not stated`, with the quote or the page section.
 - English requirement: test and minimum score as the page states them, or `not stated`.
-- The last three rows stay in this sheet; the catalogue has no columns for them.
+- open_to_thai, eligibility_note and english_requirement are catalogue fields since U1.
 - Do not type the `|` character inside a cell.
 
 ## Extractor hints

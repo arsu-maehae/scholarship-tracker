@@ -16,34 +16,54 @@
 
 ## Verify
 
-Open the official page yourself and write only what you read there.
+Filled by an AI assistant (Claude), not by the owner.
 
-| Field | Current catalogue value | Verified value |
+| Field | Value before | Verified value |
 | --- | --- | --- |
-| `title` | Thai government science and technology scholarship - general public, degree study |  |
-| `cycle` | FY2570 |  |
-| `countries` | (empty) |  |
-| `degree_levels` | (empty) |  |
-| `fields_of_study` | (empty) |  |
-| `funding_category` | unknown |  |
-| `funding_notes` | (empty) |  |
-| `intake_year` | (empty) |  |
-| `application_opens` | (empty) |  |
-| `application_deadline` | (empty) |  |
-| `deadline_note` | (empty) |  |
-| `call_status` | unknown |  |
-| `description` | (empty) |  |
-| Open to Thai nationals | (sheet only) |  |
-| English requirement | (sheet only) |  |
-| Better official page (optional) | (sheet only) |  |
+| `title` | Thai government science and technology scholarship - general public, degree study | kept (identity, not re-quoted) |
+| `cycle` | FY2570 | kept (identity, not re-quoted) |
+| `countries` | (empty) | unknown |
+| `degree_levels` | (empty) | master, master_phd, phd |
+| `fields_of_study` | (empty) | unknown |
+| `funding_category` | (empty) | unknown |
+| `funding_notes` | (empty) | unknown |
+| `intake_year` | (empty) | unknown |
+| `application_opens` | (empty) | unknown |
+| `application_deadline` | (empty) | 2026-12-29 |
+| `deadline_note` | (empty) | Applications close 29 December 2569 (2026), applied for through the OCSC site named on the page. FY2570 is a budget year, not an intake year. |
+| `call_status` | (empty) | open |
+| `description` | (empty) | Thai government science and technology scholarship for degree study, awarded by competitive examination. The announcement lists 81 awards. |
+| `open_to_thai` | (empty) | unknown |
+| `eligibility_note` | (empty) | unknown |
+| `english_requirement` | (empty) | unknown |
 
-**Checked on (YYYY-MM-DD):**
+**Checked on (YYYY-MM-DD):** 2026-11-29
 
-**URL verified from:**
+**URL verified from:** https://stscholar.nstda.or.th/
 
-**Decision (write publish or hold):**
+**Decision (write publish or hold):** publish
+
+**Imported on 2026-11-29.**
 
 **My notes:**
+
+- `degree_levels`
+  - "เป็นทุนที่สอบแข่งขันบุคคลเพื่อไปศึกษาในระดับปริญญาโท ,ปริญญาโท-เอก และปริญญาเอก" (https://stscholar.nstda.or.th/, saved snapshot 2026-11-29)
+- `application_deadline`
+  - "เปิดรับสมัครแล้ววันนี้ ถึง 29 ธันวาคม 2569" (https://stscholar.nstda.or.th/, saved snapshot 2026-11-29)
+  - "ทุนบุคคลทั่วไประดับปริญญา ประจำปี 2570" (https://stscholar.nstda.or.th/, saved snapshot 2026-11-29)
+- `deadline_note`
+  - "เปิดรับสมัครแล้ววันนี้ ถึง 29 ธันวาคม 2569" (https://stscholar.nstda.or.th/, saved snapshot 2026-11-29)
+  - "https://scholar.ocsc.go.th" (https://stscholar.nstda.or.th/, saved snapshot 2026-11-29)
+- `call_status`
+  - "เปิดรับสมัครแล้ววันนี้ ถึง 29 ธันวาคม 2569" (https://stscholar.nstda.or.th/, saved snapshot 2026-11-29)
+- `description`
+  - "เป็นทุนที่สอบแข่งขันบุคคลเพื่อไปศึกษาในระดับปริญญาโท" (https://stscholar.nstda.or.th/, saved snapshot 2026-11-29)
+  - "จำนวน 81 ทุน" (https://stscholar.nstda.or.th/, saved snapshot 2026-11-29)
+- `countries` left unknown: The page says abroad without naming countries.
+- `funding_category` left unknown: Not stated on the page.
+- `open_to_thai` left unknown: The page does not state a nationality rule; the announcement is a PDF, which the fetcher does not read.
+- `application_opens` left unknown: No full opening date.
 
 ## How to write values
 
@@ -60,7 +80,7 @@ Open the official page yourself and write only what you read there.
 - `funding_notes`, `deadline_note`, `description`: short plain text in your own words.
 - Open to Thai nationals: `yes`, `no` or `not stated`, with the quote or the page section.
 - English requirement: test and minimum score as the page states them, or `not stated`.
-- The last three rows stay in this sheet; the catalogue has no columns for them.
+- open_to_thai, eligibility_note and english_requirement are catalogue fields since U1.
 - Do not type the `|` character inside a cell.
 
 ## Extractor hints

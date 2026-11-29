@@ -258,7 +258,7 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
             record("yes", open_to_thai=True, application_deadline="2030-08-01",
                    eligibility_note="Open to all nationalities [TEST].",
                    english_requirement="IELTS 6.5, no band below 6.0 [TEST]"),
-            record("yes-ai", open_to_thai=True, fields_of_study=["ai"]),
+            record("yes-ai", open_to_thai=True, fields_of_study=["ai"], checked_by="assistant"),
             record("draft", open_to_thai=True, review_state="draft", application_deadline="2030-09-01"),
         ]
         run_import(engine, validate_document({"schema_version": 1, "scholarships": records}),
@@ -300,6 +300,7 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
                          (None, None))
         detail = client.get(f"/api/scholarships/{values['yes']['id']}").json()
         self.assertEqual(detail, values["yes"] | {"description": None})
+        self.assertEqual((values["yes"]["checked_by"], values["yes-ai"]["checked_by"]), (None, "assistant"))
         self.assertEqual(client.get("/api/scholarships", params={"open_to_thai": "maybe"}).status_code, 422)
 
     def check_deadline_calendar(self):
@@ -353,7 +354,7 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         inspector = inspect(engine)
         columns = {column["name"]: column["nullable"] for column in inspector.get_columns("scholarships")}
         for name in ("application_opens", "application_deadline", "deadline_note",
-                     "open_to_thai", "eligibility_note", "english_requirement"):
+                     "open_to_thai", "eligibility_note", "english_requirement", "checked_by"):
             self.assertTrue(columns[name])
         # The migration adds no default, so existing and new rows start as unknown.
         with engine.connect() as connection:
@@ -369,6 +370,9 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
                       {index["name"] for index in inspector.get_indexes("source_snapshots")})
         self.assertIn("uq_catalogue_sources_scholarship_url",
                       {item["name"] for item in inspector.get_unique_constraints("catalogue_sources")})
+        with self.assertRaisesRegex(IntegrityError, "ck_scholarships_checked_by"):
+            with engine.begin() as connection:
+                connection.execute(text("UPDATE scholarships SET checked_by = 'someone'"))
         # The database itself refuses a reversed pair, even without the importer.
         with self.assertRaisesRegex(IntegrityError, "ck_scholarships_application_dates"):
             with engine.begin() as connection:

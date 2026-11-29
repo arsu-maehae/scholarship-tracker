@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent, Ref } from 'react'
 import AddToTracker from './AddToTracker'
+import AssistantCheckNotice from './AssistantCheckNotice'
 import CalendarLinks from './CalendarLinks'
 import type { TrackerState, TrackerStates } from './AddToTracker'
 import CardBadges from './CardBadges'
@@ -179,6 +180,7 @@ export default function Catalogue({ ref, onShowTracker }: Props) {
               <div className="card-top"><p className="scheme-name">{item.scheme.name}</p><CardBadges item={item} /></div>
               <h3><a className="card-title-link" href={detailHash(item.id)} onClick={rememberResults}>{item.title}</a></h3><p className="cycle">{item.cycle ?? 'Cycle not recorded'}{item.intake_year ? ` · ${item.intake_year} intake` : ''}</p>
               <SourceChangeNotice changed={item.source_changed_since_check} />
+              <AssistantCheckNotice item={item} />
               {item.field_match === 'exact' && <p className="field-match-note">Selected field is recorded. Check course and personal eligibility.</p>}
               {item.field_match === 'unverified' && <p className="field-match-note field-unverified">Possible match — fields unrecorded. Check whether your subject is supported.</p>}
               <div className="tags"><span className="funding-tag">{label(item.funding_category)}</span>{item.degree_levels?.map(degree => <span key={degree}>{label(degree)}</span>)}<ThaiLabel item={item} /></div>

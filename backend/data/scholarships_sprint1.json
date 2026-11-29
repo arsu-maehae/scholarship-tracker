@@ -7,7 +7,24 @@
       "title": "Hong Kong PhD Fellowship Scheme",
       "cycle": "2027-2028",
       "official_url": "https://cerg1.ugc.edu.hk/hkpfs/apply.html",
-      "review_state": "draft"
+      "review_state": "published",
+      "countries": [
+        "HK"
+      ],
+      "degree_levels": [
+        "phd"
+      ],
+      "funding_notes": "The rates listed for 2026/27 are an annual stipend of HK$344,400 and HK$14,400 a year for conference and research travel, for up to three years. The pages read do not say whether tuition fees are covered.",
+      "intake_year": 2027,
+      "application_opens": "2026-09-01",
+      "application_deadline": "2026-12-01",
+      "deadline_note": "Two steps. First, the Initial Application to the Research Grants Council by 1 December 2026 at 12:00 noon Hong Kong time. Then a full application to the chosen university; the page lists 1 December 2026, 11:59pm Hong Kong time, for the eight universities.",
+      "call_status": "open",
+      "description": "Fellowship from Hong Kong's Research Grants Council for new full-time PhD students at eight Hong Kong universities. Each university sets its own admission requirements.",
+      "open_to_thai": true,
+      "eligibility_note": "New full-time PhD applicants to the eight participating universities, regardless of country of origin, work experience or ethnic background.",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant"
     },
     {
       "source_key": "thai-government:science-technology-general-degree:fy2570",
@@ -15,7 +32,18 @@
       "title": "Thai government science and technology scholarship - general public, degree study",
       "cycle": "FY2570",
       "official_url": "https://stscholar.nstda.or.th/",
-      "review_state": "draft"
+      "review_state": "published",
+      "degree_levels": [
+        "master",
+        "master_phd",
+        "phd"
+      ],
+      "application_deadline": "2026-12-29",
+      "deadline_note": "Applications close 29 December 2569 (2026), applied for through the OCSC site named on the page. FY2570 is a budget year, not an intake year.",
+      "call_status": "open",
+      "description": "Thai government science and technology scholarship for degree study, awarded by competitive examination. The announcement lists 81 awards.",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant"
     },
     {
       "source_key": "gates-cambridge:international:2027-2028",
@@ -23,7 +51,26 @@
       "title": "Gates Cambridge Scholarship",
       "cycle": "2027-2028",
       "official_url": "https://www.gatescambridge.org/apply/timeline/",
-      "review_state": "draft"
+      "review_state": "published",
+      "countries": [
+        "GB"
+      ],
+      "degree_levels": [
+        "master",
+        "phd"
+      ],
+      "funding_category": "full",
+      "funding_notes": "Covers the University Composition Fee, a maintenance allowance (£23,152 for 12 months at the 2026-27 rate), one economy airfare each way, visa costs and the Immigration Health Surcharge. Some further funding is discretionary.",
+      "intake_year": 2027,
+      "application_opens": "2026-09-11",
+      "deadline_note": "No single date. For everyone except US citizens living in the USA it depends on the course, usually 8 December 2026 or 6 January 2027, 11:59pm UK time; check the University Course Directory. US citizens living in the USA: 14 October 2026.",
+      "call_status": "open",
+      "description": "Full-cost scholarship for postgraduate study in any subject available at the University of Cambridge.",
+      "open_to_thai": true,
+      "eligibility_note": "Citizens of any country outside the UK applying for a PhD, MLitt or eligible one-year postgraduate course at Cambridge. Some courses are excluded, such as the MBA and MFin.",
+      "english_requirement": "Gates Cambridge sets no test score of its own; the University of Cambridge's English requirement applies (score not read).",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant"
     },
     {
       "source_key": "kaust:graduate:fall-2027",
@@ -31,7 +78,27 @@
       "title": "KAUST graduate admission - MS and PhD",
       "cycle": "Fall 2027",
       "official_url": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines",
-      "review_state": "draft"
+      "review_state": "published",
+      "countries": [
+        "SA"
+      ],
+      "degree_levels": [
+        "master",
+        "master_phd",
+        "phd"
+      ],
+      "funding_category": "full",
+      "funding_notes": "KAUST Fellowship: tuition and bench fees, a stipend (US$20,000 a year for MS, US$25,000 to 30,000 for PhD), base accommodation, health insurance and relocation support. Some externally sponsored students are not eligible.",
+      "intake_year": 2027,
+      "application_opens": "2026-09-28",
+      "application_deadline": "2027-01-03",
+      "deadline_note": "Fall 2027, Round 2. KAUST calls these dates tentative and may change them.",
+      "call_status": "open",
+      "description": "Graduate admission at KAUST in Saudi Arabia. Admitted students normally receive the KAUST Fellowship.",
+      "english_requirement": "An official English test score is required before enrolment, except for degrees from accredited institutions in the US, Canada, UK, Ireland, Australia or New Zealand, or from KAUST. Minimum scores not read.",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant",
+      "eligibility_note": "Minimum permitted GPA: 3.0 on a 4-point scale or equivalent."
     },
     {
       "source_key": "erasmus-mundus:cybersure:2027",
@@ -39,7 +106,35 @@
       "title": "CYBERSURE - Master's Programme in Cybersecurity and Assurance",
       "cycle": "2027 intake",
       "official_url": "https://cybersure-master.eu/",
-      "review_state": "draft"
+      "review_state": "published",
+      "countries": [
+        "AT",
+        "DK",
+        "EE",
+        "FI",
+        "FR",
+        "NO",
+        "SE"
+      ],
+      "degree_levels": [
+        "master"
+      ],
+      "fields_of_study": [
+        "cybersecurity"
+      ],
+      "funding_category": "full",
+      "funding_notes": "Competitive Erasmus Mundus scholarships cover tuition fees, travel and a monthly living allowance. Partial scholarships covering tuition only are also offered. The fees page gives 16,800 EUR a year and up to 18 scholarships for the 2026 intake; the number for 2027 is not stated.",
+      "intake_year": 2027,
+      "application_opens": "2026-11-16",
+      "application_deadline": "2027-01-04",
+      "deadline_note": "Closes 4 January 2027 at 23:59 (GMT+1). English test results must arrive by 18 January 2027.",
+      "call_status": "open",
+      "description": "Erasmus Mundus Joint Master in cybersecurity and assurance, taught in English across seven European universities.",
+      "open_to_thai": true,
+      "eligibility_note": "Open to all nationalities. Needs a bachelor's degree (at least 180 ECTS or three years of full-time study) in computer science, information technology or a related field. Applicants with citizenship outside the EU/EEA, such as Thai citizens, must submit their final degree certificate and transcript by the application deadline.",
+      "english_requirement": "IELTS Academic 6.5 (writing 6.0); TOEFL iBT 92 (writing 22) for tests before 21 January 2026, or 4.5 in total, writing and each section from that date; C1 Advanced A to C; C2 Proficiency A to C1. Some previous degrees are exempt.",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant"
     },
     {
       "source_key": "erasmus-mundus:deai:2027-2029",
@@ -55,7 +150,31 @@
       "title": "IPCVai - Erasmus Mundus Joint Master in Artificial Intelligence for Image Processing and Computer Vision",
       "cycle": "2027-2029",
       "official_url": "https://ipcv.eu/",
-      "review_state": "draft"
+      "review_state": "published",
+      "countries": [
+        "ES",
+        "FR",
+        "HU"
+      ],
+      "degree_levels": [
+        "master"
+      ],
+      "fields_of_study": [
+        "ai"
+      ],
+      "funding_category": "full",
+      "funding_notes": "Competitive Erasmus Mundus scholarship: participation costs paid and €1,400 a month for two years. Earlier Erasmus Mundus Joint Master scholarship holders cannot receive it. Participation costs otherwise: €4,500 (EU) or €9,000 (non-EU) a year.",
+      "intake_year": 2027,
+      "application_opens": "2026-11-01",
+      "application_deadline": "2027-02-02",
+      "deadline_note": "Closes 2 February 2027 at noon, Paris time.",
+      "call_status": "open",
+      "description": "Erasmus Mundus Joint Master in artificial intelligence for image processing and computer vision, in Budapest, Madrid and Bordeaux.",
+      "open_to_thai": true,
+      "eligibility_note": "Candidates from all countries. Needs a bachelor's degree in computer science, engineering, mathematics or physics before the programme starts, with an average of at least \"Good\".",
+      "english_requirement": "CEFR B2: IELTS Academic 6.5 with no score below 6, TOEFL iBT 90 or paper-based 580, or Cambridge CAE/CPE grade B or C. Not needed for native speakers or a bachelor's taught entirely in English.",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant"
     },
     {
       "source_key": "vistec:graduate:2027",
@@ -63,7 +182,18 @@
       "title": "VISTEC graduate student admission",
       "cycle": "2027 intake",
       "official_url": "https://www.vistec.ac.th/",
-      "review_state": "draft"
+      "review_state": "published",
+      "countries": [
+        "TH"
+      ],
+      "funding_notes": "The 2027 announcement says \"Get Fully Funded\" without saying what is covered.",
+      "intake_year": 2027,
+      "application_opens": "2026-10-01",
+      "application_deadline": "2027-02-15",
+      "call_status": "open",
+      "description": "Graduate student admission at VISTEC, a research institute in Rayong, Thailand.",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant"
     },
     {
       "source_key": "erasmus-mundus:jemaro:2027",
@@ -71,7 +201,30 @@
       "title": "JEMARO - Japan-Europe Master on Advanced Robotics",
       "cycle": "2027 intake",
       "official_url": "https://jemaro.ec-nantes.fr/english-version/admission/deadlines",
-      "review_state": "draft"
+      "review_state": "published",
+      "countries": [
+        "FR",
+        "IT",
+        "JP",
+        "PL"
+      ],
+      "degree_levels": [
+        "master"
+      ],
+      "fields_of_study": [
+        "robotics"
+      ],
+      "funding_category": "partial",
+      "funding_notes": "Consortium scholarships are limited, act as a partial tuition fee waiver and go automatically to the best ranked applicants. Their amount and the 2027 fees are not yet published.",
+      "intake_year": 2027,
+      "application_deadline": "2027-03-10",
+      "deadline_note": "Closes 10 March 2027, 23:59 CET. The portal opening on 15 December 2026 is marked tentative.",
+      "call_status": "upcoming",
+      "description": "Erasmus Mundus Joint Master in advanced robotics, with partners in France, Japan, Italy and Poland.",
+      "eligibility_note": "Needs a first degree (180 ECTS, at least three years) in a robotics-related field, graduating before 31 July 2027. The pages read say nothing about nationality.",
+      "english_requirement": "IELTS 6.5; TOEFL iBT 4.5 (80 on the old scale), CBT 220 or ITP 550; Cambridge B2 First 173 or C1 Advanced 160; TOEIC 800. Results up to 3 years old; exempt with proof of studies in English.",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant"
     },
     {
       "source_key": "taiwan-icdf:higher-education:2027",
@@ -87,7 +240,32 @@
       "title": "CYBERUS - Erasmus Mundus Joint Master in Cybersecurity",
       "cycle": "2027 intake",
       "official_url": "https://master-cyberus.eu/admission/schedule-and-selection-process",
-      "review_state": "draft"
+      "review_state": "published",
+      "countries": [
+        "BE",
+        "EE",
+        "FR",
+        "LU"
+      ],
+      "degree_levels": [
+        "master"
+      ],
+      "fields_of_study": [
+        "cybersecurity"
+      ],
+      "funding_category": "tuition_only",
+      "funding_notes": "Five consortium scholarships equivalent to a fee waiver, for up to 20 students, at most two per country. The annual fee is €4,500. Travel, food and lodging are not covered. The support page values the scholarships at 9,000 €.",
+      "intake_year": 2027,
+      "application_deadline": "2027-03-31",
+      "deadline_note": "Closes 31 March 2027, 23:59 CET. The admission schedule at the foot of the official pages starts the campaign on 1 December 2026; on 29 November the front-page banner already said applications were open.",
+      "description": "Erasmus Mundus Joint Master in cybersecurity, studied in France, Estonia and Luxembourg or Belgium, with an international internship.",
+      "open_to_thai": true,
+      "eligibility_note": "Students from anywhere in the world. Needs a bachelor's (at least 180 ECTS) or master's degree with a major in computer science or computer engineering, or the exceptional experience route.",
+      "english_requirement": "Shown after the interview: IELTS Academic 5.5, TOEFL iBT 72 (paper 570, computer 230) or Cambridge FCE. Studies completed in listed English-speaking countries are exempt.",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant",
+      "application_opens": "2026-12-01",
+      "call_status": "upcoming"
     },
     {
       "source_key": "manaaki:tertiary:2027",
@@ -95,7 +273,25 @@
       "title": "Manaaki New Zealand Scholarships - international tertiary students",
       "cycle": "2027 intake",
       "official_url": "https://www.nzscholarships.govt.nz/international-tertiary-students/",
-      "review_state": "draft"
+      "review_state": "published",
+      "countries": [
+        "NZ"
+      ],
+      "degree_levels": [
+        "master",
+        "phd"
+      ],
+      "funding_notes": "What the scholarship covers is not stated on the pages read. Postgraduate certificates and diplomas are also listed for Thailand's region.",
+      "application_opens": "2027-03-01",
+      "application_deadline": "2027-03-31",
+      "deadline_note": "The portal is open 1 to 31 March 2027 and may close early for countries with many applications. Study is meant to start the year after applying.",
+      "call_status": "upcoming",
+      "description": "Manaaki New Zealand Scholarships for study in New Zealand by citizens of eligible countries, in specified subjects.",
+      "open_to_thai": true,
+      "eligibility_note": "Thailand is an eligible country. At least 18; living in the home country for two years before applying; postgraduate applicants need work experience (exceptions apply).",
+      "english_requirement": "Not needed to apply; shortlisted applicants provide scores. General postgraduate guide: IELTS 6.5 with no band below 6.0, TOEFL iBT 90 (writing 21), PTE Academic 58 (no skill below 50) or Cambridge Advanced 176 (no band below 169). Institutions may ask more.",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant"
     },
     {
       "source_key": "gist:international-graduate:fall-2027",
@@ -111,7 +307,30 @@
       "title": "IFRoS - Erasmus Mundus Joint Master in Intelligent Field Robotic Systems",
       "cycle": "2027-2029",
       "official_url": "https://ifrosmaster.org/ifros-applicants",
-      "review_state": "draft"
+      "review_state": "published",
+      "countries": [
+        "ES",
+        "HR",
+        "HU"
+      ],
+      "degree_levels": [
+        "master"
+      ],
+      "fields_of_study": [
+        "robotics"
+      ],
+      "funding_notes": "The fees page describes tuition fee reduction grants for the 2026-2028 intake (14,500 € for non-EU students, who pay the remaining 500 €). Funding for 2027-2029 is not stated.",
+      "intake_year": 2027,
+      "application_opens": "2027-01-11",
+      "application_deadline": "2027-04-12",
+      "deadline_note": "Dates for Consortium Grants. EU self-funded applicants: 31 August 2027. The deadline for non-EU self-funded applicants is to be announced.",
+      "call_status": "upcoming",
+      "description": "Erasmus Mundus Joint Master in intelligent field robotic systems, coordinated by the University of Girona with Zagreb and ELTE.",
+      "open_to_thai": true,
+      "eligibility_note": "Applicants from any country. First degree in computer science, mathematics, robotics or an engineering subject, with strong Python.",
+      "english_requirement": "CEFR B2: for example IELTS 6.5 overall or TOEFL iBT 72 to 94; TOEIC, Cambridge FCE, Aptis B2 and some others. TOEFL Home Edition and Duolingo are not accepted. A bachelor's taught in English also satisfies it.",
+      "last_checked": "2026-11-29",
+      "checked_by": "assistant"
     }
   ]
 }

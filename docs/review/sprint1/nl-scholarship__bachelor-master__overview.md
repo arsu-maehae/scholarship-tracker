@@ -14,34 +14,60 @@
 
 ## Verify
 
-Open the official page yourself and write only what you read there.
+Filled by an AI assistant (Claude), not by the owner.
 
-| Field | Current catalogue value | Verified value |
+| Field | Value before | Verified value |
 | --- | --- | --- |
-| `title` | NL Scholarship |  |
-| `cycle` | Programme overview - institution calls vary |  |
-| `countries` | NL |  |
-| `degree_levels` | bachelor, master |  |
-| `fields_of_study` | (empty) |  |
-| `funding_category` | partial |  |
-| `funding_notes` | The official overview states a EUR 5,000 award in the first year and says it is not a full-tuition scholarship. Check the institution's specific terms and remaining costs. |  |
-| `intake_year` | (empty) |  |
-| `application_opens` | (empty) |  |
-| `application_deadline` | (empty) |  |
-| `deadline_note` | (empty) |  |
-| `call_status` | unknown |  |
-| `description` | For applicants with non-EEA nationality applying to a full-time bachelor's or master's programme at a participating Dutch institution. Applicants must meet that institution's requirements and must not have a degree from an educational institution in the Netherlands. Check participating institutions and their current deadlines. |  |
-| Open to Thai nationals | (sheet only) |  |
-| English requirement | (sheet only) |  |
-| Better official page (optional) | (sheet only) |  |
+| `title` | NL Scholarship | kept (confirmed) |
+| `cycle` | Programme overview - institution calls vary | kept (catalogue label) |
+| `countries` | NL | kept (confirmed) |
+| `degree_levels` | bachelor, master | kept (confirmed) |
+| `fields_of_study` | (empty) | unknown |
+| `funding_category` | partial | kept (confirmed) |
+| `funding_notes` | The official overview states a EUR 5,000 award in the first year and says it is not a full-tuition scholarship. Check the institution's specific terms and remaining costs. | kept (confirmed) |
+| `intake_year` | (empty) | unknown |
+| `application_opens` | (empty) | unknown |
+| `application_deadline` | (empty) | unknown |
+| `deadline_note` | (empty) | Each institution sets its own deadline. |
+| `call_status` | unknown | unknown |
+| `description` | For applicants with non-EEA nationality applying to a full-time bachelor's or master's programme at a participating Dutch institution. Applicants must meet that institution's requirements and must not have a degree from an educational institution in the Netherlands. Check participating institutions and their current deadlines. | kept (confirmed) |
+| `open_to_thai` | (empty) | true |
+| `eligibility_note` | (empty) | Non-EEA nationals applying to a full-time bachelor's or master's programme at a participating institution, who have no degree from a Dutch institution. |
+| `english_requirement` | (empty) | unknown |
 
-**Checked on (YYYY-MM-DD):**
+**Checked on (YYYY-MM-DD):** 2026-11-29
 
-**URL verified from:**
+**URL verified from:** https://www.studyinnl.org/finances/nl-scholarship
 
-**Decision (write publish or hold):**
+**Decision (write publish or hold):** publish
+
+**Imported on 2026-11-29.**
 
 **My notes:**
+
+- `title`
+  - "NL Scholarship" (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+- `countries`
+  - "who want to do their bachelor’s or master’s in the Netherlands." (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+- `degree_levels`
+  - "full-time bachelor’s or master’s programme" (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+- `funding_category`
+  - "The scholarship amounts to € 5,000." (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+  - "this is not a full-tuition scholarship." (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+- `funding_notes`
+  - "You will receive this in the first year of your studies." (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+- `deadline_note`
+  - "Check the institution's website for the specific deadlines" (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+- `description`
+  - "Your nationality is non-EEA." (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+  - "You do not have a degree from an education institution in the Netherlands." (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+- `open_to_thai`
+  - "international students from outside the European Economic Area (EEA)" (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+  - "Your nationality is non-EEA." (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+- `eligibility_note`
+  - "Your nationality is non-EEA." (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+  - "participating Dutch higher education institutions." (https://www.studyinnl.org/finances/nl-scholarship, saved snapshot 2026-11-29)
+- Note: The page also says the 2027-2028 application period is currently open. Not recorded, because this record is a programme overview, not one cycle.
 
 ## How to write values
 
@@ -59,7 +85,7 @@ Open the official page yourself and write only what you read there.
 - `funding_notes`, `deadline_note`, `description`: short plain text in your own words.
 - Open to Thai nationals: `yes`, `no` or `not stated`, with the quote or the page section.
 - English requirement: test and minimum score as the page states them, or `not stated`.
-- The last three rows stay in this sheet; the catalogue has no columns for them.
+- open_to_thai, eligibility_note and english_requirement are catalogue fields since U1.
 - Do not type the `|` character inside a cell.
 
 ## Extractor hints

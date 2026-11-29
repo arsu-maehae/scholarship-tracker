@@ -51,6 +51,10 @@ class Scholarship(Base):
             "application_opens <= application_deadline",
             name="ck_scholarships_application_dates",
         ),
+        CheckConstraint(
+            "checked_by IN ('owner', 'assistant')",
+            name="ck_scholarships_checked_by",
+        ),
         Index("ix_scholarships_application_deadline", "application_deadline"),
     )
 
@@ -93,6 +97,8 @@ class Scholarship(Base):
 
     official_url: Mapped[str | None] = mapped_column(Text)
     last_checked: Mapped[date | None] = mapped_column(Date)
+    # Who did that check. None means the owner; 'assistant' is shown to readers.
+    checked_by: Mapped[str | None] = mapped_column(String(10))
 
     # None means not confirmed. The deadline's time zone belongs in the note.
     application_opens: Mapped[date | None] = mapped_column(Date)

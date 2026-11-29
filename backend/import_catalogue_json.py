@@ -24,6 +24,7 @@ CATALOGUE_LOCK = 724139802
 FUNDING = {"full", "tuition_only", "partial", "unknown"}
 CALL_STATUS = {"open", "upcoming", "closed", "unknown"}
 REVIEW_STATES = {"draft", "needs_review", "published", "archived"}
+CHECKED_BY = {"owner", "assistant"}
 DEGREES = {"bachelor", "master", "phd", "master_phd"}
 KEY_PATTERN = re.compile(r"[a-z0-9][a-z0-9._:/-]{0,199}\Z")
 TAG_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -40,14 +41,14 @@ ARRAY_FIELDS = {"countries", "degree_levels", "fields_of_study"}
 APPLICATION_DATE_FIELDS = ("application_opens", "application_deadline")
 ALLOWED = set(TEXT_LIMITS) | ARRAY_FIELDS | set(APPLICATION_DATE_FIELDS) | {
     "intake_year", "funding_category", "call_status", "review_state", "last_checked",
-    "open_to_thai",
+    "open_to_thai", "checked_by",
 }
 DEFAULTS = {
     "intake_year": None, "description": None, "countries": None,
     "degree_levels": None, "fields_of_study": None,
     "funding_category": "unknown", "funding_notes": None,
     "call_status": "unknown", "review_state": "draft",
-    "official_url": None, "last_checked": None,
+    "official_url": None, "last_checked": None, "checked_by": None,
     "application_opens": None, "application_deadline": None, "deadline_note": None,
     "open_to_thai": None, "eligibility_note": None, "english_requirement": None,
 }
@@ -133,6 +134,9 @@ def validate_document(document, today=None):
             year = record["intake_year"]
             if type(year) is not int or not 1900 <= year <= 2200:
                 fail("intake_year must be an integer between 1900 and 2200, or null")
+        who = record.get("checked_by")
+        if who is not None and (not isinstance(who, str) or who not in CHECKED_BY):
+            fail(f"checked_by must be {' or '.join(sorted(CHECKED_BY))}, or null (the owner)")
         # Strict: "yes", "false", 0 and 1 are mistakes, not answers.
         if record.get("open_to_thai") is not None and type(record["open_to_thai"]) is not bool:
             fail("open_to_thai must be true, false or null")
@@ -262,6 +266,14 @@ def make_plan(session, records):
         checked = values.get("last_checked", row.last_checked if row is not None else None)
         if effective_review == "published" and (not url or not checked):
             raise CatalogueError(f"{key}: publishing requires official_url and last_checked; use draft or needs_review until checked")
+        who = values.get("checked_by", row.checked_by if row is not None else None)
+        if who == "assistant" and not checked:
+            raise CatalogueError(f"{key}: checked_by 'assistant' needs the last_checked date of that check")
+        # A new check date must not silently keep the "checked by assistant" mark.
+        if (row is not None and row.checked_by == "assistant" and "checked_by" not in supplied
+                and "last_checked" in supplied and supplied["last_checked"] != row.last_checked):
+            raise CatalogueError(f"{key}: this record is marked as checked by the assistant; "
+                                 "a new last_checked must also say checked_by")
         # An update may supply only one of the two dates, so compare the merged result.
         opens, deadline = (values.get(name, getattr(row, name) if row is not None else None)
                            for name in APPLICATION_DATE_FIELDS)

@@ -14,34 +14,69 @@
 
 ## Verify
 
-Open the official page yourself and write only what you read there.
+Filled by an AI assistant (Claude), not by the owner.
 
-| Field | Current catalogue value | Verified value |
+| Field | Value before | Verified value |
 | --- | --- | --- |
-| `title` | Chevening Thailand Scholarship |  |
-| `cycle` | 2027-2028 |  |
-| `countries` | GB |  |
-| `degree_levels` | master |  |
-| `fields_of_study` | (empty) |  |
-| `funding_category` | full |  |
-| `funding_notes` | Tuition and living support, approved travel, visa and specified allowances. Individual award terms apply. The Thailand page marks the 2027-2028 application round closed. Broad course coverage; field tags are not exhaustively indexed. Funding source: https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/ |  |
-| `intake_year` | 2027 |  |
-| `application_opens` | (empty) |  |
-| `application_deadline` | (empty) |  |
-| `deadline_note` | (empty) |  |
-| `call_status` | closed |  |
-| `description` | For Thai applicants pursuing eligible one-year taught master's courses in the UK. This is a scheme-level opportunity, not a particular university course. Check the current eligibility and course rules. |  |
-| Open to Thai nationals | (sheet only) |  |
-| English requirement | (sheet only) |  |
-| Better official page (optional) | (sheet only) |  |
+| `title` | Chevening Thailand Scholarship | kept (confirmed) |
+| `cycle` | 2027-2028 | kept (confirmed) |
+| `countries` | GB | kept (confirmed) |
+| `degree_levels` | master | kept (confirmed) |
+| `fields_of_study` | (empty) | unknown |
+| `funding_category` | full | kept (confirmed) |
+| `funding_notes` | Tuition and living support, approved travel, visa and specified allowances. Individual award terms apply. The Thailand page marks the 2027-2028 application round closed. Broad course coverage; field tags are not exhaustively indexed. Funding source: https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/ | kept (confirmed) |
+| `intake_year` | 2027 | kept (confirmed) |
+| `application_opens` | (empty) | unknown |
+| `application_deadline` | (empty) | unknown |
+| `deadline_note` | (empty) | The 2027-2028 round is closed. The timeline says applications closed in October 2026; no full date was read. |
+| `call_status` | closed | kept (confirmed) |
+| `description` | For Thai applicants pursuing eligible one-year taught master's courses in the UK. This is a scheme-level opportunity, not a particular university course. Check the current eligibility and course rules. | kept (confirmed) |
+| `open_to_thai` | (empty) | true |
+| `eligibility_note` | (empty) | Citizens of Chevening-eligible countries; Thailand has its own Chevening page. Needs an undergraduate degree finished at least two years before the deadline, at least two years' (2,800 hours) work experience, and a two-year return commitment. |
+| `english_requirement` | (empty) | unknown |
 
-**Checked on (YYYY-MM-DD):**
+**Checked on (YYYY-MM-DD):** 2026-11-29
 
-**URL verified from:**
+**URL verified from:** https://www.chevening.org/scholarship/thailand/
 
-**Decision (write publish or hold):**
+**Decision (write publish or hold):** publish
+
+**Imported on 2026-11-29.**
 
 **My notes:**
+
+- `title`
+  - "Chevening in Thailand" (https://www.chevening.org/scholarship/thailand/, saved snapshot 2026-11-29)
+- `cycle`
+  - "Applications for 2027-2028 Chevening Scholarships are now closed." (https://www.chevening.org/scholarship/thailand/, saved snapshot 2026-11-29)
+- `countries`
+  - "Learn in the UK, lead at home, shape the world." (https://www.chevening.org/scholarship/thailand/, saved snapshot 2026-11-29)
+- `degree_levels`
+  - "Look for eligible one-year taught master's courses in the UK." (https://www.chevening.org/scholarship/thailand/, saved snapshot 2026-11-29)
+- `funding_category`
+  - "Payment of tuition fees" (https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/, fetched for review 2026-11-29)
+  - "A monthly personal living allowance (stipend) to cover accommodation and living expenses." (https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/, fetched for review 2026-11-29)
+- `funding_notes`
+  - "Economy travel to and from your country of residence" (https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/, fetched for review 2026-11-29)
+  - "The cost of an entry clearance (visa) application for you only" (https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/, fetched for review 2026-11-29)
+  - "An arrival allowance" (https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/, fetched for review 2026-11-29)
+- `intake_year`
+  - "2027-28 Chevening scholars commence their studies in the UK" (https://www.chevening.org/scholarships/application-timeline/, fetched for review 2026-11-29)
+- `deadline_note`
+  - "October 2026 Applications close" (https://www.chevening.org/scholarships/application-timeline/, fetched for review 2026-11-29)
+- `call_status`
+  - "Applications for 2027-2028 Chevening Scholarships are now closed." (https://www.chevening.org/scholarship/thailand/, saved snapshot 2026-11-29)
+- `description`
+  - "Look for eligible one-year taught master's courses in the UK." (https://www.chevening.org/scholarship/thailand/, saved snapshot 2026-11-29)
+  - "Chevening in Thailand" (https://www.chevening.org/scholarship/thailand/, saved snapshot 2026-11-29)
+- `open_to_thai`
+  - "Chevening in Thailand" (https://www.chevening.org/scholarship/thailand/, saved snapshot 2026-11-29)
+  - "Be a citizen of a Chevening-eligible country or territory." (https://www.chevening.org/resource-hub/guidance/eligibility/, fetched for review 2026-11-29)
+- `eligibility_note`
+  - "Be a citizen of a Chevening-eligible country or territory." (https://www.chevening.org/resource-hub/guidance/eligibility/, fetched for review 2026-11-29)
+  - "You must have finished your undergraduate studies at least two years before our application deadline" (https://www.chevening.org/resource-hub/guidance/eligibility/, fetched for review 2026-11-29)
+  - "equivalent to 2,800 hours." (https://www.chevening.org/resource-hub/guidance/eligibility/, fetched for review 2026-11-29)
+  - "Commit to returning to your home country (country of award) for at least two years" (https://www.chevening.org/resource-hub/guidance/eligibility/, fetched for review 2026-11-29)
 
 ## How to write values
 
@@ -59,7 +94,7 @@ Open the official page yourself and write only what you read there.
 - `funding_notes`, `deadline_note`, `description`: short plain text in your own words.
 - Open to Thai nationals: `yes`, `no` or `not stated`, with the quote or the page section.
 - English requirement: test and minimum score as the page states them, or `not stated`.
-- The last three rows stay in this sheet; the catalogue has no columns for them.
+- open_to_thai, eligibility_note and english_requirement are catalogue fields since U1.
 - Do not type the `|` character inside a cell.
 
 ## Extractor hints

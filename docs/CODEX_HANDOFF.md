@@ -299,3 +299,66 @@ Open items:
 - The browser tab title is still "frontend".
 
 Next: after U1 is merged, `data/catalogue-sprint-2`. The owner fills copies of the sheets in `C:\Users\s6601\work\my-sheets\` (not the repository copies) and will point to them. Map the Thai row `yes` / `no` / `not stated` to `true` / `false` / omitted, and import the English requirement; then update the "sheet only" wording in `docs/review/sprint1/`.
+
+## 29 November 2026 - Data sprint 2: assistant-checked values (not imported yet)
+
+U1 was merged as PR #7. Branch `data/catalogue-sprint-2`, not pushed.
+
+Owner decision: the owner will not fill review sheets. Claude fills them; records are marked `checked_by`. This replaces the earlier plan to fill copies outside the repository.
+
+Owner decisions on the plan:
+
+- Extra pages on the same official sites may be read with the pipeline fetcher only; stop on a refusal. They are not monitored yet (follow-up: add them to `data/sources.json`).
+- A published record is updated only if every value it already has is confirmed or corrected; otherwise it is left unchanged.
+- `last_checked` is the day the page was fetched.
+- A new `last_checked` on an assistant-checked record is rejected unless `checked_by` is given.
+- Spot check before the import. M5 reports agreement with AI-assistant labels, not accuracy.
+
+Built: head `e1b5c9d3a7f4` (nullable `scholarships.checked_by`, `owner` or `assistant`; NULL means owner), importer rules, API field, and the notice on cards and detail pages. **Not applied to the local database**, which is at `d4f8a1c6e2b7`, so this branch's backend, importer and pipeline do not work against it until it is migrated.
+
+Prepared: 26 sheets and the four data files. 18 records filled (11 new, 7 published), all pages fetched on 29 November; 297 quotes confirmed present in the page text. 8 records unread: 5 manual-only, plus Australian RTP (`robots.txt` timeout), DEAI and TaiwanICDF (certificate errors). No new refusal occurred.
+
+Checked: migration up, down and up on a temporary database; 37 importer, 62 pipeline, 63 extraction and 10 calendar tests; PostgreSQL integration suite; build and lint; headless Edge click-through (40 checks, without the tracker button, on spare ports because the owner's dev servers were running). On a temporary copy of the catalogue tables the preview showed 18 updates and nothing else, and a second preview after applying to the copy showed no changes. The copy would have 23 published records (18 assistant, 5 unchanged) and 3 drafts; v1.0 asks for 25.
+
+Open items:
+
+- HKPFS: the recorded deadline is 1 December 2026.
+- Pages that disagree: CYBERUS (whether applications are open), EDISS (round labelled intake 6 on one page; self-funded closing 14 or 15 April).
+- Judgement calls to check: Thai eligibility yes from "non-EEA" (NL) and from "from wherever you are" (IFRoS, CYBERUS says "anywhere in the world"); KAUST dates are marked tentative by KAUST.
+- `docs/review/sprint1/SPOT_CHECK.md` waits for the owner's answers.
+
+Next: after the owner's approval, back up, apply `e1b5c9d3a7f4`, preview, import, and record the spot-check answers.
+
+### Applied and imported (29 November)
+
+- The owner's spot check: 12 values answered, 11 supported, 1 not (DAAD open to Thai nationals). Line B (Global Korea, 3 values) was left as a blank template, so it is not checked. Details are in `docs/review/sprint1/SPOT_CHECK.md`.
+- The miss: only the first 95 of 156 lines of the DAAD page were read, and its country drop-down is removed by the pipeline's text extraction. Corrected to yes. A re-check of Thai eligibility changed nothing else.
+- `e1b5c9d3a7f4` applied. Backup: `scholarship_tracker_before_e1b5c9d3a7f4_20261129_223652.dump` in `C:\Users\s6601\work\backups\` (listed, not test-restored). The migration changed no row.
+- Imported 17 records (11 newly published, 6 updated). Only the `scholarships` table changed. Now 23 published (17 assistant, 6 owner) and 3 drafts. Source sync preview: no changes. No record is flagged as changed.
+- **Global Korea was held back**, and skipped by the owner on 30 November (see the audit section below).
+
+Follow-ups found:
+
+- DAAD says "Currently you cannot apply for this programme" near the end of the page. `call_status` is still unknown; the owner decides whether to record `closed`.
+- Several long pages were searched by keyword instead of read in full (Global Korea, EDISS, CYBERSURE admission, IFRoS FAQ, Manaaki criteria, KAUST FAQ, Gates FAQ and how-to-apply). Other fields could have misses like the DAAD one.
+- Pipeline text drops drop-down lists, so neither the extractors nor change detection see lists kept in them.
+- The extra pages behind these values are not monitored.
+- M5: the spot check found 1 error in 12 answered values, in a small sample that included only one newly published record.
+
+### Read-completeness audit (29 November; four corrections applied 30 November)
+
+- When the sheets were filled, only 7 of the 17 imported records had all their pages read in full. Not in full: Gates, CYBERSURE, IPCVai, IFRoS, Manaaki, KAUST, Thai science (an old-cycle page not used for values), EDISS, DAAD, and CYBERUS in its page footer (not in the saved text). All unread text has now been read.
+- The pipeline's text extraction removes footers, navigation and drop-downs. That hid the CYBERUS admission schedule and the DAAD country list.
+- Unknown fields were searched in page text and raw HTML. Not covered: PDFs (including the Thai science announcement), linked pages never fetched, KAUST's entry requirements and one raw KAUST page, and content held only in scripts for the check of already-recorded values.
+- No recorded value was found to be wrong. **Applied on 30 November after the owner approved four corrections** (preview, import, preview again unchanged; only these four rows changed):
+  1. CYBERSURE eligibility note: applicants outside the EU/EEA must submit final degree documents by the application deadline.
+  2. CYBERUS: `application_opens` 2026-12-01, `call_status` upcoming, new deadline note. From 1 December `call_status` upcoming is out of date and needs a new check.
+  3. DAAD: `call_status` closed.
+  4. KAUST eligibility note: minimum GPA 3.0.
+  - Backup before the import: `scholarship_tracker_before_audit_corrections_20261130_002804.dump` in the backups folder outside the repository (listed, not test-restored).
+- **Applied later on 30 November**, after a second approval: CYBERSURE tuition-only partial scholarships; EDISS other scholarship types and graduation before August 2027; IPCVai Cambridge CAE/CPE (B or C).
+- Global Korea: **skipped by the owner on 30 November.** Not imported; its record in `data/reviewed_global_2026-11-18.json` is back to the base branch's version, so that file matches the database again. The sheet keeps the unconfirmed proposals, marked as such.
+
+### To do
+
+- **Re-check CYBERUS `call_status` after 1 December 2026.** It was recorded as `upcoming` from the 29 November pages; the schedule starts the campaign on 1 December. Check the official page before changing it or `last_checked`.

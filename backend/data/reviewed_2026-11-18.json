@@ -20,7 +20,9 @@
       "description": "Graduate research route, including master's and doctoral study. The official overview says applicants must be under 35 and eligible for graduate admission. Embassy and university routes have different requirements; check the latest guidelines and your local Japanese embassy or university.",
       "funding_notes": "The official overview lists tuition exemption, a monthly stipend and round-trip airfare. Amounts and conditions depend on the route and current guidelines; check which costs are covered for your award.",
       "official_url": "https://www.studyinjapan.go.jp/en/planning/scholarships/mext-scholarships/",
-      "last_checked": "2026-11-18"
+      "last_checked": "2026-11-29",
+      "eligibility_note": "Research students must be under 35 and eligible for admission to a Japanese master's or doctoral programme. Embassy and university recommendation routes have their own requirements.",
+      "checked_by": "assistant"
     },
     {
       "source_key": "daad:stem-masters:2027-2028",
@@ -41,12 +43,17 @@
         "natural-sciences"
       ],
       "funding_category": "partial",
-      "call_status": "unknown",
+      "call_status": "closed",
       "review_state": "published",
       "description": "For high-achieving applicants from eligible developing and emerging countries pursuing a full-time, on-campus STEM master's in Germany. A recognised first degree is required; applicants who already hold a master's at the deadline are ineligible. Check country eligibility and language requirements with DAAD.",
       "funding_notes": "The listed award includes a monthly stipend, insurance, study allowance and a travel allowance on application. DAAD does not pay tuition fees and requires a tuition-free programme; other costs may remain. Check the current announcement for exact terms.",
       "official_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130",
-      "last_checked": "2026-11-18"
+      "last_checked": "2026-11-29",
+      "deadline_note": "Application deadlines are updated each year and are not stated on this page.",
+      "open_to_thai": true,
+      "eligibility_note": "Only for the countries in the page's list, which includes Thailand. The page means the country you live in and apply from; others are told to ask DAAD. Needs a first degree and no master's, and no more than 15 months' residence in Germany at the deadline.",
+      "english_requirement": "At least level B1 in the programme's language of instruction (German, English or both) when applying to DAAD. University admission may require more.",
+      "checked_by": "assistant"
     },
     {
       "source_key": "australian-rtp:research-degrees:overview",

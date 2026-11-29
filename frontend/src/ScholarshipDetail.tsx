@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import AddToTracker from './AddToTracker'
+import AssistantCheckNotice from './AssistantCheckNotice'
 import CalendarLinks from './CalendarLinks'
 import type { TrackerState, TrackerStates } from './AddToTracker'
 import CardBadges from './CardBadges'
@@ -54,6 +55,7 @@ export default function ScholarshipDetail({ id, onBack, trackerStates, onTracker
       <h1 ref={heading} tabIndex={-1}>{item.title}</h1>
       <p className="cycle">{item.cycle ?? 'Cycle not recorded'}{item.intake_year ? ` · ${item.intake_year} intake` : ''}</p>
       <SourceChangeNotice changed={item.source_changed_since_check} />
+      <AssistantCheckNotice item={item} />
 
       <h2>About this scholarship</h2>
       <p className="detail-text">{item.description ?? 'No description has been recorded.'}</p>

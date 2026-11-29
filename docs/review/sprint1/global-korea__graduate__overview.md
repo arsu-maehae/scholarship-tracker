@@ -14,34 +14,58 @@
 
 ## Verify
 
-Open the official page yourself and write only what you read there.
+Filled by an AI assistant (Claude), not by the owner.
 
-| Field | Current catalogue value | Verified value |
+| Field | Value before | Verified value |
 | --- | --- | --- |
-| `title` | Global Korea Scholarship for Graduate Degrees |  |
-| `cycle` | Programme overview - current call unverified |  |
-| `countries` | KR |  |
-| `degree_levels` | master, phd |  |
-| `fields_of_study` | (empty) |  |
-| `funding_category` | unknown |  |
-| `funding_notes` | The government overview lists airfare, Korean-language training fees, tuition and monthly allowances. Award terms, eligibility and the availability of each benefit must be checked in the relevant year's guidelines. |  |
-| `intake_year` | (empty) |  |
-| `application_opens` | (empty) |  |
-| `application_deadline` | (empty) |  |
-| `deadline_note` | (empty) |  |
-| `call_status` | unknown |  |
-| `description` | Graduate scholarship routes at designated South Korean universities. The government overview lists nationality, age, education and academic requirements; check the current guidelines and embassy or university track for your country and subject. |  |
-| Open to Thai nationals | (sheet only) |  |
-| English requirement | (sheet only) |  |
-| Better official page (optional) | (sheet only) |  |
+| `title` | Global Korea Scholarship for Graduate Degrees | kept (confirmed) |
+| `cycle` | Programme overview - current call unverified | kept (catalogue label) |
+| `countries` | KR | kept (confirmed) |
+| `degree_levels` | master, phd | kept (confirmed) |
+| `fields_of_study` | (empty) | unknown |
+| `funding_category` | unknown | full |
+| `funding_notes` | The government overview lists airfare, Korean-language training fees, tuition and monthly allowances. Award terms, eligibility and the availability of each benefit must be checked in the relevant year's guidelines. | kept (confirmed) |
+| `intake_year` | (empty) | unknown |
+| `application_opens` | (empty) | unknown |
+| `application_deadline` | (empty) | unknown |
+| `deadline_note` | (empty) | The page gives months only: applications start around February and differ by track. |
+| `call_status` | unknown | unknown |
+| `description` | Graduate scholarship routes at designated South Korean universities. The government overview lists nationality, age, education and academic requirements; check the current guidelines and embassy or university track for your country and subject. | kept (confirmed) |
+| `open_to_thai` | (empty) | unknown |
+| `eligibility_note` | (empty) | The applicant and both parents must hold non-Korean citizenship; under 40; bachelor's or master's degree; GPA at least 80%. Apply through an embassy or a university track; check the guidelines for your country. |
+| `english_requirement` | (empty) | unknown |
 
-**Checked on (YYYY-MM-DD):**
+**Checked on (YYYY-MM-DD):** 2026-11-29
 
-**URL verified from:**
+**URL verified from:** https://www.studyinkorea.go.kr/en/plan/scholarship.do
 
-**Decision (write publish or hold):**
+**Decision (write publish or hold):** hold (catalogue state stays published)
+
+**Skipped by the owner on 2026-11-30. Not imported.** The values in this sheet are unconfirmed proposals; they were removed from the data file and are not in the catalogue.
 
 **My notes:**
+
+- `title`
+  - "Graduate Degrees (Master's and Doctoral Degrees)" (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+  - "GKS(Global Korea Scholarship)" (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+- `countries`
+  - "pursuit of higher education in Korea." (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+- `degree_levels`
+  - "master's degrees (2 years), doctoral degrees (3 years)" (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+- `funding_category`
+  - "Airfare, Korean language training fees, tuition, and monthly allowances" (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+- `funding_notes`
+  - "Airfare, Korean language training fees, tuition, and monthly allowances" (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+- `deadline_note`
+  - "Application Period : February - March" (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+- `description`
+  - "GKS-designated universities" (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+  - "Nationality: The applicant and both parents must hold non-Korean citizenship." (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+- `eligibility_note`
+  - "Nationality: The applicant and both parents must hold non-Korean citizenship." (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+  - "Age: Must be under 40 years of age." (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+  - "GPA: Must have an average GPA of at least 80%" (https://www.studyinkorea.go.kr/en/plan/scholarship.do, saved snapshot 2026-11-29)
+- Note: open_to_thai left unknown: the page requires non-Korean citizenship but does not say which countries take part.
 
 ## How to write values
 
@@ -59,7 +83,7 @@ Open the official page yourself and write only what you read there.
 - `funding_notes`, `deadline_note`, `description`: short plain text in your own words.
 - Open to Thai nationals: `yes`, `no` or `not stated`, with the quote or the page section.
 - English requirement: test and minimum score as the page states them, or `not stated`.
-- The last three rows stay in this sheet; the catalogue has no columns for them.
+- open_to_thai, eligibility_note and english_requirement are catalogue fields since U1.
 - Do not type the `|` character inside a cell.
 
 ## Extractor hints

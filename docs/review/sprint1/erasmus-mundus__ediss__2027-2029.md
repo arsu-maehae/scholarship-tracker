@@ -15,34 +15,89 @@
 
 ## Verify
 
-Open the official page yourself and write only what you read there.
+Filled by an AI assistant (Claude), not by the owner.
 
-| Field | Current catalogue value | Verified value |
+| Field | Value before | Verified value |
 | --- | --- | --- |
-| `title` | EDISS - Erasmus Mundus scholarship |  |
-| `cycle` | 2027-2029 |  |
-| `countries` | FI, SE, IT, ES |  |
-| `degree_levels` | master |  |
-| `fields_of_study` | ai, data-science, software-engineering |  |
-| `funding_category` | full |  |
-| `funding_notes` | Erasmus Mundus route: participation-cost waiver, insurance and EUR 1,400/month for up to 24 months. Competitive selection. |  |
-| `intake_year` | 2027 |  |
-| `application_opens` | (empty) |  |
-| `application_deadline` | (empty) |  |
-| `deadline_note` | (empty) |  |
-| `call_status` | unknown |  |
-| `description` | Data science and machine learning integrated with software engineering. Consortium study locations depend on the selected mobility route. |  |
-| Open to Thai nationals | (sheet only) |  |
-| English requirement | (sheet only) |  |
-| Better official page (optional) | (sheet only) |  |
+| `title` | EDISS - Erasmus Mundus scholarship | kept (confirmed) |
+| `cycle` | 2027-2029 | kept (confirmed) |
+| `countries` | FI, SE, IT, ES | kept (confirmed) |
+| `degree_levels` | master | kept (confirmed) |
+| `fields_of_study` | ai, data-science, software-engineering | kept (confirmed) |
+| `funding_category` | full | kept (confirmed) |
+| `funding_notes` | Erasmus Mundus route: participation-cost waiver, insurance and EUR 1,400/month for up to 24 months. Competitive selection. | Erasmus Mundus route: participation-cost waiver, insurance and EUR 1,400/month for up to 24 months. Competitive selection. Also listed: EDISS scholarships (participation-cost waiver, insurance, EUR 800/month in year 1 and EUR 310/month in year 2) and tuition-waiver scholarships (participation-cost waiver and insurance). |
+| `intake_year` | 2027 | kept (confirmed) |
+| `application_opens` | (empty) | 2026-11-16 |
+| `application_deadline` | (empty) | 2027-01-12 |
+| `deadline_note` | (empty) | Round 1, for Erasmus Mundus and EDISS scholarships, closes 12 January 2027 at 15:00 Helsinki time. Tuition fee waiver round: 25 February to 11 March 2027. Self-funded round opens 6 April 2027; its closing date is given as 14 or 15 April on different official pages. |
+| `call_status` | unknown | open |
+| `description` | Data science and machine learning integrated with software engineering. Consortium study locations depend on the selected mobility route. | kept (confirmed) |
+| `open_to_thai` | (empty) | true |
+| `eligibility_note` | (empty) | Students of all nationalities can apply for the scholarships. Needs a bachelor's or equivalent degree; computer science, software engineering or applied mathematics study is expected. You must graduate before the academic year starts on 1 August 2027, with proof arriving by the last Friday in July; graduating in September 2027 is too late. |
+| `english_requirement` | (empty) | TOEFL iBT 93 (test before 21 January 2026) or 4.5 with no band below 4 (from that date); or IELTS Academic 6.5 with no score below 6. Online and Home Edition tests are not accepted. |
 
-**Checked on (YYYY-MM-DD):**
+**Checked on (YYYY-MM-DD):** 2026-11-29
 
-**URL verified from:**
+**URL verified from:** https://www.master-ediss.eu/scholarship/
 
-**Decision (write publish or hold):**
+**Decision (write publish or hold):** publish
+
+**Imported on 2026-11-29.**
 
 **My notes:**
+
+- `title`
+  - "EDISS scholarship" (https://www.master-ediss.eu/scholarship/, saved snapshot 2026-11-29)
+- `cycle`
+  - "academic years 2027-29" (https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/, saved snapshot 2026-11-29)
+- `countries`
+  - "Mälardalen University (Sweden), University of L'Aquila (Italy) or University of the Balearic Islands (Spain)" (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
+  - "Åbo Akademi University (Finland)" (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
+- `degree_levels`
+  - "Erasmus Mundus Joint Master Degree Programme on the Engineering of Data-intensive Intelligent Software Systems" (https://www.master-ediss.eu/, fetched for review 2026-11-29)
+- `fields_of_study`
+  - "software engineers, architects and data scientists working on data pipelines" (https://www.master-ediss.eu/, fetched for review 2026-11-29)
+  - "when application development meets artificial intelligence" (https://www.master-ediss.eu/, fetched for review 2026-11-29)
+- `funding_category`
+  - "The EMJM scholarship includes a waiver of the participation costs, a monthly contribution to subsistence costs" (https://www.master-ediss.eu/scholarship/, saved snapshot 2026-11-29)
+- `funding_notes`
+  - "Contribution to subsistence costs – (24 months) | 1 400€/month" (https://www.master-ediss.eu/scholarship/, saved snapshot 2026-11-29)
+  - "Insurance: including accident and health insurance" (https://www.master-ediss.eu/scholarship/, saved snapshot 2026-11-29)
+- `intake_year`
+  - "studies starting in August 2027" (https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/, saved snapshot 2026-11-29)
+- `application_opens`
+  - "Opening on 16.11.2026 at 8:00 am Helsinki time and closing on 12.01.2027 at 3:00 pm Helsinki time." (https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/, saved snapshot 2026-11-29)
+- `application_deadline`
+  - "closing on 12.01.2027 at 3:00 pm Helsinki time." (https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/, saved snapshot 2026-11-29)
+- `deadline_note`
+  - "Opening on 25.02.2027 at 8:00 am Helsinki time and closing on 11.03.2027" (https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/, saved snapshot 2026-11-29)
+  - "closing on 15.04.2027" (https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/, saved snapshot 2026-11-29)
+  - "6 April 2027 at 8:00 am (Helsinki time) - 14 April 2027" (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
+- `call_status`
+  - "Opening on 16.11.2026 at 8:00 am Helsinki time and closing on 12.01.2027" (https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/, saved snapshot 2026-11-29)
+- `description`
+  - "data scientists working on data pipelines" (https://www.master-ediss.eu/, fetched for review 2026-11-29)
+  - "The second year of studies in the programme is carried out either at" (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
+- `open_to_thai`
+  - "Students of all nationalities can apply for the scholarships." (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
+- `eligibility_note`
+  - "Students of all nationalities can apply for the scholarships." (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
+  - "students need to have studied at least one of the following subjects at university level: computer science, software engineering, applied mathematics." (https://www.master-ediss.eu/, fetched for review 2026-11-29)
+- `english_requirement`
+  - "minimum score of 93, when your test is completed before 21.1.2026. The TOEFL iBT Home Edition is NOT accepted." (https://www.master-ediss.eu/admission-requirements/, fetched for review 2026-11-29)
+  - "minimum score of 4.5, with no band score below 4" (https://www.master-ediss.eu/admission-requirements/, fetched for review 2026-11-29)
+  - "minimum score 6,5, with no individual score below 6. The Online version is NOT accepted." (https://www.master-ediss.eu/admission-requirements/, fetched for review 2026-11-29)
+- Note: The application process page calls the same 16 November to 12 January round the "6th EDISS intake (2026-2028)". The rounds page (updated 1 November 2026) and the dates themselves point to intake 7; check before relying on it.
+
+**Corrected on 2026-11-30 after the read audit (owner approved).** Pages as fetched on 2026-11-29; `last_checked` unchanged.
+
+- `funding_notes`
+  - "The EDISS scholarship includes a waiver of the participation costs, a monthly contribution to subsistence costs (800/310€ per month) and health insurance coverage." (https://www.master-ediss.eu/scholarship/, fetched for review 2026-11-29)
+  - "several tuition fee waiver scholarships will be available. The EDISS scholarship includes a waiver of participation costs and health insurance coverage." (https://www.master-ediss.eu/scholarship/, fetched for review 2026-11-29)
+- `eligibility_note`
+  - "The academic year at Åbo Akademi University always starts 1 August. All admitted students must have graduated prior the start of the academic year" (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
+  - "must have arrived to the EDISS programme office by the latest on the last Friday in July at 15:00 (Helsinki time)" (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
+  - "if you graduate in September 2027, you are unfortunately not eligible" (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
 
 ## How to write values
 
@@ -60,7 +115,7 @@ Open the official page yourself and write only what you read there.
 - `funding_notes`, `deadline_note`, `description`: short plain text in your own words.
 - Open to Thai nationals: `yes`, `no` or `not stated`, with the quote or the page section.
 - English requirement: test and minimum score as the page states them, or `not stated`.
-- The last three rows stay in this sheet; the catalogue has no columns for them.
+- open_to_thai, eligibility_note and english_requirement are catalogue fields since U1.
 - Do not type the `|` character inside a cell.
 
 ## Extractor hints
