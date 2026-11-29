@@ -20,8 +20,11 @@ if os.environ.get("POSTGRES_DB") != "scholarship_tracker_test":
     raise RuntimeError("Set POSTGRES_DB=scholarship_tracker_test for a disposable test database")
 
 from database import engine
+from extraction.providers import Reply
+from extraction.review import review
+from extraction.run import Pattern, run as run_extraction
 from import_catalogue_json import load_catalogue, run_import, validate_document
-from models import CatalogueSource, Scholarship, ScholarshipScheme, SourceSnapshot
+from models import CatalogueSource, ExtractionRun, Scholarship, ScholarshipScheme, SourceSnapshot
 from pipeline.official_page import FetchError, Page
 from pipeline.report import build_report
 from pipeline.run import run
@@ -114,6 +117,50 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.check_http_api()
         self.check_blank_cycle_duplicate()
         self.check_source_pipeline()
+        self.check_extraction()
+
+    def check_extraction(self):
+        """Runs, JSONB storage, cache and review on PostgreSQL, with a fake model."""
+        quiet = lambda _: None
+
+        class FakeModel:
+            extractor, model = "ollama", "fake-model"
+
+            def extract(self, source):
+                quote = "Original official text."
+                return Reply({"call_status": {"value": "open", "quote": quote},
+                              "countries": {"value": ["FI"], "quote": "not on the page\x00"}}, 10, 5)
+
+        def catalogue_rows():
+            with engine.connect() as connection:
+                return connection.execute(text("SELECT * FROM scholarships ORDER BY id")).all()
+
+        before = catalogue_rows()
+        first = run_extraction(engine, FakeModel(), output=quiet)
+        self.assertGreater(first.ok, 0)
+        self.assertEqual((first.failed, first.proposed, first.quote_rejected), (0, first.ok, first.ok))
+        self.assertEqual(run_extraction(engine, FakeModel(), output=quiet).reused, first.ok)
+        self.assertEqual(run_extraction(engine, Pattern(), output=quiet).ok, first.ok)
+        self.assertEqual(review(engine, output=quiet), first.ok)
+        self.assertEqual(catalogue_rows(), before)
+
+        with Session(engine) as session:
+            stored = session.scalars(select(ExtractionRun).where(ExtractionRun.extractor == "ollama")
+                                     .order_by(ExtractionRun.id)).first()
+            self.assertEqual(stored.proposed["call_status"]["value"], "open")
+            self.assertEqual(stored.rejected["countries"]["check"], "quote")
+            snapshot_id = stored.snapshot_id
+        for column, constraint in (("extractor", "ck_extraction_runs_extractor"),
+                                   ("status", "ck_extraction_runs_status")):
+            with self.assertRaisesRegex(IntegrityError, constraint):
+                with engine.begin() as connection:
+                    connection.execute(text(f"UPDATE extraction_runs SET {column} = 'other'"))
+        # A run goes with its snapshot.
+        with engine.begin() as connection:
+            connection.execute(text("DELETE FROM source_snapshots WHERE id = :id"), {"id": snapshot_id})
+        with Session(engine) as session:
+            self.assertEqual(session.scalars(select(ExtractionRun)
+                                             .where(ExtractionRun.snapshot_id == snapshot_id)).all(), [])
 
     def check_source_pipeline(self):
         """Sync, runs, report and importer clearing on PostgreSQL, with fake pages."""
@@ -208,6 +255,8 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.assertIn("ix_scholarships_application_deadline",
                       {index["name"] for index in inspector.get_indexes("scholarships")})
         self.assertTrue(columns["source_changed_at"])
+        self.assertIn("ix_extraction_runs_snapshot_extractor",
+                      {index["name"] for index in inspector.get_indexes("extraction_runs")})
         self.assertIn("ix_source_snapshots_source_fetched",
                       {index["name"] for index in inspector.get_indexes("source_snapshots")})
         self.assertIn("uq_catalogue_sources_scholarship_url",
