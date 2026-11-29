@@ -54,8 +54,8 @@ Goal date: **Saturday 5 December 2026**. A milestone starts when what it needs i
 | --- | --- | --- | --- |
 | M1 Catalogue search, deadlines, add to tracker | — | `docs/briefs/DAY1_DEADLINES.md` | Done |
 | M2 Detail page, keyword search, API tests, tracker fixes | M1 | `docs/briefs/DAY2_DETAIL_SEARCH.md` | Done |
-| M3 Source pipeline | M2 | `docs/briefs/DAY3_SOURCE_PIPELINE.md` | Built on `feat/source-pipeline`; not merged |
-| M4 AI extraction | M3 | Not written yet | Not started |
+| M3 Source pipeline | M2 | `docs/briefs/DAY3_SOURCE_PIPELINE.md` | Done |
+| M4 AI extraction | M3 | `docs/briefs/M4_AI_EXTRACTION.md` | In progress |
 | M5 Evaluation | M4 and about 15–20 verified records | Not written yet | Not started |
 | M6 Deploy, merge to `main`, scheduled runs | M3 | Not written yet | Not started |
 | M7 README, demo, release | M1–M6 | Not written yet | Not started |
