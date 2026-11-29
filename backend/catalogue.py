@@ -3,18 +3,20 @@ from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Path, Query, Response
 from pydantic import StringConstraints
 from sqlalchemy import case, func, literal_column, or_, select
 from sqlalchemy.orm import Session
 
 from database import engine
+from deadline_ics import build_calendar, file_name
 from models import Scholarship, ScholarshipScheme
 
 router = APIRouter(prefix="/api")
 
 # One message for missing and unpublished records, so hidden ones stay undiscoverable.
 NOT_PUBLIC = "This scholarship is not in the public catalogue"
+NO_DEADLINE = "No confirmed deadline"
 
 # Trimmed keyword text. PostgreSQL cannot store a NUL character, so reject it here.
 Keywords = Annotated[str, StringConstraints(
@@ -261,3 +263,27 @@ def get_scholarship(
         if row is None:
             raise HTTPException(status_code=404, detail=NOT_PUBLIC)
         return public_item(*row) | {"description": row[0].description}
+
+
+@router.get("/scholarships/{scholarship_id}/deadline.ics", response_class=Response)
+def deadline_calendar(
+    scholarship_id: Annotated[int, Path(ge=1, le=2_147_483_647)],
+) -> Response:
+    """The confirmed deadline of one published record, as a calendar file."""
+    statement = published_scholarships().where(Scholarship.id == scholarship_id)
+    with Session(engine) as session:
+        row = session.execute(statement).first()
+        if row is None:
+            raise HTTPException(status_code=404, detail=NOT_PUBLIC)
+        scholarship = row[0]
+        if scholarship.application_deadline is None:
+            raise HTTPException(status_code=404, detail=NO_DEADLINE)
+        body = build_calendar(
+            scholarship_id=scholarship.id, source_key=scholarship.source_key,
+            title=scholarship.title, deadline=scholarship.application_deadline,
+            deadline_note=scholarship.deadline_note, official_url=scholarship.official_url,
+        )
+        name = file_name(scholarship.source_key, scholarship.id)
+    # Starlette adds "; charset=utf-8" to text media types.
+    return Response(body, media_type="text/calendar",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})

@@ -122,6 +122,7 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.check_catalogue_deadlines()
         self.check_http_api()
         self.check_thai_eligibility()
+        self.check_deadline_calendar()
         self.check_blank_cycle_duplicate()
         self.check_source_pipeline()
         self.check_extraction()
@@ -258,7 +259,7 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
                    eligibility_note="Open to all nationalities [TEST].",
                    english_requirement="IELTS 6.5, no band below 6.0 [TEST]"),
             record("yes-ai", open_to_thai=True, fields_of_study=["ai"]),
-            record("draft", open_to_thai=True, review_state="draft"),
+            record("draft", open_to_thai=True, review_state="draft", application_deadline="2030-09-01"),
         ]
         run_import(engine, validate_document({"schema_version": 1, "scholarships": records}),
                    apply=True, output=lambda _: None)
@@ -300,6 +301,37 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         detail = client.get(f"/api/scholarships/{values['yes']['id']}").json()
         self.assertEqual(detail, values["yes"] | {"description": None})
         self.assertEqual(client.get("/api/scholarships", params={"open_to_thai": "maybe"}).status_code, 422)
+
+    def check_deadline_calendar(self):
+        """The .ics route, using the eligibility records above."""
+        with Session(engine) as session:
+            ids = {row.source_key.removeprefix("test:thai-"): row.id
+                   for row in session.scalars(select(Scholarship))
+                   if row.source_key and row.source_key.startswith("test:thai-")}
+        client = TestClient(api_app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000))
+
+        response = client.get(f"/api/scholarships/{ids['yes']}/deadline.ics")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.headers["content-type"], "text/calendar; charset=utf-8")
+        self.assertEqual(response.headers["content-disposition"],
+                         'attachment; filename="deadline-test-thai-yes.ics"')
+        text_ = response.content.decode("utf-8")
+        for line in ("BEGIN:VCALENDAR", "UID:deadline-test:thai-yes@scholarship-tracker",
+                     "DTSTART;VALUE=DATE:20300801", "DTEND;VALUE=DATE:20300802",
+                     "SUMMARY:Deadline: Eligibility yes", "URL:https://example.org/thai-yes", "END:VCALENDAR"):
+            self.assertIn(line + "\r\n", text_)
+
+        def refused(scholarship_id):
+            answer = client.get(f"/api/scholarships/{scholarship_id}/deadline.ics")
+            return answer.status_code, answer.json()["detail"]
+
+        self.assertEqual(refused(ids["no"]), (404, "No confirmed deadline"))
+        # A hidden record with a deadline reads the same as a missing one.
+        for scholarship_id in (ids["draft"], 999999):
+            self.assertEqual(refused(scholarship_id),
+                             (404, "This scholarship is not in the public catalogue"))
+        for path in ("abc", "0", "2147483648"):
+            self.assertEqual(client.get(f"/api/scholarships/{path}/deadline.ics").status_code, 422, path)
 
     def check_blank_cycle_duplicate(self):
         body = tracker.ApplicationInput(title='No cycle', source_url='https://example.org/no-cycle')
