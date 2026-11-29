@@ -6,13 +6,14 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    JSON,
     String,
     Text,
     UniqueConstraint,
     func,
     true,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -135,6 +136,34 @@ class SourceSnapshot(Base):
     content_hash: Mapped[str | None] = mapped_column(String(64))
     text: Mapped[str | None] = mapped_column(Text)
     error: Mapped[str | None] = mapped_column(Text)
+
+
+class ExtractionRun(Base):
+    """One extractor's proposals for one snapshot. A draft for review, never a catalogue fact."""
+    __tablename__ = 'extraction_runs'
+    __table_args__ = (
+        CheckConstraint("extractor IN ('pattern','gemini','ollama')", name='ck_extraction_runs_extractor'),
+        CheckConstraint("status IN ('ok','failed')", name='ck_extraction_runs_status'),
+        Index('ix_extraction_runs_snapshot_extractor', 'snapshot_id', 'extractor'),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    snapshot_id: Mapped[int] = mapped_column(ForeignKey('source_snapshots.id', ondelete='CASCADE'))
+    extractor: Mapped[str] = mapped_column(String(20))
+    model: Mapped[str] = mapped_column(String(100))
+    prompt_version: Mapped[str] = mapped_column(String(40))
+    # SHA-256 of the exact input, so a corrected title or scheme name is not served from the cache.
+    input_hash: Mapped[str] = mapped_column(String(64))
+    input_chars: Mapped[int]
+    input_truncated: Mapped[bool]
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    duration_ms: Mapped[int]
+    status: Mapped[str] = mapped_column(String(10))
+    error: Mapped[str | None] = mapped_column(Text)
+    # field -> {value, quote}; rejected entries also carry the reason and the failed check.
+    proposed: Mapped[dict] = mapped_column(JSON().with_variant(JSONB(), 'postgresql'))
+    rejected: Mapped[dict] = mapped_column(JSON().with_variant(JSONB(), 'postgresql'))
+    tokens_in: Mapped[int | None]
+    tokens_out: Mapped[int | None]
 
 
 class Application(Base):
