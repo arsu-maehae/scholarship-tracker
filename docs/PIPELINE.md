@@ -65,6 +65,13 @@ Check the official page, correct the record if needed, and import it with a new 
 - Stored text is capped at 200,000 characters. The hash covers the whole page.
 - A page with fewer than 200 characters of visible text is a failure, not a baseline.
 
+## When a source fails
+
+Open the official page in a browser and check it by hand. Do not work around a site that refuses automated requests or needs JavaScript.
+
+- "Disallowed by robots.txt" means a rule covers the page, **or** `robots.txt` itself answered 401 or 403. The message does not say which.
+- "Almost no visible text" does not say why. The HTML of a failed attempt is not kept, so the cause cannot be read from the database.
+
 ## Known limits
 
 - An edit made between the last human check and the first snapshot cannot be detected.

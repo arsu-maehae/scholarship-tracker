@@ -75,3 +75,45 @@ Known limits:
 - A search made only of common words (for example "the") returns nothing.
 - A quoted phrase can match across two adjacent fields, such as the end of a title and the start of a scheme name.
 - A shared detail link works only on this computer until the catalogue is deployed.
+
+## 29 November 2026 - Day 3: official source pipeline
+
+Branch `feat/source-pipeline`, based on `feat/personal-scholarship-tracker` after PR #3. The PR goes back into that branch. Commands, detection rules and safety rules are in `docs/PIPELINE.md`.
+
+- New Alembic head `b7e4c1a9d2f3` (after `470702a0dda2`): tables `catalogue_sources` and `source_snapshots`, and nullable `scholarships.source_changed_at`. Applied to the local database. The backup taken just before is `scholarship_tracker_before_b7e4c1a9d2f3_20261129_005709.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored).
+- Commands, from `backend`: `python -m pipeline.sources sync` (`--apply` to save), `python -m pipeline.run` (`--source-id`, `--limit`, `--dry-run`), `python -m pipeline.report`.
+- **Decision:** a detected change does not set `review_state` to `needs_review`. It sets `source_changed_at`, the record stays published and the UI shows a notice. `docs/PLAN.md` now says the same.
+- Agreed behaviour: the importer clears the mark only when the new `last_checked` is newer than the stored one and on or after the detection day (Bangkok). Same-day snapshots are comparable. A changed or removed URL makes the old source inactive and keeps its history. `data/sources.json` takes only `funding`, `faq` and `other`; the primary source comes from `official_url`. Every record with an official URL gets one, except archived records. `--dry-run` writes nothing.
+- Added beyond the brief: a page under 200 characters of visible text is a failure; `run` and `report` exit 1 only when the database cannot be read.
+- The fetcher was ported from the restart worktree (`caec967`), which was not modified. The text normaliser is new instead of `html_blocks()`. New dependency: `beautifulsoup4`.
+- New API field `source_changed_since_check`. The focus box on the results heading is hidden.
+- `data/sources.json` is empty: no extra funding or FAQ pages have been chosen.
+- No scholarship facts or `last_checked` values changed. The tracker is untouched.
+
+First real run (29 November, once): `sync --apply` added 12 primary sources. `run` stored 12 snapshots: 5 baseline, 7 failed, 0 changed, 0 records marked.
+
+| Record | Result |
+| --- | --- |
+| `chevening:thailand:2027-2028` | baseline |
+| `mext:research-students:overview` | baseline |
+| `daad:stem-masters:2027-2028` | baseline |
+| `global-korea:graduate:overview` | baseline |
+| `nl-scholarship:bachelor-master:overview` | baseline |
+| `erasmus-mundus:ediss:2027-2029` | `robots.txt` timed out |
+| `australian-rtp:research-degrees:overview` | `robots.txt` timed out |
+| `thai-government:regional-pre-study:fy2570` | HTTP 403 |
+| `erasmus-mundus:emai:funding-overview` | HTTP 403 |
+| `fulbright:thai-graduate:overview` | page over the 1 MB limit |
+| `nus-research:graduate:overview` | HTTP 200 with 0 characters of visible text; cause not determined |
+| `clarendon:full-time-graduate:overview` | disallowed by `robots.txt` (a rule, or 401/403 on `robots.txt`; not determined) |
+
+The report also lists all 12 published records as having no deadline, and none unchecked for 90 days or more. The failed sites were not retried or worked around.
+
+Open items:
+
+- The 7 failing sources have no change detection. Check them by hand.
+- Nothing has been compared on real pages yet: the second run is the first test for false marks.
+- A baseline cannot show edits made between a record's `last_checked` and 29 November.
+- The robots message could say when `robots.txt` itself answered 401 or 403.
+- IPv4 fallback is tested with a fake network, not yet on GitHub's runners.
+- Day 6: schedule the run (see `docs/PIPELINE.md`).
