@@ -3,18 +3,20 @@ from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Path, Query, Response
 from pydantic import StringConstraints
 from sqlalchemy import case, func, literal_column, or_, select
 from sqlalchemy.orm import Session
 
 from database import engine
+from deadline_ics import build_calendar, file_name
 from models import Scholarship, ScholarshipScheme
 
 router = APIRouter(prefix="/api")
 
 # One message for missing and unpublished records, so hidden ones stay undiscoverable.
 NOT_PUBLIC = "This scholarship is not in the public catalogue"
+NO_DEADLINE = "No confirmed deadline"
 
 # Trimmed keyword text. PostgreSQL cannot store a NUL character, so reject it here.
 Keywords = Annotated[str, StringConstraints(
@@ -62,7 +64,8 @@ def published_scholarships():
     )
 
 
-def public_item(scholarship, scheme_name, scheme_slug, normalized_field=None) -> dict:
+def public_item(scholarship, scheme_name, scheme_slug, normalized_field=None,
+                thai_filter=False) -> dict:
     """The fields shared by the list and detail responses."""
     return {
         "id": scholarship.id,
@@ -77,6 +80,15 @@ def public_item(scholarship, scheme_name, scheme_slug, normalized_field=None) ->
         "field_match": (
             "not_filtered" if normalized_field is None
             else "exact" if normalized_field in (scholarship.fields_of_study or [])
+            else "unverified"
+        ),
+        "open_to_thai": scholarship.open_to_thai,
+        "eligibility_note": scholarship.eligibility_note,
+        "english_requirement": scholarship.english_requirement,
+        # The filter never returns False records, so anything not True is unverified.
+        "eligibility_match": (
+            "not_filtered" if not thai_filter
+            else "confirmed" if scholarship.open_to_thai is True
             else "unverified"
         ),
         "funding_category": scholarship.funding_category,
@@ -130,6 +142,14 @@ def search_scholarships(
         default=False,
         description="With a field filter, also return unrecorded fields as unverified possibilities, not confirmed matches.",
     ),
+    open_to_thai: bool = Query(
+        default=False,
+        description="Only records recorded as open to Thai nationals. False means no filter.",
+    ),
+    include_unstated_eligibility: bool = Query(
+        default=False,
+        description="With open_to_thai, also return records where this is not recorded, as unverified possibilities. Records recorded as not open are never included.",
+    ),
     funding: Literal["full", "tuition_only", "partial", "unknown"] | None = None,
     scheme: str | None = Query(default=None, max_length=100),
     intake_year: int | None = Query(default=None, ge=1900, le=2200),
@@ -177,6 +197,15 @@ def search_scholarships(
         # Exact recorded matches first; unknowns remain visibly unverified.
         field_order = [case((exact_field, 0), else_=1)]
 
+    eligibility_order = []
+    if open_to_thai:
+        confirmed = Scholarship.open_to_thai.is_(True)
+        statement = statement.where(
+            or_(confirmed, Scholarship.open_to_thai.is_(None))
+            if include_unstated_eligibility else confirmed
+        )
+        eligibility_order = [case((confirmed, 0), else_=1)]
+
     if funding:
         statement = statement.where(Scholarship.funding_category == funding)
 
@@ -186,8 +215,9 @@ def search_scholarships(
     if intake_year is not None:
         statement = statement.where(Scholarship.intake_year == intake_year)
 
-    # Relevance: best keyword match, then exact field match, then id.
-    ordering = [*rank, *field_order, Scholarship.id]
+    # Relevance: best keyword match, then exact field match, then confirmed
+    # eligibility, then id.
+    ordering = [*rank, *field_order, *eligibility_order, Scholarship.id]
 
     today = bangkok_today()
     deadline = Scholarship.application_deadline
@@ -217,7 +247,7 @@ def search_scholarships(
             statement.order_by(*ordering).offset(offset).limit(limit)
         ).all()
 
-        items = [public_item(*row, normalized_field) for row in rows]
+        items = [public_item(*row, normalized_field, open_to_thai) for row in rows]
 
     return {"total": total, "limit": limit, "offset": offset, "items": items}
 
@@ -233,3 +263,27 @@ def get_scholarship(
         if row is None:
             raise HTTPException(status_code=404, detail=NOT_PUBLIC)
         return public_item(*row) | {"description": row[0].description}
+
+
+@router.get("/scholarships/{scholarship_id}/deadline.ics", response_class=Response)
+def deadline_calendar(
+    scholarship_id: Annotated[int, Path(ge=1, le=2_147_483_647)],
+) -> Response:
+    """The confirmed deadline of one published record, as a calendar file."""
+    statement = published_scholarships().where(Scholarship.id == scholarship_id)
+    with Session(engine) as session:
+        row = session.execute(statement).first()
+        if row is None:
+            raise HTTPException(status_code=404, detail=NOT_PUBLIC)
+        scholarship = row[0]
+        if scholarship.application_deadline is None:
+            raise HTTPException(status_code=404, detail=NO_DEADLINE)
+        body = build_calendar(
+            scholarship_id=scholarship.id, source_key=scholarship.source_key,
+            title=scholarship.title, deadline=scholarship.application_deadline,
+            deadline_note=scholarship.deadline_note, official_url=scholarship.official_url,
+        )
+        name = file_name(scholarship.source_key, scholarship.id)
+    # Starlette adds "; charset=utf-8" to text media types.
+    return Response(body, media_type="text/calendar",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})

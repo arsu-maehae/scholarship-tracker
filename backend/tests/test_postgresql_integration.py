@@ -42,6 +42,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 SEARCH_DEFAULTS = dict(
     q=None, country=None, degree=None, field=None, include_unknown_fields=False, funding=None,
+    open_to_thai=False, include_unstated_eligibility=False,
     scheme=None, intake_year=None, closing_within_days=None, hide_past_deadlines=False,
     sort="relevance", limit=20, offset=0,
 )
@@ -120,6 +121,8 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
 
         self.check_catalogue_deadlines()
         self.check_http_api()
+        self.check_thai_eligibility()
+        self.check_deadline_calendar()
         self.check_blank_cycle_duplicate()
         self.check_source_pipeline()
         self.check_extraction()
@@ -236,6 +239,100 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         with Session(engine) as session:
             self.assertEqual(session.scalars(select(SourceSnapshot).where(SourceSnapshot.source_id.in_(ids))).all(), [])
 
+    def check_thai_eligibility(self):
+        """The Thai nationals filter over HTTP, with fictional records in their own scheme."""
+        with Session(engine) as session, session.begin():
+            session.add(ScholarshipScheme(name="Eligibility [TEST]", slug="thai-test"))
+
+        def record(key, **extra):
+            return {
+                "source_key": "test:thai-" + key, "scheme_slug": "thai-test", "title": "Eligibility " + key,
+                "cycle": "2030", "review_state": "published", "last_checked": "2026-01-01",
+                "official_url": f"https://example.org/thai-{key}",
+            } | extra
+
+        # Unknown and excluded records come first, so id order cannot pass for eligibility order.
+        records = [
+            record("unknown", fields_of_study=["ai"], application_deadline="2030-07-01"),
+            record("no", open_to_thai=False, fields_of_study=["ai"]),
+            record("yes", open_to_thai=True, application_deadline="2030-08-01",
+                   eligibility_note="Open to all nationalities [TEST].",
+                   english_requirement="IELTS 6.5, no band below 6.0 [TEST]"),
+            record("yes-ai", open_to_thai=True, fields_of_study=["ai"]),
+            record("draft", open_to_thai=True, review_state="draft", application_deadline="2030-09-01"),
+        ]
+        run_import(engine, validate_document({"schema_version": 1, "scholarships": records}),
+                   apply=True, output=lambda _: None)
+        client = TestClient(api_app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000))
+
+        def found(**params):
+            response = client.get("/api/scholarships", params={"scheme": "thai-test"} | params)
+            self.assertEqual(response.status_code, 200, response.text)
+            return [(item["source_key"].removeprefix("test:thai-"), item["eligibility_match"])
+                    for item in response.json()["items"]]
+
+        unfiltered = [(key, "not_filtered") for key in ("unknown", "no", "yes", "yes-ai")]
+        self.assertEqual(found(), unfiltered)
+        # "false" is no filter, and the include option does nothing on its own.
+        self.assertEqual(found(open_to_thai="false"), unfiltered)
+        self.assertEqual(found(include_unstated_eligibility="true"), unfiltered)
+
+        self.assertEqual(found(open_to_thai="true"), [("yes", "confirmed"), ("yes-ai", "confirmed")])
+        both = {"open_to_thai": "true", "include_unstated_eligibility": "true"}
+        self.assertEqual(found(**both), [("yes", "confirmed"), ("yes-ai", "confirmed"), ("unknown", "unverified")])
+        page = client.get("/api/scholarships", params={"scheme": "thai-test", "limit": 1, "offset": 2} | both).json()
+        self.assertEqual((page["total"], page["items"][0]["source_key"]), (3, "test:thai-unknown"))
+
+        # AND with other filters; a recorded field still sorts before confirmed eligibility.
+        self.assertEqual(found(field="ai", open_to_thai="true"), [("yes-ai", "confirmed")])
+        self.assertEqual(found(field="ai", include_unknown_fields="true", **both),
+                         [("yes-ai", "confirmed"), ("unknown", "unverified"), ("yes", "confirmed")])
+        # Deadline order is not changed by the filter.
+        with patch.object(catalogue, "bangkok_today", return_value=TODAY):
+            self.assertEqual([key for key, _ in found(sort="deadline", **both)], ["unknown", "yes", "yes-ai"])
+
+        items = client.get("/api/scholarships", params={"scheme": "thai-test"}).json()["items"]
+        values = {item["source_key"].removeprefix("test:thai-"): item for item in items}
+        self.assertEqual([values[key]["open_to_thai"] for key in ("unknown", "no", "yes")], [None, False, True])
+        self.assertEqual((values["yes"]["eligibility_note"], values["yes"]["english_requirement"]),
+                         ("Open to all nationalities [TEST].", "IELTS 6.5, no band below 6.0 [TEST]"))
+        self.assertEqual((values["unknown"]["eligibility_note"], values["unknown"]["english_requirement"]),
+                         (None, None))
+        detail = client.get(f"/api/scholarships/{values['yes']['id']}").json()
+        self.assertEqual(detail, values["yes"] | {"description": None})
+        self.assertEqual(client.get("/api/scholarships", params={"open_to_thai": "maybe"}).status_code, 422)
+
+    def check_deadline_calendar(self):
+        """The .ics route, using the eligibility records above."""
+        with Session(engine) as session:
+            ids = {row.source_key.removeprefix("test:thai-"): row.id
+                   for row in session.scalars(select(Scholarship))
+                   if row.source_key and row.source_key.startswith("test:thai-")}
+        client = TestClient(api_app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000))
+
+        response = client.get(f"/api/scholarships/{ids['yes']}/deadline.ics")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.headers["content-type"], "text/calendar; charset=utf-8")
+        self.assertEqual(response.headers["content-disposition"],
+                         'attachment; filename="deadline-test-thai-yes.ics"')
+        text_ = response.content.decode("utf-8")
+        for line in ("BEGIN:VCALENDAR", "UID:deadline-test:thai-yes@scholarship-tracker",
+                     "DTSTART;VALUE=DATE:20300801", "DTEND;VALUE=DATE:20300802",
+                     "SUMMARY:Deadline: Eligibility yes", "URL:https://example.org/thai-yes", "END:VCALENDAR"):
+            self.assertIn(line + "\r\n", text_)
+
+        def refused(scholarship_id):
+            answer = client.get(f"/api/scholarships/{scholarship_id}/deadline.ics")
+            return answer.status_code, answer.json()["detail"]
+
+        self.assertEqual(refused(ids["no"]), (404, "No confirmed deadline"))
+        # A hidden record with a deadline reads the same as a missing one.
+        for scholarship_id in (ids["draft"], 999999):
+            self.assertEqual(refused(scholarship_id),
+                             (404, "This scholarship is not in the public catalogue"))
+        for path in ("abc", "0", "2147483648"):
+            self.assertEqual(client.get(f"/api/scholarships/{path}/deadline.ics").status_code, 422, path)
+
     def check_blank_cycle_duplicate(self):
         body = tracker.ApplicationInput(title='No cycle', source_url='https://example.org/no-cycle')
         self.assertIsNone(body.cycle)
@@ -255,8 +352,14 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
             self.assertEqual(connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one(), head)
         inspector = inspect(engine)
         columns = {column["name"]: column["nullable"] for column in inspector.get_columns("scholarships")}
-        for name in ("application_opens", "application_deadline", "deadline_note"):
+        for name in ("application_opens", "application_deadline", "deadline_note",
+                     "open_to_thai", "eligibility_note", "english_requirement"):
             self.assertTrue(columns[name])
+        # The migration adds no default, so existing and new rows start as unknown.
+        with engine.connect() as connection:
+            self.assertEqual(connection.execute(text(
+                "SELECT count(*) FROM scholarships WHERE open_to_thai IS NOT NULL "
+                "OR eligibility_note IS NOT NULL OR english_requirement IS NOT NULL")).scalar_one(), 0)
         self.assertIn("ix_scholarships_application_deadline",
                       {index["name"] for index in inspector.get_indexes("scholarships")})
         self.assertTrue(columns["source_changed_at"])

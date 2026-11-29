@@ -4,7 +4,7 @@
 .catalogue .eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:700;color:#637563;margin-bottom:14px}
 :where(.catalogue) h1{font-family:Manrope,system-ui,sans-serif;font-size:clamp(32px,4vw,48px);letter-spacing:-1.8px;line-height:1.22;margin-bottom:18px}
 :where(.catalogue) h1 span{color:#6f8067}
-:where(.catalogue) .intro>p:last-child{color:#647164;font-size:15px;margin-bottom:0}
+:where(.catalogue) .intro>p:last-child{color:#647164;font-size:15px;line-height:1.7;max-width:660px;margin-bottom:0}
 :where(.catalogue) .workspace{max-width:1200px;margin:auto;padding:0 32px 64px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:30px;align-items:start}
 :where(.catalogue) .filter-panel{padding:23px;background:white;border:1px solid #dce3d6;border-radius:12px}
 :where(.catalogue) .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
@@ -34,11 +34,17 @@
 :where(.catalogue) .status-upcoming{background:#e8edf6;color:#35527f}
 :where(.catalogue) .deadline-soon{background:#fbe6d4;color:#8a4312;font-weight:700}
 :where(.catalogue) .deadline-past{background:#edece7;color:#665f55}
-:where(.catalogue) .scholarship-card h3{font-size:15px;font-weight:500;margin:12px 0 6px}
+:where(.catalogue) .scholarship-card h3{font-size:15px;font-weight:500;margin:12px 0 6px;overflow-wrap:anywhere}
 :where(.catalogue) .cycle{font-size:12px;color:#778073;margin-bottom:17px}
 :where(.catalogue) .tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:23px}
 :where(.catalogue) .tags span{background:#f1f3ec;border-radius:4px;padding:6px 9px;font-size:11px}
 :where(.catalogue) .tags .funding-tag{background:#e9efdf;color:#456132}
+:where(.catalogue) .tags .thai-yes{background:#e5f0e2;color:#345b30}
+:where(.catalogue) .tags .thai-no{background:#f8e5df;color:#8a2f1d}
+:where(.catalogue) .tags .thai-unverified{background:#faf5e9;color:#795e25}
+.catalogue .calendar-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 22px}
+:where(.catalogue) .eligibility-facts dd{white-space:pre-wrap;overflow-wrap:anywhere}
+:where(.catalogue) .eligibility-facts .wide-fact{grid-column:1/-1}
 :where(.catalogue) .card-facts{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 0 22px}
 :where(.catalogue) .card-dates{margin-bottom:14px}
 :where(.catalogue) .deadline-note{font-size:12px;line-height:1.6;color:#647164;margin:0 0 22px;white-space:pre-wrap;overflow-wrap:anywhere}

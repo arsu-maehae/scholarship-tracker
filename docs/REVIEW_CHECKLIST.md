@@ -21,8 +21,22 @@ Use this for every record before it is published. A record is only as trustworth
 | `funding_category` | `full` only if tuition AND living costs are covered. Tuition only → `tuition_only`. Some support → `partial`. Unclear → `unknown`. |
 | `application_opens`, `application_deadline` | Only dates printed on the official page for this cycle. Put time and time zone in `deadline_note` (e.g. "12:00 UK time"). Varies by programme or not yet announced → omit and explain in `deadline_note`. |
 | `call_status` | `open`/`upcoming`/`closed` only if the page says so for this cycle. Otherwise `unknown`. |
+| `open_to_thai` | `true`, `false` or leave it out. See "Who can apply" below. |
+| `eligibility_note` | What the page says about who can apply, short, in your own words or a brief quote. Up to 2,000 characters. |
+| `english_requirement` | Test and minimum score as the page states them, e.g. "IELTS 6.5, no band below 6.0". Up to 500 characters. Not stated → leave it out. Do not fill in a usual or assumed score. |
 | `official_url` | The HTTPS page you actually checked. |
 | `last_checked` | The date you checked it (today). Never copy an older or guessed date. |
+
+### Who can apply
+
+- [ ] `open_to_thai: true` only if the page clearly includes Thai nationals, or all nationalities.
+- [ ] `open_to_thai: false` only if the page clearly excludes Thai nationals (for example a list of eligible countries without Thailand).
+- [ ] "International students" is `true` only if the page restricts no nationalities. If there is a country list or an unclear condition, check it, and leave the field out if you are still unsure.
+- [ ] Anything else is unknown: leave the field out. Unknown is not the same as `false`.
+- [ ] Thailand as a study destination says nothing about this field. It is about the applicant's nationality; `countries` is about where they study.
+- [ ] Other limits (age, GPA, residence, work experience) do not change `open_to_thai`; put them in `eligibility_note`.
+- From a review sheet: `yes` → `true`, `no` → `false`, `not stated` → leave it out.
+- To remove a value recorded by mistake, set it to `null`. Leaving a field out keeps the stored value.
 
 ## 3. Uncertainty
 

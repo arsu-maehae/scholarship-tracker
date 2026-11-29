@@ -33,13 +33,14 @@ REQUIRED = {"source_key", "scheme_slug", "title", "cycle"}
 TEXT_LIMITS = {
     "source_key": 200, "scheme_slug": 100, "title": 250, "cycle": 100,
     "description": 20000, "funding_notes": 20000, "official_url": 2048,
-    "deadline_note": 2000,
+    "deadline_note": 2000, "eligibility_note": 2000, "english_requirement": 500,
 }
 ARRAY_FIELDS = {"countries", "degree_levels", "fields_of_study"}
 # Past dates are valid here: a closed round keeps its recorded deadline.
 APPLICATION_DATE_FIELDS = ("application_opens", "application_deadline")
 ALLOWED = set(TEXT_LIMITS) | ARRAY_FIELDS | set(APPLICATION_DATE_FIELDS) | {
     "intake_year", "funding_category", "call_status", "review_state", "last_checked",
+    "open_to_thai",
 }
 DEFAULTS = {
     "intake_year": None, "description": None, "countries": None,
@@ -48,6 +49,7 @@ DEFAULTS = {
     "call_status": "unknown", "review_state": "draft",
     "official_url": None, "last_checked": None,
     "application_opens": None, "application_deadline": None, "deadline_note": None,
+    "open_to_thai": None, "eligibility_note": None, "english_requirement": None,
 }
 
 
@@ -131,6 +133,9 @@ def validate_document(document, today=None):
             year = record["intake_year"]
             if type(year) is not int or not 1900 <= year <= 2200:
                 fail("intake_year must be an integer between 1900 and 2200, or null")
+        # Strict: "yes", "false", 0 and 1 are mistakes, not answers.
+        if record.get("open_to_thai") is not None and type(record["open_to_thai"]) is not bool:
+            fail("open_to_thai must be true, false or null")
         for field, allowed in [("funding_category", FUNDING), ("call_status", CALL_STATUS), ("review_state", REVIEW_STATES)]:
             if field in record and (not isinstance(record[field], str) or record[field] not in allowed):
                 fail(f"invalid {field}; choose from {', '.join(sorted(allowed))}")
