@@ -12,9 +12,9 @@ One app with two parts:
 - **Link:** "Add to my tracker" on a catalogue scholarship creates a tracker application pre-filled from the catalogue (local app only).
 
 ```
-Official pages → fetch + snapshot (DE) → pattern / Gemini / Gemma drafts with evidence (AI)
+Official pages → fetch + snapshot (DE) → pattern / Gemma (Gemini optional) drafts with evidence (AI)
 → importer validation + human review (SE) → public catalogue search (SE) ──→ "Add to my tracker" (private, local)
-                                  ↘ evaluation: baseline vs Gemini vs Gemma (DS)
+                                  ↘ evaluation: pattern baseline vs local Gemma (DS)
 ```
 
 ## Rules
@@ -22,16 +22,18 @@ Official pages → fetch + snapshot (DE) → pattern / Gemini / Gemma drafts wit
 - AI output is always a draft. Only a human publishes facts, only from official sources.
 - Zero spending: Gemini free tier or local Ollama; free hosting tiers only.
 - Only public official pages are ever sent to an AI provider, never personal tracker data.
-- One migration chain. New migrations follow the current head (`b7e4c1a9d2f3` with M3). Never copy `models.py` from the restart worktree (it lacks this branch's columns; autogenerate would drop them).
+- One migration chain. New migrations follow the current head (`c9a1f4e7b2d8` with M4). Never copy `models.py` from the restart worktree (it lacks this branch's columns; autogenerate would drop them).
 - Base branch: `feat/personal-scholarship-tracker`. Each milestone: a branch from it, a PR back into it, merged by the owner after CI passes. `main` is updated in M6, before the scheduled cron is enabled; any last fixes are merged in M7.
 
 ## AI providers (M4–M5)
 
-Chosen by `.env`:
+The comparison is a non-AI **pattern baseline** against **local Gemma**, with Gemini as an optional third extractor (owner decision, 29 November). `docs/EXTRACTION.md` has the details.
 
-- `LLM_PROVIDER=gemini` — free tier, cloud.
-- `LLM_PROVIDER=ollama` — local Gemma, `OLLAMA_MODEL=gemma4:e4b` (fallback `gemma4:e2b`), `OLLAMA_HOST=http://localhost:11434`. Verified at 100% GPU on the owner's RTX 4060 (close games first).
-- A third, non-AI **pattern baseline** reuses the restart worktree's extraction patterns for comparison.
+- `pattern` — rules; reuses the restart worktree's date patterns.
+- `ollama` — local Gemma, `OLLAMA_MODEL=gemma4:e4b` (`gemma4:e2b` only if `e4b` is missing), `OLLAMA_HOST=http://localhost:11434`. Verified at 100% GPU on the owner's RTX 4060 (close games first).
+- `gemini` (optional) — free tier, cloud. Runs only when `GEMINI_API_KEY` and `GEMINI_FREE_TIER_CONFIRMED=true` are set.
+
+`LLM_PROVIDER` sets the default extractor.
 
 Models return structured JSON (ISO dates, enum values). Evidence quotes are stored beside the record, not inside it, because `validate_document()` rejects unknown properties. Every quote must appear in the saved snapshot text. The deployed backend never calls Ollama; extraction runs locally.
 
@@ -41,8 +43,8 @@ Models return structured JSON (ISO dates, enum values). Evidence quotes are stor
 - [ ] Every published fact links to an official source with a `last_checked` date.
 - [ ] Private tracker works locally, including "Add to my tracker" from the catalogue.
 - [ ] Official pages are fetched on a schedule; content changes mark catalogue records as changed since their last check (they stay published).
-- [ ] Drafts with evidence quotes from pattern, Gemini and Gemma extractors; human approves before publishing.
-- [ ] `docs/EVALUATION.md` compares the three extractors against verified records.
+- [ ] Drafts with evidence quotes from the pattern and Gemma extractors (Gemini optional); human approves before publishing.
+- [ ] `docs/EVALUATION.md` compares the pattern baseline with local Gemma against verified records (Gemini too if it was configured).
 - [ ] CI passes: importer, integration, pipeline and extraction tests, frontend build.
 - [ ] README explains product, architecture, decisions and results per role.
 
@@ -54,8 +56,8 @@ Goal date: **Saturday 5 December 2026**. A milestone starts when what it needs i
 | --- | --- | --- | --- |
 | M1 Catalogue search, deadlines, add to tracker | — | `docs/briefs/DAY1_DEADLINES.md` | Done |
 | M2 Detail page, keyword search, API tests, tracker fixes | M1 | `docs/briefs/DAY2_DETAIL_SEARCH.md` | Done |
-| M3 Source pipeline | M2 | `docs/briefs/DAY3_SOURCE_PIPELINE.md` | Built on `feat/source-pipeline`; not merged |
-| M4 AI extraction | M3 | Not written yet | Not started |
+| M3 Source pipeline | M2 | `docs/briefs/DAY3_SOURCE_PIPELINE.md` | Done |
+| M4 AI extraction | M3 | `docs/briefs/M4_AI_EXTRACTION.md` | Built and run on `feat/ai-extraction`; in review |
 | M5 Evaluation | M4 and about 15–20 verified records | Not written yet | Not started |
 | M6 Deploy, merge to `main`, scheduled runs | M3 | Not written yet | Not started |
 | M7 README, demo, release | M1–M6 | Not written yet | Not started |
@@ -65,8 +67,8 @@ What each one delivers:
 - **M1:** catalogue search restored from `main`, catalogue deadline fields, "Add to my tracker". Done when search, deadlines and add-to-tracker work locally and tests pass.
 - **M2:** catalogue detail page, text search `q`, API tests, tracker fixes. Done when find → open → add to tracker works.
 - **M3:** safe fetcher, `catalogue_sources` and `source_snapshots`, change detection → `source_changed_at` and a public notice (not `needs_review`, which would hide the record), manual-only sources, local commands (`docs/PIPELINE.md`). Done when a run stores snapshots and flags changes.
-- **M4:** extraction providers (pattern baseline, Gemini, Ollama) reading the stored snapshot text (`pipeline/text.py`, written instead of `html_blocks()`), evidence stored separately, quote check, drafts through importer preview. Done when a snapshot becomes a reviewed draft with evidence.
-- **M5:** per-field accuracy of baseline vs Gemini vs Gemma on verified records, landscape charts, `docs/EVALUATION.md`. Done when the evaluation report is committed.
+- **M4:** extraction providers (pattern baseline, Ollama, optional Gemini) reading the stored snapshot text (`pipeline/text.py`, written instead of `html_blocks()`), evidence stored separately, quote check, drafts through importer preview. Done when a snapshot becomes a reviewed draft with evidence.
+- **M5:** per-field accuracy of the pattern baseline vs local Gemma (optionally Gemini) on verified records, landscape charts, `docs/EVALUATION.md`. Compare `v1-title-scheme` with `v2-date-support`, stating that the date check was added after seeing the first run on the same 7 pages, so v2 is not tested on unseen data (`docs/EXTRACTION.md`). Done when the evaluation report is committed.
 - **M6:** deploy the catalogue only (Vercel, Render and Neon free tiers), tracker routes disabled in production by config; after CI passes, merge `feat/personal-scholarship-tracker` into `main`, THEN enable the GitHub Actions cron against Neon (scheduled workflows run only from the default branch); adapt backup scripts. Done when the public link works and a scheduled run succeeds.
 - **M7:** README, diagram, demo video, CV bullets, final merge into `main`, `v1.0.0` release tag. Done when every item in the definition of done is ticked.
 

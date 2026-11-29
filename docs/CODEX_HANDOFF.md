@@ -139,3 +139,27 @@ Open items:
 - A baseline cannot show edits made between a record's `last_checked` and 29 November.
 - IPv4 fallback is tested with a fake network, not yet on GitHub's runners.
 - M6: schedule the run (see `docs/PIPELINE.md`).
+
+## 29 November 2026 - M4: extraction with evidence
+
+Branch `feat/ai-extraction`, based on `feat/personal-scholarship-tracker` after PR #4. The PR goes back into that branch. How it works is in `docs/EXTRACTION.md`; the brief is `docs/briefs/M4_AI_EXTRACTION.md`.
+
+Owner changes to the brief (29 November):
+
+- All extractors get the record's title and scheme name plus the focused page text. This was recorded as prompt version `v1-title-scheme`; the current version is `v2-date-support` (below).
+- The comparison is pattern vs local Gemma. Gemini is optional and prints "Gemini not configured, skipped" unless `GEMINI_API_KEY` and `GEMINI_FREE_TIER_CONFIRMED=true` are set. The real run covers pattern and Ollama only.
+
+Built: `backend/extraction/` (`run` and `review` commands), new Alembic head `c9a1f4e7b2d8` (table `extraction_runs`, including an `input_hash` column the brief did not list, so a corrected title is not served from the cache), no new dependency, extraction tests added to CI.
+
+Applied to the local database on 29 November with the owner's approval. The backup taken just before is `scholarship_tracker_before_c9a1f4e7b2d8_20261129_134230.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored).
+
+First real run (29 November, once): `pattern` 7 ok, 11 fields proposed, 11 quotes verified; `gemma4:e4b` 7 ok, 40 fields proposed, 43 quotes verified, 2 rejected, 3 validation rejections, 6.7 s per page, 11,152 tokens in and 2,471 out. `australian-rtp` was skipped (no snapshot). Table fingerprints before and after showed changes only in `alembic_version` and `extraction_runs`. No scholarship facts or `last_checked` values changed. Details are in `docs/EXTRACTION.md`.
+
+Date check, added the same day at the owner's request: `v2-date-support` keeps an opening date or deadline only if its quote states that day, month and year, and `intake_year` only if its quote contains the year. Prompt, input and pattern rules are unchanged, and there is no new migration. Both extractors were run once more; the 14 v1 runs are kept and unchanged. `pattern` still proposed 11 fields. Gemma gave the same answers as under v1 and now has 33 proposals and 7 rejections as not stated in the quote (6 dates, 1 intake year), 7.1 s per page, same tokens. Only `extraction_runs` changed. **The check was designed after seeing these 7 pages, so M5 must not present v2 as tested on unseen data.** After it: 63 extraction tests.
+
+Verified before the first real run: 50 offline extraction tests; PostgreSQL integration suite, migration upgrade/downgrade/upgrade and `alembic check` on a temporary in-memory database; `run` and `review` there on the two fictional fixture pages, with local `gemma4:e4b`. Gemini has never been called.
+
+Known limits:
+
+- The quote check proves a quote is on the page, not that it supports the value. On the hostile fixture Gemma proposed a funding category from a planted sentence. On the real pages, none of the quotes for Gemma's 6 dates under v1 stated the date; v2 rejects them. A stated date can still be the wrong one (`docs/EXTRACTION.md`).
+- Only 7 records had page text on 29 November; M5 needs about 15-20 verified records.
