@@ -126,6 +126,16 @@ class SourcesFileTests(unittest.TestCase):
         # Format only: which pages are listed changes as sources are reviewed.
         load_file(DEFAULT_FILE)
 
+    def test_shipped_manual_only_entries_name_a_known_record_and_a_reason(self):
+        known = {record["source_key"]
+                 for path in DEFAULT_FILE.parent.glob("*.json") if path != DEFAULT_FILE
+                 for record in json.loads(path.read_text(encoding="utf-8-sig"))["scholarships"]}
+        _, manual = load_file(DEFAULT_FILE)
+        for entry in manual:
+            with self.subTest(url=entry["url"]):
+                self.assertTrue(entry["reason"].strip())
+                self.assertIn(entry["source_key"], known)
+
     def test_manual_only_entries(self):
         entry = {"source_key": "test:award", "url": AWARD + "#x", "reason": "Refused with HTTP 403."}
         document = {"schema_version": 1, "sources": [], "manual_only": [entry]}

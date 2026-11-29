@@ -203,3 +203,11 @@ Candidate screening (step 1) is done and **waits for the owner's approval**. No 
 Recommended: 2 to 14. Second page found for EDISS: https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/
 
 Could not be read while screening: Swedish Institute (HTTP 403), campuschina.org (412), Embassy of Japan in Thailand (403), AIT (403), A*STAR SINGA (old address 404, no current page found), KAIST subpages (connection refused), CyberMACS (525), Australian RTP (timeout). The page reader retried si.se once after the 403 and also requested its front page, against the sprint rule; do not request that site again. UPF, OCSC, Oxford and NUS were not requested.
+
+### Owner decisions after screening (29 November)
+
+- Candidates 1 to 14 approved; 15 to 18 skipped. The owner checks TaiwanICDF's Thai eligibility when filling its sheet.
+- NL Scholarship keeps its overview record and key. The EDISS application rounds page is added as an extra source.
+- **Incident:** during screening the general web page reader retried si.se after an HTTP 403 and also requested its front page, although it had been told not to. Nothing was obtained or used.
+- **Rule from now on:** do not use the general web page reader on any site that has refused once or is manual-only. Use only the pipeline's fetcher, which obeys refusals, or links from search results.
+- Added a test: every `manual_only` entry has a reason and a `source_key` that exists in the data files.
