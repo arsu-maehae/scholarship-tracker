@@ -294,6 +294,47 @@ class ImportTests(unittest.TestCase):
         self.run_records(cleared, apply=True)
         self.assertEqual(self.applicant_fields(), (None, None, None))
 
+    def checked(self):
+        row = self.rows()[0]
+        return row.checked_by, row.last_checked
+
+    def test_checked_by_values(self):
+        for value in ("owner", "assistant", None):
+            with self.subTest(value=value):
+                self.assertEqual(validate_document(document(record(checked_by=value)))[0]["checked_by"], value)
+        for value in ("ai", "Assistant", "", "  owner", True, 1, ["owner"]):
+            with self.subTest(value=value), self.assertRaisesRegex(CatalogueError, "checked_by"):
+                validate_document(document(record(checked_by=value)))
+
+    def test_checked_by_is_unknown_for_new_records_preserved_and_cleared(self):
+        self.run_records(record(), apply=True)
+        self.assertEqual(self.checked(), (None, None))
+        self.run_records(record(checked_by="assistant", last_checked="2026-01-02"), apply=True)
+        self.assertEqual(self.run_records(record(), apply=True)["UNCHANGED"], 1)
+        # The same date again is not a new check.
+        self.assertEqual(self.run_records(record(last_checked="2026-01-02"), apply=True)["UNCHANGED"], 1)
+        self.run_records(record(checked_by=None), apply=True)
+        self.assertEqual(self.checked(), (None, date(2026, 1, 2)))
+
+    def test_assistant_check_needs_its_date(self):
+        with self.assertRaisesRegex(CatalogueError, "last_checked"):
+            self.run_records(record(checked_by="assistant"), apply=True)
+        self.assertEqual(self.rows(), [])
+        self.run_records(record(checked_by="assistant", last_checked="2026-01-02"), apply=True)
+        with self.assertRaisesRegex(CatalogueError, "last_checked"):
+            self.run_records(record(last_checked=None), apply=True)
+
+    def test_new_check_date_on_an_assistant_record_must_say_who(self):
+        self.run_records(record(checked_by="assistant", last_checked="2026-01-02"), apply=True)
+        with self.assertRaisesRegex(CatalogueError, "checked_by"):
+            self.run_records(record(last_checked="2026-01-05"), apply=True)
+        self.assertEqual(self.checked(), ("assistant", date(2026, 1, 2)))
+        self.run_records(record(last_checked="2026-01-05", checked_by="owner"), apply=True)
+        self.assertEqual(self.checked(), ("owner", date(2026, 1, 5)))
+        # An owner record needs nothing extra for a new date.
+        self.run_records(record(last_checked="2026-01-06"), apply=True)
+        self.assertEqual(self.checked(), ("owner", date(2026, 1, 6)))
+
     def flag_source_change(self, detected):
         """A published record checked on 10 January 2026, flagged as the pipeline would."""
         published = record(review_state="published", official_url="https://example.org/award",
