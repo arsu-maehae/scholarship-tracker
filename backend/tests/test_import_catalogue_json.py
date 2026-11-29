@@ -16,7 +16,12 @@ from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateTable
 
 from models import Base, Scholarship, ScholarshipScheme
-from import_catalogue_json import CatalogueError, load_catalogue, run_import, validate_document
+from import_catalogue_json import (
+    CatalogueError, load_catalogue, no_duplicate_keys, run_import, validate_document,
+)
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 def document(*records):
@@ -95,9 +100,15 @@ class ValidationTests(unittest.TestCase):
             path.write_text('{broken', encoding="utf-8")
             with self.assertRaises(CatalogueError): load_catalogue(path)
 
-    def test_example_catalogue_is_valid(self):
-        path = Path(__file__).resolve().parents[1] / "data" / "scholarships.json"
-        self.assertEqual(len(load_catalogue(path)), 5)
+    def test_shipped_data_files_are_valid(self):
+        # Format only: counts and values change as records are verified.
+        paths = [path for path in sorted(DATA.glob("*.json")) if path.name != "sources.json"]
+        self.assertTrue(paths)
+        for path in paths:
+            with self.subTest(file=path.name):
+                content = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=no_duplicate_keys)
+                # A check dated today in Bangkok can still be "tomorrow" on a UTC runner.
+                validate_document(content, today=date.max)
 
 
 class ImportTests(unittest.TestCase):
@@ -301,10 +312,9 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(self.rows(), [])
 
     def test_five_existing_records_are_adopted_without_duplication(self):
-        path = Path(__file__).resolve().parents[1] / "data" / "scholarships.json"
-        records = load_catalogue(path)
+        records = load_catalogue(FIXTURES / "test_catalogue.json")
         with Session(self.engine) as session, session.begin():
-            for slug in {r["scheme_slug"] for r in records} - {"erasmus-mundus"}:
+            for slug in {r["scheme_slug"] for r in records}:
                 session.add(ScholarshipScheme(name=slug, slug=slug))
         run_import(self.engine, records, apply=True, output=lambda _: None)
         before_ids = [r.id for r in self.rows()]

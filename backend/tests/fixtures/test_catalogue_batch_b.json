@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "scholarships": [
+    {
+      "source_key": "test:fixture:graduate-degrees",
+      "scheme_slug": "test-graduate",
+      "title": "[TEST] Fictional graduate degree award",
+      "cycle": "Overview",
+      "countries": ["KR"],
+      "degree_levels": ["master", "phd"],
+      "fields_of_study": null,
+      "funding_category": "unknown",
+      "review_state": "published",
+      "official_url": "https://example.org/test-fixture/graduate-degrees",
+      "last_checked": "2026-01-01"
+    },
+    {
+      "source_key": "test:fixture:study-award",
+      "scheme_slug": "test-study",
+      "title": "[TEST] Fictional bachelor and master award",
+      "cycle": "Overview",
+      "countries": ["NL"],
+      "degree_levels": ["bachelor", "master"],
+      "fields_of_study": null,
+      "funding_category": "partial",
+      "review_state": "published",
+      "official_url": "https://example.org/test-fixture/study-award",
+      "last_checked": "2026-01-01"
+    },
+    {
+      "source_key": "test:fixture:university-research",
+      "scheme_slug": "test-university",
+      "title": "[TEST] Fictional university research award",
+      "cycle": "Overview",
+      "countries": ["SG"],
+      "degree_levels": ["master", "phd"],
+      "fields_of_study": null,
+      "funding_category": "unknown",
+      "review_state": "published",
+      "official_url": "https://example.org/test-fixture/university-research",
+      "last_checked": "2026-01-01"
+    },
+    {
+      "source_key": "test:fixture:endowment",
+      "scheme_slug": "test-endowment",
+      "title": "[TEST] Fictional endowment award",
+      "cycle": "Overview",
+      "countries": ["GB"],
+      "degree_levels": ["master", "phd"],
+      "fields_of_study": null,
+      "funding_category": "full",
+      "review_state": "published",
+      "official_url": "https://example.org/test-fixture/endowment",
+      "last_checked": "2026-01-01"
+    }
+  ]
+}
