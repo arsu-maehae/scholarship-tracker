@@ -19,8 +19,10 @@ from fake_http import Response, redirect, web
 from models import Base, CatalogueSource, Scholarship, ScholarshipScheme, SourceSnapshot
 from pipeline.official_page import FetchError, fetch
 from pipeline.report import build_report, format_report
-from pipeline.run import MAX_STORED_TEXT, RunError, compare, run, take_snapshot
-from pipeline.sources import DEFAULT_FILE, SourcesError, load_sources, sync, validate_sources
+from pipeline.run import MAX_STORED_TEXT, SAMPLE_BYTES, RunError, compare, run, summary_line, take_snapshot
+from pipeline.sources import (
+    DEFAULT_FILE, SourcesError, load_file, sync, validate_manual, validate_sources,
+)
 from pipeline.text import content_hash
 
 PAGE = (Path(__file__).parent / "fixtures" / "award_page.html").read_bytes()
@@ -70,6 +72,23 @@ class SnapshotTests(unittest.TestCase):
                 self.assertIn(message, attempt.error)
                 self.assertEqual((attempt.content_hash, attempt.text), (None, None))
 
+    def test_too_little_text_keeps_a_sample_of_the_raw_html(self):
+        shell = b"<body><div id='app'></div>\x00\xff<script src='app.js'></script></body>"
+        attempt = self.take({AWARD: html(shell)})
+        self.assertEqual(summary_line(attempt.error),
+                         f"Almost no visible text (1 characters from {len(shell)} bytes of HTML); the page may need "
+                         "JavaScript or have refused automated requests.")
+        self.assertIn("<script src='app.js'>", attempt.error)
+        self.assertNotIn("\x00", attempt.error)
+        self.assertIsNone(attempt.content_hash)
+        big = b"<body><script>" + b"x" * (3 * SAMPLE_BYTES) + b"</script>END</body>"
+        error = self.take({AWARD: html(big)}).error
+        self.assertIn(f"--- first {SAMPLE_BYTES} bytes of HTML ---\n<body><script>", error)
+        self.assertLess(len(error), SAMPLE_BYTES + 300)
+        self.assertNotIn("END", error)
+        # A page with enough text keeps no raw HTML.
+        self.assertIsNone(self.take({AWARD: html()}).error)
+
     def test_unexpected_fault_does_not_escape(self):
         def broken(_):
             raise RuntimeError("parser bug")
@@ -104,7 +123,25 @@ class SourcesFileTests(unittest.TestCase):
         return {"source_key": "test:award", "url": FUNDING, "kind": "funding", **changes}
 
     def test_shipped_file_is_valid(self):
-        load_sources(DEFAULT_FILE)
+        extras, manual = load_file(DEFAULT_FILE)
+        self.assertEqual(sorted(entry["source_key"] for entry in manual),
+                         ["clarendon:full-time-graduate:overview", "erasmus-mundus:emai:funding-overview",
+                          "thai-government:regional-pre-study:fy2570"])
+
+    def test_manual_only_entries(self):
+        entry = {"source_key": "test:award", "url": AWARD + "#x", "reason": "Refused with HTTP 403."}
+        document = {"schema_version": 1, "sources": [], "manual_only": [entry]}
+        self.assertEqual(validate_manual(document), [{**entry, "url": AWARD}])
+        self.assertEqual(validate_manual({"schema_version": 1, "sources": []}), [])
+        for bad in ({**entry, "reason": ""}, {**entry, "reason": "two\nlines"}, {**entry, "reason": "x" * 201},
+                    {**entry, "reason": None}, {**entry, "url": "http://www.example.org/"},
+                    {"source_key": "test:award", "url": AWARD}, {**entry, "kind": "primary"}):
+            # The extra pages are not returned from a file with a bad manual entry either.
+            for check in (validate_manual, validate_sources):
+                with self.subTest(bad=bad, check=check.__name__), self.assertRaises(SourcesError):
+                    check({"schema_version": 1, "sources": [], "manual_only": [bad]})
+        with self.assertRaisesRegex(SourcesError, "duplicate"):
+            validate_manual({"schema_version": 1, "sources": [], "manual_only": [entry, {**entry, "url": AWARD}]})
 
     def test_urls_are_normalised(self):
         clean = validate_sources({"schema_version": 1, "sources": [self.entry(url=FUNDING + "#fees")]})
@@ -132,9 +169,9 @@ class SourcesFileTests(unittest.TestCase):
             for content in ("{broken", '{"schema_version":1,"schema_version":1,"sources":[]}'):
                 path.write_text(content, encoding="utf-8")
                 with self.assertRaises(SourcesError):
-                    load_sources(path)
+                    load_file(path)
             path.write_text(json.dumps({"schema_version": 1, "sources": [self.entry()]}), encoding="utf-8-sig")
-            self.assertEqual(len(load_sources(path)), 1)
+            self.assertEqual(len(load_file(path)[0]), 1)
 
 
 class DatabaseTests(unittest.TestCase):
@@ -220,6 +257,56 @@ class DatabaseTests(unittest.TestCase):
             with self.subTest(message=message), self.assertRaisesRegex(SourcesError, message):
                 self.sync(extra)
         self.assertEqual(self.sources(), [])
+
+    def test_manual_only_source_is_retired_not_fetched_and_reported_apart(self):
+        funding = {"source_key": "test:award", "url": FUNDING, "kind": "funding"}
+        manual = [{"source_key": "test:award", "url": AWARD, "reason": "Refused with HTTP 403."}]
+        self.sync(funding)
+        self.fetch_all({AWARD: Response(403), FUNDING: Response(404)}, day=11)
+
+        def report():
+            with Session(self.engine) as session:
+                return build_report(session, date(2030, 1, 12), manual)
+
+        # Listed before sync has run: say that it is still being fetched.
+        self.assertIn("STILL FETCHED", format_report(report(), date(2030, 1, 12)))
+        counts = sync(self.engine, [funding], apply=True, output=self.output.append, manual=manual)
+        self.assertEqual((counts["DEACTIVATE"], counts["UNCHANGED"], counts["ADD"]), (1, 1, 0))
+        self.assertIn(f"MANUAL ONLY: test:award {AWARD} (Refused with HTTP 403.)", self.output)
+        self.assertEqual(self.sources(), [(AWARD, "primary", False), (FUNDING, "funding", True)])
+        # Only the other page is requested; the manual page's history is kept.
+        with web({}) as requests:
+            run(self.engine, fetch, now=lambda: at(12), output=self.output.append)
+        self.assertEqual([url for url, _ in requests], [FUNDING])
+        self.assertEqual([row.source_id for row in self.snapshots()], [1, 2, 2])
+        after = report()
+        self.assertEqual(after["manual"], [("test:award", AWARD, "Refused with HTTP 403.", CHECKED, False)])
+        self.assertEqual([row[2] for row in after["failing"]], [FUNDING])
+        printed = format_report(after, date(2030, 1, 12))
+        self.assertIn("Manual-only sources (check by hand): 1", printed)
+        self.assertNotIn("STILL FETCHED", printed)
+        # Taken off the list, it is fetched again.
+        self.assertEqual(self.sync(funding)["REACTIVATE"], 1)
+
+    def test_manual_only_must_name_one_of_the_record_sources(self):
+        for entry, message in (({"source_key": "test:award", "url": FUNDING, "reason": "x"}, "not one of its sources"),
+                               ({"source_key": "test:missing", "url": AWARD, "reason": "x"}, "Unknown")):
+            with self.subTest(message=message), self.assertRaisesRegex(SourcesError, message):
+                sync(self.engine, [], apply=True, output=self.output.append, manual=[entry])
+        # A page never synced gets no source row at all.
+        sync(self.engine, [], apply=True, output=self.output.append,
+             manual=[{"source_key": "test:award", "url": AWARD, "reason": "x"}])
+        self.assertEqual(self.sources(), [])
+
+    def test_report_and_run_show_only_the_reason_not_the_html_sample(self):
+        self.sync()
+        self.fetch_all({AWARD: html(b"<body><div id='secret-shell'></div></body>")}, day=11)
+        with Session(self.engine) as session:
+            printed = format_report(build_report(session, date(2030, 1, 12)), date(2030, 1, 12))
+        self.assertIn("Almost no visible text", printed)
+        for output in (printed, "\n".join(self.output)):
+            self.assertNotIn("secret-shell", output)
+        self.assertIn("secret-shell", self.snapshots()[0].error)
 
     def test_baseline_then_unchanged_then_changed(self):
         self.sync()

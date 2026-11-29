@@ -24,6 +24,7 @@ from pipeline.text import content_hash, visible_text
 
 MAX_STORED_TEXT = 200_000  # characters kept; the hash always covers the whole page
 MIN_TEXT = 200  # less than this is an empty shell or a block page, not content
+SAMPLE_BYTES = 8192  # raw HTML kept when a page has too little text, for diagnosis
 OUTCOMES = ("baseline", "unchanged", "changed", "failed")
 
 
@@ -41,6 +42,20 @@ class Attempt:
     error: str | None = None
 
 
+def summary_line(error):
+    """The reason, without any HTML sample stored under it."""
+    return error.split("\n", 1)[0]
+
+
+def too_little_text(characters, body):
+    """The reason on the first line, then the start of the raw HTML."""
+    sample = body[:SAMPLE_BYTES]
+    return (f"Almost no visible text ({characters} characters from {len(body)} bytes of HTML); the page may need "
+            f"JavaScript or have refused automated requests.\n--- first {len(sample)} bytes of HTML ---\n"
+            # PostgreSQL text cannot hold NUL, and undecodable bytes are replaced.
+            + sample.decode("utf-8", errors="replace").replace("\x00", ""))
+
+
 def take_snapshot(url, fetch):
     """Always returns an Attempt: one bad page must not stop the run."""
     attempt = Attempt()
@@ -50,8 +65,7 @@ def take_snapshot(url, fetch):
         attempt.content_type = page.content_type[:100]
         content = visible_text(page.body, page.charset)
         if len(content) < MIN_TEXT:
-            attempt.error = (f"Almost no visible text ({len(content)} characters); the page may need "
-                             "JavaScript or have refused automated requests.")
+            attempt.error = too_little_text(len(content), page.body)
         else:
             attempt.content_hash = content_hash(content)
             attempt.text = content[:MAX_STORED_TEXT]
@@ -135,7 +149,7 @@ def run(engine, fetch, source_id=None, limit=None, dry_run=False,
         output(f"[{position}/{len(sources)}] {outcome.upper()}: source {source.id} {name} [{source.kind}] {source.url}")
         if attempt.error:
             status = f"HTTP {attempt.http_status}; " if attempt.http_status else ""
-            output(f"  {status}{attempt.error}")
+            output(f"  {status}{summary_line(attempt.error)}")
         if attempt.final_url and attempt.final_url != source.url:
             output(f"  redirected to {attempt.final_url}")
     summary = ", ".join(f"{count} {outcome}" for outcome, count in counts.items())
