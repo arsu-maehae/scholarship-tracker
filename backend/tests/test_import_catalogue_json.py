@@ -3,7 +3,7 @@
 Run from backend: python -m unittest discover -s tests -p test_import_catalogue_json.py -v
 No connection to database.py or your PostgreSQL database is made.
 """
-from datetime import date
+from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 import tempfile
@@ -234,6 +234,52 @@ class ImportTests(unittest.TestCase):
         cleared = record(application_opens=None, application_deadline=None, deadline_note=None)
         self.assertEqual(self.run_records(cleared, apply=True)["UPDATE"], 1)
         self.assertEqual(self.application_dates(), (None, None, None))
+
+    def flag_source_change(self, detected):
+        """A published record checked on 10 January 2026, flagged as the pipeline would."""
+        published = record(review_state="published", official_url="https://example.org/award",
+                           last_checked="2026-01-10")
+        self.run_records(published, apply=True)
+        with Session(self.engine) as session, session.begin():
+            session.scalars(select(Scholarship)).one().source_changed_at = detected
+        return published
+
+    def test_newer_check_on_or_after_the_change_clears_it(self):
+        for checked in ("2026-01-15", "2026-01-20"):
+            with self.subTest(checked=checked):
+                published = self.flag_source_change(datetime(2026, 1, 15, 3, tzinfo=timezone.utc))
+                newer = {**published, "last_checked": checked}
+                self.output.clear()
+                self.assertEqual(self.run_records(newer)["UPDATE"], 1)
+                self.assertTrue(any("source_changed_at:" in line and "-> null" in line for line in self.output))
+                self.assertIsNotNone(self.rows()[0].source_changed_at)  # preview only
+                self.run_records(newer, apply=True)
+                self.assertIsNone(self.rows()[0].source_changed_at)
+                self.tearDown()
+                self.setUp()
+
+    def test_check_that_cannot_have_seen_the_change_keeps_it(self):
+        published = self.flag_source_change(datetime(2026, 1, 15, 3, tzinfo=timezone.utc))
+        without_date = {key: value for key, value in published.items() if key != "last_checked"}
+        for changes in (published,  # the same check as before
+                        {**published, "last_checked": "2026-01-14"},  # newer, but before the change
+                        {**without_date, "funding_category": "partial"},
+                        {**published, "last_checked": None, "review_state": "draft"}):
+            with self.subTest(changes=changes):
+                self.run_records(changes, apply=True)
+                self.assertIsNotNone(self.rows()[0].source_changed_at)
+
+    def test_change_day_is_the_bangkok_day(self):
+        # 18:00 UTC on 14 January is already 15 January in Bangkok.
+        published = self.flag_source_change(datetime(2026, 1, 14, 18, tzinfo=timezone.utc))
+        self.run_records({**published, "last_checked": "2026-01-14"}, apply=True)
+        self.assertIsNotNone(self.rows()[0].source_changed_at)
+        self.run_records({**published, "last_checked": "2026-01-15"}, apply=True)
+        self.assertIsNone(self.rows()[0].source_changed_at)
+
+    def test_catalogue_files_cannot_set_the_change_time(self):
+        with self.assertRaisesRegex(CatalogueError, "unknown properties"):
+            validate_document(document(record(source_changed_at=None)))
 
     def test_array_reordering_is_not_a_change(self):
         self.run_records(record(countries=["FI", "SE"]), apply=True)

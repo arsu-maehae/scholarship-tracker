@@ -75,3 +75,67 @@ Known limits:
 - A search made only of common words (for example "the") returns nothing.
 - A quoted phrase can match across two adjacent fields, such as the end of a title and the start of a scheme name.
 - A shared detail link works only on this computer until the catalogue is deployed.
+
+## 29 November 2026 - Day 3: official source pipeline
+
+Branch `feat/source-pipeline`, based on `feat/personal-scholarship-tracker` after PR #3. The PR goes back into that branch. Commands, detection rules and safety rules are in `docs/PIPELINE.md`.
+
+- New Alembic head `b7e4c1a9d2f3` (after `470702a0dda2`): tables `catalogue_sources` and `source_snapshots`, and nullable `scholarships.source_changed_at`. Applied to the local database. The backup taken just before is `scholarship_tracker_before_b7e4c1a9d2f3_20261129_005709.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored).
+- Commands, from `backend`: `python -m pipeline.sources sync` (`--apply` to save), `python -m pipeline.run` (`--source-id`, `--limit`, `--dry-run`), `python -m pipeline.report`.
+- **Decision:** a detected change does not set `review_state` to `needs_review`. It sets `source_changed_at`, the record stays published and the UI shows a notice. `docs/PLAN.md` now says the same.
+- Agreed behaviour: the importer clears the mark only when the new `last_checked` is newer than the stored one and on or after the detection day (Bangkok). Same-day snapshots are comparable. A changed or removed URL makes the old source inactive and keeps its history. `data/sources.json` takes only `funding`, `faq` and `other`; the primary source comes from `official_url`. Every record with an official URL gets one, except archived records. `--dry-run` writes nothing.
+- Added beyond the brief: a page under 200 characters of visible text is a failure; `run` and `report` exit 1 only when the database cannot be read.
+- The fetcher was ported from the restart worktree (`caec967`), which was not modified. The text normaliser is new instead of `html_blocks()`. New dependency: `beautifulsoup4`.
+- New API field `source_changed_since_check`. The focus box on the results heading is hidden.
+- `data/sources.json` is empty: no extra funding or FAQ pages have been chosen.
+- No scholarship facts or `last_checked` values changed. The tracker is untouched.
+
+First real run (29 November, once): `sync --apply` added 12 primary sources. `run` stored 12 snapshots: 5 baseline, 7 failed, 0 changed, 0 records marked.
+
+| Record | Result |
+| --- | --- |
+| `chevening:thailand:2027-2028` | baseline |
+| `mext:research-students:overview` | baseline |
+| `daad:stem-masters:2027-2028` | baseline |
+| `global-korea:graduate:overview` | baseline |
+| `nl-scholarship:bachelor-master:overview` | baseline |
+| `erasmus-mundus:ediss:2027-2029` | `robots.txt` timed out |
+| `australian-rtp:research-degrees:overview` | `robots.txt` timed out |
+| `thai-government:regional-pre-study:fy2570` | HTTP 403 |
+| `erasmus-mundus:emai:funding-overview` | HTTP 403 |
+| `fulbright:thai-graduate:overview` | page over the 1 MB limit |
+| `nus-research:graduate:overview` | HTTP 200 with 0 characters of visible text; cause not determined |
+| `clarendon:full-time-graduate:overview` | disallowed by `robots.txt` (a rule, or 401/403 on `robots.txt`; not determined) |
+
+The report also lists all 12 published records as having no deadline, and none unchecked for 90 days or more. The failed sites were not retried or worked around.
+
+Fixes after the first run (29 November, same branch, no migration):
+
+- Size limit raised from 1 MB to a hard cap of 5 MB.
+- `robots.txt` has its own 15-second limit, and the stored reason now says which case it was: timeout, 401 or 403 on `robots.txt`, or a matching rule. It is obeyed in every case.
+- A page with too little text keeps its first 8 KB of raw HTML under the reason in `source_snapshots.error`.
+- `data/sources.json` has a `manual_only` list (URL and reason). `sync` makes those sources inactive and the report lists them apart from failures. Listed: OCSC, UPF (EMAI) and Oxford (Clarendon), because they refused the pipeline. Oxford's refusal was before reasons were recorded, so rule or 401/403 is not known.
+- `docs/PLAN.md` is now planned by milestones (this work is M3); goal date 5 December.
+
+Second real run (29 November, once): `sync --apply` made 3 sources inactive. `run` stored 9 snapshots: 5 unchanged, 2 baseline, 0 changed, 2 failed, 0 records marked.
+
+| Record | Result |
+| --- | --- |
+| `chevening`, `mext`, `daad`, `global-korea`, `nl-scholarship` | unchanged |
+| `erasmus-mundus:ediss:2027-2029` | baseline |
+| `fulbright:thai-graduate:overview` | baseline |
+| `australian-rtp:research-degrees:overview` | `robots.txt` timed out at 15 seconds (2 in a row) |
+| `nus-research:graduate:overview` | 212 bytes of HTML loading `_Incapsula_Resource`, a bot-protection check (2 in a row) |
+
+Owner decisions after the second run (29 November):
+
+- NUS joined `manual_only` ("Imperva bot protection blocks automated requests"). `sync --apply` made its source inactive: 8 sources active, 4 manual-only. No further run.
+- `australian-rtp` stays active. At 3 failures in a row the report calls it dead, and the owner decides then.
+
+Open items:
+
+- `australian-rtp` has timed out twice; the cause is not known. Check it by hand.
+- Unchanged results so far are from runs on the same day. Later runs will show whether any page changes often without real edits.
+- A baseline cannot show edits made between a record's `last_checked` and 29 November.
+- IPv4 fallback is tested with a fake network, not yet on GitHub's runners.
+- M6: schedule the run (see `docs/PIPELINE.md`).

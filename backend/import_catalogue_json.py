@@ -15,7 +15,11 @@ from sqlalchemy import inspect, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from local_time import bangkok_date
 from models import Scholarship, ScholarshipScheme
+
+# Serialises catalogue writers: this importer and the source pipeline.
+CATALOGUE_LOCK = 724139802
 
 FUNDING = {"full", "tuition_only", "partial", "unknown"}
 CALL_STATUS = {"open", "upcoming", "closed", "unknown"}
@@ -188,6 +192,17 @@ def equivalent(field, old, new):
     return old == new
 
 
+def check_clears_change(row, checked):
+    """Does this check answer the source change recorded on the row?
+
+    It must be newer than the stored check and made on or after the day the change
+    was detected; an earlier check cannot have seen the changed page.
+    """
+    return (row.source_changed_at is not None and checked is not None
+            and (row.last_checked is None or checked > row.last_checked)
+            and checked >= bangkok_date(row.source_changed_at))
+
+
 @dataclass
 class Change:
     action: str
@@ -247,6 +262,8 @@ def make_plan(session, records):
                            for name in APPLICATION_DATE_FIELDS)
         if opens_after_deadline(opens, deadline):
             raise CatalogueError(f"{key}: application_opens ({opens}) would be later than application_deadline ({deadline})")
+        if row is not None and check_clears_change(row, values.get("last_checked")):
+            values["source_changed_at"] = None
         if row is None:
             changes = {name: (None, value) for name, value in values.items()}
             action = "INSERT"
@@ -268,7 +285,7 @@ def run_import(engine, records, apply=False, output=print):
     with Session(engine) as session, session.begin():
         if apply and engine.dialect.name == "postgresql":
             # Keep the old importer and this importer serialized during transition.
-            session.execute(text("SELECT pg_advisory_xact_lock(724139802)"))
+            session.execute(text(f"SELECT pg_advisory_xact_lock({CATALOGUE_LOCK})"))
             # Protect adoption/identity checks from concurrent legacy inserts or edits.
             session.execute(text("LOCK TABLE scholarships IN SHARE ROW EXCLUSIVE MODE"))
         plan = make_plan(session, records)

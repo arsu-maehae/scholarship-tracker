@@ -21,7 +21,11 @@ if os.environ.get("POSTGRES_DB") != "scholarship_tracker_test":
 
 from database import engine
 from import_catalogue_json import load_catalogue, run_import, validate_document
-from models import Scholarship, ScholarshipScheme
+from models import CatalogueSource, Scholarship, ScholarshipScheme, SourceSnapshot
+from pipeline.official_page import FetchError, Page
+from pipeline.report import build_report
+from pipeline.run import run
+from pipeline.sources import sync, validate_sources
 import catalogue
 import tracker
 from main import app as api_app
@@ -109,6 +113,76 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.check_catalogue_deadlines()
         self.check_http_api()
         self.check_blank_cycle_duplicate()
+        self.check_source_pipeline()
+
+    def check_source_pipeline(self):
+        """Sync, runs, report and importer clearing on PostgreSQL, with fake pages."""
+        quiet = lambda _: None
+        url = "https://example.org/chev-title"
+        extra = "https://example.org/chev-title/funding"
+        entries = validate_sources({"schema_version": 1, "sources": [
+            {"source_key": "test:chev-title", "url": extra, "kind": "funding"}]})
+        preview = sync(engine, entries, output=quiet)
+        with Session(engine) as session:
+            self.assertEqual(session.scalars(select(CatalogueSource)).all(), [])
+        self.assertEqual(sync(engine, entries, apply=True, output=quiet)["ADD"], preview["ADD"])
+        self.assertEqual(sync(engine, entries, apply=True, output=quiet)["UNCHANGED"], preview["ADD"])
+
+        pages = {}
+
+        def fake_fetch(address):
+            if address == extra:
+                raise FetchError("HTTP 404.", status=404, final_url=address)
+            body = pages.get(address, "Original official text. " * 20)
+            return Page(200, address, "text/html", "utf-8", f"<p>{body}</p>".encode())
+
+        def run_on(day):
+            return run(engine, fake_fetch, output=quiet,
+                       now=lambda: datetime(2026, 1, day, 3, tzinfo=timezone.utc))
+
+        client = TestClient(api_app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000))
+
+        def flagged():
+            items = client.get("/api/scholarships", params={"limit": 100}).json()["items"]
+            return sorted(i["source_key"] for i in items if i["source_changed_since_check"])
+
+        first = run_on(10)
+        self.assertEqual((first["baseline"], first["failed"]), (preview["ADD"] - 1, 1))
+        self.assertEqual(flagged(), [])
+        pages[url] = "Revised official text. " * 20
+        second = run_on(15)
+        self.assertEqual((second["changed"], second["failed"]), (1, 1))
+        self.assertEqual(flagged(), ["test:chev-title"])
+
+        with Session(engine) as session:
+            scholarship = session.scalar(select(Scholarship).where(Scholarship.source_key == "test:chev-title"))
+            self.assertEqual(scholarship.source_changed_at, datetime(2026, 1, 15, 3, tzinfo=timezone.utc))
+            self.assertEqual(scholarship.review_state, "published")
+            scholarship_id = scholarship.id
+            report = build_report(session, date(2026, 1, 16))
+        detail = client.get(f"/api/scholarships/{scholarship_id}").json()
+        self.assertTrue(detail["source_changed_since_check"])
+        self.assertIn(("test:chev-title", date(2026, 1, 15)), report["changed"])
+        self.assertEqual([(row[1], row[3]) for row in report["failing"]], [("test:chev-title", 2)])
+
+        newer = validate_document({"schema_version": 1, "scholarships": [{
+            "source_key": "test:chev-title", "scheme_slug": "chevening-test", "title": "Leadership award",
+            "cycle": "2030", "last_checked": "2026-01-20"}]})
+        self.assertEqual(run_import(engine, newer, apply=True, output=quiet)["UPDATE"], 1)
+        self.assertEqual(flagged(), [])
+
+        # The database itself rejects an unknown kind, and removes history with its record.
+        with self.assertRaisesRegex(IntegrityError, "ck_catalogue_sources_kind"):
+            with engine.begin() as connection:
+                connection.execute(text("UPDATE catalogue_sources SET kind = 'news'"))
+        with Session(engine) as session:
+            ids = session.scalars(select(CatalogueSource.id)
+                                  .where(CatalogueSource.scholarship_id == scholarship_id)).all()
+        self.assertEqual(len(ids), 2)
+        with engine.begin() as connection:
+            connection.execute(text("DELETE FROM scholarships WHERE id = :id"), {"id": scholarship_id})
+        with Session(engine) as session:
+            self.assertEqual(session.scalars(select(SourceSnapshot).where(SourceSnapshot.source_id.in_(ids))).all(), [])
 
     def check_blank_cycle_duplicate(self):
         body = tracker.ApplicationInput(title='No cycle', source_url='https://example.org/no-cycle')
@@ -133,6 +207,11 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
             self.assertTrue(columns[name])
         self.assertIn("ix_scholarships_application_deadline",
                       {index["name"] for index in inspector.get_indexes("scholarships")})
+        self.assertTrue(columns["source_changed_at"])
+        self.assertIn("ix_source_snapshots_source_fetched",
+                      {index["name"] for index in inspector.get_indexes("source_snapshots")})
+        self.assertIn("uq_catalogue_sources_scholarship_url",
+                      {item["name"] for item in inspector.get_unique_constraints("catalogue_sources")})
         # The database itself refuses a reversed pair, even without the importer.
         with self.assertRaisesRegex(IntegrityError, "ck_scholarships_application_dates"):
             with engine.begin() as connection:
