@@ -345,3 +345,16 @@ Follow-ups found:
 - The extra pages behind these values are not monitored.
 - M5: the spot check found 1 error in 12 answered values, in a small sample that included only one newly published record.
 
+### Read-completeness audit (29 November, no values changed)
+
+- When the sheets were filled, only 7 of the 17 imported records had all their pages read in full. Not in full: Gates, CYBERSURE, IPCVai, IFRoS, Manaaki, KAUST, Thai science (an old-cycle page not used for values), EDISS, DAAD, and CYBERUS in its page footer (not in the saved text). All unread text has now been read.
+- The pipeline's text extraction removes footers, navigation and drop-downs. That hid the CYBERUS admission schedule and the DAAD country list.
+- Unknown fields were searched in page text and raw HTML. Not covered: PDFs (including the Thai science announcement), linked pages never fetched, KAUST's entry requirements and one raw KAUST page, and content held only in scripts for the check of already-recorded values.
+- No recorded value was found to be wrong. **Proposed, waiting for the owner:**
+  1. CYBERSURE eligibility note: applicants who are not EU/EEA citizens must submit final degree documents by the application deadline.
+  2. CYBERUS: `application_opens` 2026-12-01 and `call_status` upcoming, from the footer schedule "1 December 2026 Start of campaign".
+  3. DAAD: `call_status` closed ("Currently you cannot apply for this programme").
+  4. KAUST eligibility note: minimum GPA 3.0 on a 4-point scale or equivalent.
+  - Smaller: CYBERSURE also offers tuition-only partial scholarships; EDISS also lists two other scholarship types and requires graduation before August 2027; IPCVai also accepts Cambridge CAE/CPE (B or C).
+- Global Korea: still not imported; the owner's line B was blank both times.
+
