@@ -16,22 +16,22 @@ These files are committed to GitHub: keep personal details out of them.
 
 ## Progress
 
-**Published** shows the catalogue before the sprint 2 import.
+17 filled records were imported on 29 November. Global Korea is filled but **not imported**: its spot-check line was not answered.
 
 | Record | Saved copy | Sheet filled | Dates | Published |
 | --- | --- | --- | --- | --- |
 | [thai-government:regional-pre-study:fy2570](thai-government__regional-pre-study__fy2570.md) | no | no | not checked | yes |
-| [hkpfs:phd:2027-2028](hkpfs__phd__2027-2028.md) | yes | by assistant | yes | no |
-| [thai-government:science-technology-general-degree:fy2570](thai-government__science-technology-general-degree__fy2570.md) | yes | by assistant | yes | no |
-| [gates-cambridge:international:2027-2028](gates-cambridge__international__2027-2028.md) | yes | by assistant | no full date | no |
-| [erasmus-mundus:cybersure:2027](erasmus-mundus__cybersure__2027.md) | yes | by assistant | yes | no |
-| [erasmus-mundus:ipcvai:2027-2029](erasmus-mundus__ipcvai__2027-2029.md) | yes | by assistant | yes | no |
-| [vistec:graduate:2027](vistec__graduate__2027.md) | yes | by assistant | yes | no |
-| [erasmus-mundus:jemaro:2027](erasmus-mundus__jemaro__2027.md) | yes | by assistant | yes | no |
-| [erasmus-mundus:cyberus:2027](erasmus-mundus__cyberus__2027.md) | yes | by assistant | yes | no |
-| [manaaki:tertiary:2027](manaaki__tertiary__2027.md) | yes | by assistant | yes | no |
-| [erasmus-mundus:ifros:2027-2029](erasmus-mundus__ifros__2027-2029.md) | yes | by assistant | yes | no |
-| [kaust:graduate:fall-2027](kaust__graduate__fall-2027.md) | no | by assistant | yes | no |
+| [hkpfs:phd:2027-2028](hkpfs__phd__2027-2028.md) | yes | by assistant | yes | yes |
+| [thai-government:science-technology-general-degree:fy2570](thai-government__science-technology-general-degree__fy2570.md) | yes | by assistant | yes | yes |
+| [gates-cambridge:international:2027-2028](gates-cambridge__international__2027-2028.md) | yes | by assistant | no full date | yes |
+| [erasmus-mundus:cybersure:2027](erasmus-mundus__cybersure__2027.md) | yes | by assistant | yes | yes |
+| [erasmus-mundus:ipcvai:2027-2029](erasmus-mundus__ipcvai__2027-2029.md) | yes | by assistant | yes | yes |
+| [vistec:graduate:2027](vistec__graduate__2027.md) | yes | by assistant | yes | yes |
+| [erasmus-mundus:jemaro:2027](erasmus-mundus__jemaro__2027.md) | yes | by assistant | yes | yes |
+| [erasmus-mundus:cyberus:2027](erasmus-mundus__cyberus__2027.md) | yes | by assistant | yes | yes |
+| [manaaki:tertiary:2027](manaaki__tertiary__2027.md) | yes | by assistant | yes | yes |
+| [erasmus-mundus:ifros:2027-2029](erasmus-mundus__ifros__2027-2029.md) | yes | by assistant | yes | yes |
+| [kaust:graduate:fall-2027](kaust__graduate__fall-2027.md) | no | by assistant | yes | yes |
 | [erasmus-mundus:deai:2027-2029](erasmus-mundus__deai__2027-2029.md) | no | no | not checked | no |
 | [taiwan-icdf:higher-education:2027](taiwan-icdf__higher-education__2027.md) | no | no | not checked | no |
 | [gist:international-graduate:fall-2027](gist__international-graduate__fall-2027.md) | no | no | not checked | no |

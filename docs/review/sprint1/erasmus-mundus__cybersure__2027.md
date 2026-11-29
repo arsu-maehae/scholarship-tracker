@@ -37,6 +37,8 @@ Filled by an AI assistant (Claude), not by the owner.
 
 **Decision (write publish or hold):** publish
 
+**Imported on 2026-11-29.**
+
 **My notes:**
 
 - `countries`

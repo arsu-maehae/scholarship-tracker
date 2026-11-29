@@ -329,3 +329,19 @@ Open items:
 
 Next: after the owner's approval, back up, apply `e1b5c9d3a7f4`, preview, import, and record the spot-check answers.
 
+### Applied and imported (29 November)
+
+- The owner's spot check: 12 values answered, 11 supported, 1 not (DAAD open to Thai nationals). Line B (Global Korea, 3 values) was left as a blank template, so it is not checked. Details are in `docs/review/sprint1/SPOT_CHECK.md`.
+- The miss: only the first 95 of 156 lines of the DAAD page were read, and its country drop-down is removed by the pipeline's text extraction. Corrected to yes. A re-check of Thai eligibility changed nothing else.
+- `e1b5c9d3a7f4` applied. Backup: `scholarship_tracker_before_e1b5c9d3a7f4_20261129_223652.dump` in `C:\Users\s6601\work\backups\` (listed, not test-restored). The migration changed no row.
+- Imported 17 records (11 newly published, 6 updated). Only the `scholarships` table changed. Now 23 published (17 assistant, 6 owner) and 3 drafts. Source sync preview: no changes. No record is flagged as changed.
+- **Global Korea is held back.** `data/reviewed_global_2026-11-18.json` has its new values, so its preview shows 1 update until the owner answers line B; do not apply that file before then.
+
+Follow-ups found:
+
+- DAAD says "Currently you cannot apply for this programme" near the end of the page. `call_status` is still unknown; the owner decides whether to record `closed`.
+- Several long pages were searched by keyword instead of read in full (Global Korea, EDISS, CYBERSURE admission, IFRoS FAQ, Manaaki criteria, KAUST FAQ, Gates FAQ and how-to-apply). Other fields could have misses like the DAAD one.
+- Pipeline text drops drop-down lists, so neither the extractors nor change detection see lists kept in them.
+- The extra pages behind these values are not monitored.
+- M5: the spot check found 1 error in 12 answered values, in a small sample that included only one newly published record.
+

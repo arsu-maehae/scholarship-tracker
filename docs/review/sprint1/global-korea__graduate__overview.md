@@ -41,6 +41,8 @@ Filled by an AI assistant (Claude), not by the owner.
 
 **Decision (write publish or hold):** publish
 
+**Not imported:** waiting for the owner's spot check.
+
 **My notes:**
 
 - `title`

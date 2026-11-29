@@ -59,7 +59,7 @@ Goal date: **Saturday 5 December 2026**. A milestone starts when what it needs i
 | M2 Detail page, keyword search, API tests, tracker fixes | M1 | `docs/briefs/DAY2_DETAIL_SEARCH.md` | Done |
 | M3 Source pipeline | M2 | `docs/briefs/DAY3_SOURCE_PIPELINE.md` | Done |
 | M4 AI extraction | M3 | `docs/briefs/M4_AI_EXTRACTION.md` | Done |
-| Data sprint | M4 | `docs/briefs/DATA_SPRINT.md` | In progress (part 2: assistant-filled sheets, waiting for approval to import) |
+| Data sprint | M4 | `docs/briefs/DATA_SPRINT.md` | Imported 17 assistant-checked records; Global Korea waits for its spot check |
 | U1 Applicant features | Data sprint part 1 | `docs/briefs/U1_APPLICANT_FEATURES.md` | Done |
 | M5 Evaluation | M4 and about 15–20 verified records | Not written yet | Not started |
 | M6 Deploy, merge to `main`, scheduled runs | M3 | Not written yet | Not started |
@@ -81,7 +81,7 @@ What each one delivers:
 
 Runs alongside every milestone, from official sources, with a `last_checked` date for each record.
 
-- 12 published records on 29 November, none with a deadline recorded.
+- 23 published records after the 29 November import: 17 assistant-checked, 6 earlier ones; 11 have a deadline.
 - M5 needs about 15–20 verified records; v1.0 needs at least 25.
 - Check manual-only and failing sources by hand (`python -m pipeline.report` lists them).
 
