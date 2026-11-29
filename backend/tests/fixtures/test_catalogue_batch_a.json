@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "scholarships": [
+    {
+      "source_key": "test:fixture:research-students",
+      "scheme_slug": "test-research",
+      "title": "[TEST] Fictional research student award",
+      "cycle": "Overview",
+      "countries": ["JP"],
+      "degree_levels": ["master", "phd"],
+      "fields_of_study": null,
+      "funding_category": "full",
+      "review_state": "published",
+      "official_url": "https://example.org/test-fixture/research-students",
+      "last_checked": "2026-01-01"
+    },
+    {
+      "source_key": "test:fixture:stem-masters",
+      "scheme_slug": "test-stem",
+      "title": "[TEST] Fictional STEM master award",
+      "cycle": "2030",
+      "intake_year": 2030,
+      "countries": ["DE"],
+      "degree_levels": ["master"],
+      "fields_of_study": ["computer-science", "engineering"],
+      "funding_category": "partial",
+      "review_state": "published",
+      "official_url": "https://example.org/test-fixture/stem-masters",
+      "last_checked": "2026-01-01"
+    },
+    {
+      "source_key": "test:fixture:research-training",
+      "scheme_slug": "test-training",
+      "title": "[TEST] Fictional research training award",
+      "cycle": "Overview",
+      "countries": ["AU"],
+      "degree_levels": ["master", "phd"],
+      "fields_of_study": null,
+      "funding_category": "unknown",
+      "review_state": "published",
+      "official_url": "https://example.org/test-fixture/research-training",
+      "last_checked": "2026-01-01"
+    }
+  ]
+}

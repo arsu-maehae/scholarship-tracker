@@ -1,6 +1,12 @@
 {
   "schema_version": 1,
-  "sources": [],
+  "sources": [
+    {
+      "source_key": "erasmus-mundus:ediss:2027-2029",
+      "url": "https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/",
+      "kind": "other"
+    }
+  ],
   "manual_only": [
     {
       "source_key": "thai-government:regional-pre-study:fy2570",
@@ -21,6 +27,11 @@
       "source_key": "nus-research:graduate:overview",
       "url": "https://nusgs.nus.edu.sg/scholarships/nus-research-scholarship/",
       "reason": "Imperva bot protection blocks automated requests"
+    },
+    {
+      "source_key": "gist:international-graduate:fall-2027",
+      "url": "https://www.gist.ac.kr/iadm/html/sub02/020101.html",
+      "reason": "A robots.txt rule disallows this page (2026-11-29)."
     }
   ]
 }

@@ -1,6 +1,8 @@
 ﻿"""Integration checks against an explicitly configured, empty disposable PostgreSQL database.
 
 Run separately from the SQLite unit suite. The test never drops or clears tables.
+It loads only the fictional records in tests/fixtures, never the files in data/,
+so correcting real scholarship facts cannot change its results.
 """
 import os
 import unittest
@@ -36,6 +38,8 @@ from main import app as api_app
 # Fixed "today" for deadline checks, so the results never depend on the clock.
 TODAY = date(2030, 6, 15)
 
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
 SEARCH_DEFAULTS = dict(
     q=None, country=None, degree=None, field=None, include_unknown_fields=False, funding=None,
     scheme=None, intake_year=None, closing_within_days=None, hide_past_deadlines=False,
@@ -55,7 +59,7 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         if inspect(engine).get_table_names():
             raise RuntimeError("Test database must be empty; no tables will be removed")
         command.upgrade(Config("alembic.ini"), "head")
-        cls.records = load_catalogue(Path("data/scholarships.json"))
+        cls.records = load_catalogue(FIXTURES / "test_catalogue.json")
         with Session(engine) as session, session.begin():
             for slug in sorted({item["scheme_slug"] for item in cls.records}):
                 session.add(ScholarshipScheme(name=slug, slug=slug))
@@ -77,8 +81,9 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.check_head_schema()
         self.check_catalogue_search()
 
-        for filename, expected in [("data/reviewed_2026-11-18.json", 3), ("data/reviewed_global_2026-11-18.json", 4)]:
-            batch = load_catalogue(Path(filename))
+        # Later batches add new schemes and records beside the existing ones.
+        for filename, expected in [("test_catalogue_batch_a.json", 3), ("test_catalogue_batch_b.json", 4)]:
+            batch = load_catalogue(FIXTURES / filename)
             with Session(engine) as session, session.begin():
                 for slug in sorted({item["scheme_slug"] for item in batch}):
                     session.add(ScholarshipScheme(name=slug, slug=slug))
@@ -268,9 +273,9 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
                     "UPDATE scholarships SET application_opens = '2030-02-02', application_deadline = '2030-02-01'"))
 
     def check_catalogue_search(self):
-        """Search behaviour restored from main, run against the five starter records."""
+        """Search behaviour restored from main, run against the five fixture records."""
         drafts = validate_document({"schema_version": 1, "scholarships": [
-            {"source_key": "test:" + state, "scheme_slug": "fulbright", "title": "Test " + state,
+            {"source_key": "test:" + state, "scheme_slug": "test-us", "title": "Test " + state,
              "cycle": None, "review_state": state, "fields_of_study": ["ai"]}
             for state in ("draft", "needs_review", "archived")
         ]})
@@ -290,7 +295,7 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.assertEqual(search(field="ai", limit=1, offset=1)["total"], 2)
         self.assertEqual(len(search(field="ai", limit=1, offset=1)["items"]), 1)
         self.assertIn("ai", catalogue.filter_options()["fields"])
-        self.assertIn("fulbright", {scheme["slug"] for scheme in catalogue.list_schemes()})
+        self.assertIn("test-us", {scheme["slug"] for scheme in catalogue.list_schemes()})
 
     def check_catalogue_deadlines(self):
         """Fictional records in their own scheme, only ever in the disposable database."""

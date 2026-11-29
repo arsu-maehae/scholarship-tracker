@@ -163,3 +163,106 @@ Known limits:
 
 - The quote check proves a quote is on the page, not that it supports the value. On the hostile fixture Gemma proposed a funding category from a planted sentence. On the real pages, none of the quotes for Gemma's 6 dates under v1 stated the date; v2 rejects them. A stated date can still be the wrong one (`docs/EXTRACTION.md`).
 - Only 7 records had page text on 29 November; M5 needs about 15-20 verified records.
+
+## 29 November 2026 - Data sprint: setup and candidates
+
+Branch `data/catalogue-sprint-1`, based on `feat/personal-scholarship-tracker` after PR #5. Brief: `docs/briefs/DATA_SPRINT.md`. Not pushed.
+
+Owner decisions on the plan (29 November):
+
+- Existing records: the owner writes a value, `keep` or `unknown`. A blank changes nothing, and `last_checked` moves only when every field that has a value is answered. New records: blank means unknown.
+- The 5 records without a snapshot also get sheets, without extractor hints. OCSC's sheet is one of the first: its call may close on 29 December 2026.
+- `seed.py` has no preview: show the code change and the missing schemes, then run after approval.
+- No extraction code or rule changes during the sprint, so the new pages stay unseen by `v2-date-support`.
+
+Tests no longer depend on real data (`17c48d5`): the PostgreSQL integration test and the importer adoption test load fictional records from `backend/tests/fixtures/`. The shipped data and sources files are checked for format only, not counts or listed keys. Verified: 28 importer, 61 pipeline and 63 extraction tests, and the integration test on a temporary in-memory PostgreSQL 17 container.
+
+Candidate screening (step 1) is done and **waits for the owner's approval**. No scheme, record or source was added, and the database was not written to. Screening dates are not recorded here on purpose; they are not catalogue values. M5 should mention that the owner saw them in chat before verifying.
+
+| No. | Candidate | Page |
+| --- | --- | --- |
+| 1 | Hong Kong PhD Fellowship | https://cerg1.ugc.edu.hk/hkpfs/apply.html |
+| 2 | Thai government science and technology scholarship, 2570 | https://stscholar.nstda.or.th/ |
+| 3 | Gates Cambridge | https://www.gatescambridge.org/apply/timeline |
+| 4 | KAUST | https://admissions.kaust.edu.sa/how-to-apply/admission-timelines |
+| 5 | CYBERSURE | https://cybersure-master.eu/ |
+| 6 | DEAI | https://deai.ulb.be/home/students/admission/ |
+| 7 | IPCVai | https://ipcv.eu/ |
+| 8 | VISTEC | https://www.vistec.ac.th/ |
+| 9 | JEMARO | https://jemaro.ec-nantes.fr/english-version/admission/deadlines |
+| 10 | TaiwanICDF | https://www.icdf.org.tw/wSite/np?ctNode=31566&mp=2 |
+| 11 | CYBERUS | https://master-cyberus.eu/admission/schedule-and-selection-process |
+| 12 | Manaaki New Zealand | https://www.nzscholarships.govt.nz/international-tertiary-students/ |
+| 13 | GIST | https://www.gist.ac.kr/iadm/html/sub02/020101.html |
+| 14 | IFRoS | https://ifrosmaster.org/ifros-applicants |
+| 15 | MAIA | https://maiamaster.org/admission/fees-grants/ |
+| 16 | Türkiye Scholarships | https://www.turkiyeburslari.gov.tr/calendar |
+| 17 | ADB-Japan Scholarship Program | https://www.adb.org/work-with-us/careers/japan-scholarship-program/institutions |
+| 18 | Stipendium Hungaricum | https://stipendiumhungaricum.hu/apply/ |
+
+Recommended: 2 to 14. Second page found for EDISS: https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/
+
+Could not be read while screening: Swedish Institute (HTTP 403), campuschina.org (412), Embassy of Japan in Thailand (403), AIT (403), A*STAR SINGA (old address 404, no current page found), KAIST subpages (connection refused), CyberMACS (525), Australian RTP (timeout). The page reader retried si.se once after the 403 and also requested its front page, against the sprint rule; do not request that site again. UPF, OCSC, Oxford and NUS were not requested.
+
+### Owner decisions after screening (29 November)
+
+- Candidates 1 to 14 approved; 15 to 18 skipped. The owner checks TaiwanICDF's Thai eligibility when filling its sheet.
+- NL Scholarship keeps its overview record and key. The EDISS application rounds page is added as an extra source.
+- **Incident:** during screening the general web page reader retried si.se after an HTTP 403 and also requested its front page, although it had been told not to. Nothing was obtained or used.
+- **Rule from now on:** do not use the general web page reader on any site that has refused once or is manual-only. Use only the pipeline's fetcher, which obeys refusals, or links from search results.
+- Added a test: every `manual_only` entry has a reason and a `source_key` that exists in the data files.
+
+### Step 2 started (29 November) - waiting for approval to run `seed.py`
+
+Prepared, not applied: 7 new schemes in `seed.py`, 14 identity-only drafts in `backend/data/scholarships_sprint1.json`, and the EDISS rounds page in `data/sources.json`. Backup before any write: `scholarship_tracker_before_sprint1_20261129_155400.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored). The database has not been written to.
+
+Identity details were read with the pipeline's fetcher, without saving to the database. JEMARO and IFRoS call themselves Erasmus Mundus Joint Masters on their front pages; their application pages do not say so for 2027.
+
+The pipeline could not read 4 of the 14, so their titles and cycles rest on screening alone:
+
+- GIST: a `robots.txt` rule disallows the page. This is a refusal; the screening web reader had read it before this was known. Owner to decide: manual-only or drop.
+- DEAI and TaiwanICDF: `robots.txt` could not be read (`SSLCertVerificationError`). Certificate checks stay on.
+- KAUST: "Compressed responses are not supported."
+
+### Seeded; import preview waiting for approval (29 November)
+
+- Owner approved `seed.py`; it was run (18 schemes, was 11). That is the only database write so far: 12 scholarships, all published, unchanged.
+- Import preview of `scholarships_sprint1.json`: 14 insert, 0 adopt, 0 update, 0 unchanged, all drafts. **Not applied.**
+- GIST is manual-only (added to `data/sources.json` before the source sync, so it never becomes a source).
+- KAUST, DEAI and TaiwanICDF stay active sources so the pipeline records each failure. Certificate errors are never bypassed.
+- **Candidate improvement for M6:** safe gzip/deflate support in the pipeline fetcher, with a cap on the decompressed size, so KAUST can be read. No fetcher change during the sprint.
+- **Extra rows for every review sheet (step 3), asked for by the owner:**
+  - "Open to Thai nationals": yes / no / not stated, with the quote or page section.
+  - "English requirement": test and minimum score as stated, or not stated.
+  - "Better official page (optional)": the owner can suggest a more specific page, for example for VISTEC and the Thai government science scholarship.
+- The catalogue has no column for Thai eligibility or English requirement (`eligibility` and `english` exist only on private applications), so step 4 will not import those two rows. They stay in the sheets unless the owner asks for a schema change.
+
+### Import applied; source sync preview waiting for approval (29 November)
+
+- Owner approved the keys and schemes and asked for consistent cycle labels first. Changed: HKPFS and Gates to `2027-2028`; VISTEC, TaiwanICDF and Manaaki to `2027 intake`. Keys unchanged. Existing records were not edited (DAAD still reads `Winter term 2027/2028`).
+- Import applied: 14 inserted, all drafts; the 12 published records are unchanged. A second preview shows 14 unchanged, and the three earlier data files preview with no changes.
+- Checks: 28 importer tests and 62 pipeline tests passed; `alembic check` found no new operations; pipeline report ran (its one failing source is the earlier Australian RTP timeout).
+- Source sync **preview only**: 14 add (13 new primaries and the EDISS rounds page), 8 unchanged, 0 deactivate; GIST listed as manual-only.
+- Owner decision: Thai eligibility and English requirement stay in the sheets for now. Catalogue fields and filters for them are planned as milestone **U1**, after the sprint.
+
+### Sources fetched; waiting for Ollama (29 November)
+
+- Source sync applied (owner approved): 14 added, 22 active sources, 0 deactivated.
+- Fetched only the 14 new sources, one at a time through one shared polite fetcher: 11 baselines, 3 failures as expected (KAUST compressed response; DEAI and TaiwanICDF certificate error while reading `robots.txt`). 0 records flagged.
+- Pipeline report: 4 failing sources (those 3 and Australian RTP), 5 manual-only.
+- Titles and cycles checked against the saved text: **no corrections**. Notes:
+  - CYBERUS: name and intake year are not in the saved page; both were confirmed on its front page, read with the pipeline fetcher and not stored.
+  - JEMARO and IFRoS: the full name is not in the saved page; confirmed earlier on their front pages.
+  - Gates: the saved page says "Gates Cambridge" without the word "Scholarship". Title kept.
+  - DEAI, TaiwanICDF, KAUST and GIST have no saved text, so their titles and cycles are unchecked until the owner checks them.
+- For the sheets: the Thai science page mixes FY2569 and FY2570 content; CYBERUS's front page and schedule page appear to disagree on whether applications are open yet.
+- Next: once the owner has Ollama ready (model `gemma4:e4b`), run `extraction.run` with `pattern` and `ollama` on sources 13, 14, 15, 17, 19, 20, 21, 23, 24, 25 and 26, with `v2-date-support` unchanged. Then step 3 sheets.
+
+### Extraction run and empty review sheets (29 November) - waiting for the owner to fill sheets
+
+- Both extractors ran on the 11 new pages with `v2-date-support` unchanged: all 22 runs succeeded. Proposals that passed the checks: 15 pattern, 64 Ollama (`gemma4:e4b`; 15 more rejected: 11 quotes not found, 4 values not stated in the quote). These are hints, not facts, and nothing was imported from them.
+- The 7 existing records use their stored `v2-date-support` runs on the current saved pages.
+- `docs/review/sprint1/`: README and 26 empty sheets (17 with a saved copy and hints, 9 without). File names are the `source_key` with `:` replaced by `__`. OCSC and HKPFS are first in the README.
+- Hints sit in their own section below the fields to be verified, so the owner can read the page before them. The README records the bias M5 must mention.
+- Filling rules are written in each sheet. Sheet-only rows (Thai nationals, English requirement, better official page) are not imported.
+- **Next (step 4):** when the owner names filled sheets, read only Verified value, Checked on and the decision; preview, show exact changes, apply after approval. Nothing has been pushed.

@@ -16,6 +16,13 @@ SCHEMES = [
     {"name": "NL Scholarship", "slug": "nl-scholarship"},
     {"name": "NUS Research Scholarship", "slug": "nus-research"},
     {"name": "Oxford Clarendon Fund", "slug": "clarendon"},
+    {"name": "Hong Kong PhD Fellowship Scheme", "slug": "hkpfs"},
+    {"name": "Gates Cambridge", "slug": "gates-cambridge"},
+    {"name": "KAUST", "slug": "kaust"},
+    {"name": "VISTEC", "slug": "vistec"},
+    {"name": "TaiwanICDF", "slug": "taiwan-icdf"},
+    {"name": "Manaaki New Zealand Scholarships", "slug": "manaaki"},
+    {"name": "GIST", "slug": "gist"},
 ]
 
 
