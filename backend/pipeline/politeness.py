@@ -13,6 +13,7 @@ from pipeline.official_page import USER_AGENT, FetchError
 
 MIN_DELAY = 5  # seconds between requests to the same host
 MAX_CRAWL_DELAY = 60  # a site asking for more is skipped rather than ignored
+ROBOTS_TIMEOUT = 15  # seconds for robots.txt; if it cannot be read the host is skipped
 
 
 class Politeness:
@@ -33,7 +34,7 @@ class Politeness:
         host = urlsplit(url).hostname
         rules = self.rules_for(host)
         if not rules.can_fetch(USER_AGENT, url):
-            raise FetchError("Disallowed by robots.txt.")
+            raise FetchError("A robots.txt rule disallows this page.")
         delay = max(MIN_DELAY, rules.crawl_delay(USER_AGENT) or 0)
         if delay > MAX_CRAWL_DELAY:
             raise FetchError(f"robots.txt asks for {delay} seconds between requests.")
@@ -64,17 +65,19 @@ class Politeness:
         parser = RobotFileParser()
         netloc = f"[{host}]" if ":" in host else host
         try:
-            page = official_page.fetch(f"https://{netloc}/robots.txt", accept=None, gate=self.spaced)
+            page = official_page.fetch(f"https://{netloc}/robots.txt", accept=None, gate=self.spaced,
+                                       timeout=ROBOTS_TIMEOUT)
         except FetchError as error:
             # As the standard library does: 401 and 403 mean keep out, and other
             # 4xx mean there are no rules. When the rules cannot be read at all
             # (429, server error, network error) the host is skipped for this run.
             if error.status in (401, 403):
-                parser.disallow_all = True
-            elif error.status is not None and 400 <= error.status < 500 and error.status != 429:
+                return FetchError(f"robots.txt answered HTTP {error.status}, so the whole host is treated as closed.")
+            if error.status is not None and 400 <= error.status < 500 and error.status != 429:
                 parser.allow_all = True
-            else:
-                return FetchError(f"robots.txt could not be read: {error}")
-            return parser
+                return parser
+            if error.timed_out:
+                return FetchError(f"robots.txt timed out (limit {ROBOTS_TIMEOUT} seconds), so the host was skipped.")
+            return FetchError(f"robots.txt could not be read: {error}")
         parser.parse(page.body.decode("utf-8-sig", errors="replace").splitlines())
         return parser

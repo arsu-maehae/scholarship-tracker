@@ -145,6 +145,19 @@ class FetchTests(unittest.TestCase):
             with web({URL: response}), self.assertRaisesRegex(FetchError, "size limit"):
                 fetch(URL)
 
+    def test_size_limit_is_5_mb_and_a_page_up_to_it_is_accepted(self):
+        self.assertEqual(MAX_BYTES, 5 * 1024 * 1024)
+        with web({URL: Response(body=b"x" * MAX_BYTES, headers={"Content-Length": str(MAX_BYTES)})}):
+            self.assertEqual(len(fetch(URL).body), MAX_BYTES)
+        with web({URL: Response(body=b"x" * (MAX_BYTES + 1))}), self.assertRaisesRegex(FetchError, "5 MB size limit"):
+            fetch(URL)
+
+    def test_timeouts_are_marked_and_other_failures_are_not(self):
+        for answer, timed_out in ((TimeoutError(), True), (ConnectionResetError(), False)):
+            with self.subTest(answer=answer), web({URL: answer}), self.assertRaises(FetchError) as caught:
+                fetch(URL)
+            self.assertIs(caught.exception.timed_out, timed_out)
+
     def test_cut_off_compressed_and_timed_out_pages(self):
         for response, message in ((Response(body=b"half", missing=100), "closed before"),
                                   (Response(body=b"x", headers={"Content-Encoding": "gzip"}), "Compressed"),
@@ -169,7 +182,7 @@ class PolitenessTests(unittest.TestCase):
     def test_disallowed_page_is_not_requested(self):
         pages = {ROBOTS: text_response("User-agent: *\nDisallow: /award\n"), URL: Response()}
         with web(pages) as requests:
-            with self.assertRaisesRegex(FetchError, "robots.txt"):
+            with self.assertRaisesRegex(FetchError, "robots.txt rule disallows"):
                 self.polite.fetch(URL)
         self.assertEqual([url for url, _ in requests], [ROBOTS])
 
@@ -208,25 +221,41 @@ class PolitenessTests(unittest.TestCase):
         with web({URL: Response(body=b"ok")}):
             self.assertEqual(self.polite.fetch(URL).body, b"ok")
         for status in (401, 403):
-            with self.subTest(status=status), web({ROBOTS: Response(status), URL: Response()}):
-                with self.assertRaisesRegex(FetchError, "Disallowed"):
+            with self.subTest(status=status), web({ROBOTS: Response(status), URL: Response()}) as requests:
+                with self.assertRaisesRegex(FetchError, f"robots.txt answered HTTP {status}"):
                     Politeness(clock=lambda: self.now, sleep=lambda _: None).fetch(URL)
+                self.assertEqual([url for url, _ in requests], [ROBOTS])
 
-    def test_unreadable_robots_file_skips_the_host(self):
-        for answer in (Response(500), Response(429), TimeoutError(), redirect("http://www.example.org/r")):
+    def test_unreadable_robots_file_skips_the_host_and_says_why(self):
+        for answer, why in ((Response(500), "could not be read: HTTP 500"),
+                            (Response(429), "could not be read: HTTP 429"),
+                            (TimeoutError(), r"timed out \(limit 15 seconds\)"),
+                            (redirect("http://www.example.org/r"), "could not be read")):
             polite = Politeness(clock=lambda: self.now, sleep=lambda _: None)
-            with self.subTest(answer=answer), web({ROBOTS: answer, URL: Response()}) as requests:
+            with self.subTest(why=why), web({ROBOTS: answer, URL: Response()}) as requests:
                 for _ in range(2):
-                    with self.assertRaisesRegex(FetchError, "robots.txt could not be read"):
+                    with self.assertRaisesRegex(FetchError, why):
                         polite.fetch(URL)
                 self.assertEqual([url for url, _ in requests], [ROBOTS])
+
+    def test_robots_file_gets_its_own_longer_limits(self):
+        with web({URL: Response()}) as requests:
+            self.polite.fetch(URL)
+        self.assertEqual(requests.limits[ROBOTS], (15, 15))
+        self.assertEqual(requests.limits[URL], (official_page.CONNECT_TIMEOUT, official_page.READ_TIMEOUT))
+        # With several addresses the 15 seconds are shared, never below the usual 5.
+        for count, connect in ((2, 7.5), (6, 5)):
+            addresses = [f"93.184.216.{n}" for n in range(1, count + 1)]
+            with self.subTest(count=count), web({}, dns={"www.example.org": addresses}) as requests:
+                Politeness(clock=lambda: self.now, sleep=lambda _: None).rules_for("www.example.org")
+            self.assertEqual(requests.limits[ROBOTS], (connect, 15))
 
     def test_redirect_target_host_has_its_own_rules(self):
         target = "https://other.example.org/page"
         pages = {URL: redirect(target), target: Response(),
                  "https://other.example.org/robots.txt": text_response("User-agent: *\nDisallow: /\n")}
         with web(pages) as requests:
-            with self.assertRaisesRegex(FetchError, "Disallowed") as caught:
+            with self.assertRaisesRegex(FetchError, "robots.txt rule disallows") as caught:
                 self.polite.fetch(URL)
         self.assertEqual(caught.exception.final_url, target)
         self.assertNotIn(target, [url for url, _ in requests])

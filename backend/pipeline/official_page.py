@@ -16,7 +16,8 @@ import time
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 USER_AGENT = "ScholarshipTracker/1.0 (+https://github.com/arsu-maehae/scholarship-tracker)"
-MAX_BYTES = 1_048_576
+MAX_BYTES = 5 * 1024 * 1024  # hard cap on any response
+TOO_LARGE = f"The page exceeds the {MAX_BYTES // (1024 * 1024)} MB size limit."
 MAX_REDIRECTS = 3
 TOTAL_TIMEOUT = 15
 CONNECT_TIMEOUT = 5  # per address, so one dead address cannot use the whole budget
@@ -28,8 +29,9 @@ URL_SAFE = "/%:@!$&'()*+,;=-._~?"
 class FetchError(Exception):
     """A page that was not retrieved, with whatever the server did tell us."""
 
-    def __init__(self, message, *, status=None, final_url=None, content_type=None):
+    def __init__(self, message, *, status=None, final_url=None, content_type=None, timed_out=False):
         super().__init__(message)
+        self.timed_out = timed_out
         self.status = status
         self.final_url = final_url
         self.content_type = content_type
@@ -96,7 +98,7 @@ def resolve_public(host):
     try:
         entries = result.get(timeout=4)
     except queue.Empty:
-        raise FetchError("DNS lookup timed out.") from None
+        raise FetchError("DNS lookup timed out.", timed_out=True) from None
     if not entries:
         raise FetchError("Could not resolve the host.")
     addresses = list(dict.fromkeys(entry[4][0] for entry in entries))
@@ -110,11 +112,13 @@ def resolve_public(host):
 class PinnedHTTPS(http.client.HTTPSConnection):
     """HTTPS to already-checked addresses, trying each until one connects."""
 
-    def __init__(self, hostname, addresses, deadline):
+    def __init__(self, hostname, addresses, deadline, connect_timeout=CONNECT_TIMEOUT, read_timeout=READ_TIMEOUT):
         self.tls = ssl.create_default_context()
-        super().__init__(hostname, 443, timeout=READ_TIMEOUT, context=self.tls)
+        super().__init__(hostname, 443, timeout=read_timeout, context=self.tls)
         self.addresses = addresses
         self.deadline = deadline
+        self.connect_timeout = connect_timeout
+        self.read_timeout = read_timeout
 
     def connect(self):
         failure = TimeoutError("no time left to connect")
@@ -123,56 +127,59 @@ class PinnedHTTPS(http.client.HTTPSConnection):
             if remaining <= 0:
                 break
             try:
-                raw = socket.create_connection((address, 443), min(CONNECT_TIMEOUT, remaining))
+                raw = socket.create_connection((address, 443), min(self.connect_timeout, remaining))
                 try:
                     # The certificate is still checked against the host name.
                     self.sock = self.tls.wrap_socket(raw, server_hostname=self.host)
                 except BaseException:
                     raw.close()
                     raise
-                self.sock.settimeout(min(READ_TIMEOUT, remaining))
+                self.sock.settimeout(min(self.read_timeout, remaining))
                 return
             except OSError as error:
                 failure = error
         raise failure
 
 
-def _read_body(response, connection, deadline):
+def _read_body(response, connection, deadline, read_timeout):
     if response.headers.get("Content-Encoding", "identity").lower() != "identity":
         raise FetchError("Compressed responses are not supported.")
     content_length = response.headers.get("Content-Length")
     try:
         if content_length and int(content_length) > MAX_BYTES:
-            raise FetchError("The page exceeds the 1 MB size limit.")
+            raise FetchError(TOO_LARGE)
     except ValueError:
         raise FetchError("The server sent an invalid content length.") from None
     chunks, size = [], 0
     while True:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            raise FetchError("The fetch timed out.")
+            raise FetchError("The fetch timed out.", timed_out=True)
         if connection.sock is not None:
-            connection.sock.settimeout(min(READ_TIMEOUT, remaining))
+            connection.sock.settimeout(min(read_timeout, remaining))
         chunk = response.read1(min(8192, MAX_BYTES + 1 - size))
         if not chunk:
             break
         chunks.append(chunk)
         size += len(chunk)
         if size > MAX_BYTES:
-            raise FetchError("The page exceeds the 1 MB size limit.")
+            raise FetchError(TOO_LARGE)
     # A cut-off page must not be stored, or it would look like a page that changed.
     if getattr(response, "length", None):
         raise FetchError("The connection closed before the whole page arrived.")
     return b"".join(chunks)
 
 
-def fetch(url, *, accept=("text/html",), gate=lambda _: nullcontext()):
+def fetch(url, *, accept=("text/html",), gate=lambda _: nullcontext(), timeout=None):
     """GET one page. accept=None allows any content type.
 
     gate(url) wraps every request, redirects included; it may wait or raise
     FetchError. Time spent entering the gate does not count against the timeout.
+    timeout, in seconds, replaces the usual total and read limits and allows a
+    slower connection.
     """
-    deadline = time.monotonic() + TOTAL_TIMEOUT
+    read_timeout = timeout or READ_TIMEOUT
+    deadline = time.monotonic() + (timeout or TOTAL_TIMEOUT)
     current = normalize_public_https_url(url)
     visited = set()
     for redirect_count in range(MAX_REDIRECTS + 1):
@@ -186,7 +193,9 @@ def fetch(url, *, accept=("text/html",), gate=lambda _: nullcontext()):
             with gate(current):
                 deadline += time.monotonic() - waiting_since
                 addresses = resolve_public(parsed.hostname)
-                connection = PinnedHTTPS(parsed.hostname, addresses, deadline)
+                # Shared between the addresses, so one dead address cannot use it all.
+                connect_timeout = max(CONNECT_TIMEOUT, timeout / len(addresses)) if timeout else CONNECT_TIMEOUT
+                connection = PinnedHTTPS(parsed.hostname, addresses, deadline, connect_timeout, read_timeout)
                 try:
                     path = parsed.path + (("?" + parsed.query) if parsed.query else "")
                     connection.request("GET", path, headers={
@@ -209,7 +218,7 @@ def fetch(url, *, accept=("text/html",), gate=lambda _: nullcontext()):
                         raise FetchError(f"HTTP {status}.")
                     if accept and content_type not in accept:
                         raise FetchError(f"Unsupported content type: {content_type}.")
-                    body = _read_body(response, connection, deadline)
+                    body = _read_body(response, connection, deadline, read_timeout)
                     return Page(status, current, content_type, response.headers.get_content_charset(), body)
                 finally:
                     connection.close()
@@ -219,6 +228,7 @@ def fetch(url, *, accept=("text/html",), gate=lambda _: nullcontext()):
             error.content_type = error.content_type or content_type
             raise
         except (OSError, ValueError, LookupError, http.client.HTTPException) as error:
-            raise FetchError(f"Could not retrieve the page ({type(error).__name__}).",
-                             status=status, final_url=current, content_type=content_type) from None
+            raise FetchError(f"Could not retrieve the page ({type(error).__name__}).", status=status,
+                             final_url=current, content_type=content_type,
+                             timed_out=isinstance(error, TimeoutError)) from None
     raise FetchError("Too many redirects.", final_url=current)

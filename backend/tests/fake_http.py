@@ -33,20 +33,28 @@ def redirect(location, status=302):
 def web(pages, dns=None):
     """pages maps URL -> Response factory, Response or exception; other URLs are 404.
 
-    Yields the list of requests made, as (url, headers).
+    Yields the list of requests made, as (url, headers). Its limits attribute maps
+    each url to the (connect, read) timeouts it was given.
     """
     dns = dns or {}
-    requests = []
+
+    class Requests(list):
+        limits = None
+
+    requests = Requests()
+    requests.limits = {}
 
     class Connection:
         sock = None
 
-        def __init__(self, hostname, addresses, deadline):
+        def __init__(self, hostname, addresses, deadline, connect_timeout=None, read_timeout=None):
             self.host = hostname
+            self.given = (connect_timeout, read_timeout)
 
         def request(self, method, path, headers):
             self.url = f"https://{self.host}{path}"
             requests.append((self.url, headers))
+            requests.limits[self.url] = self.given
 
         def getresponse(self):
             answer = pages.get(self.url, Response(404))
