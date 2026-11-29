@@ -14,34 +14,64 @@
 
 ## Verify
 
-Open the official page yourself and write only what you read there.
+Filled by an AI assistant (Claude), not by the owner.
 
-| Field | Current catalogue value | Verified value |
+| Field | Value before | Verified value |
 | --- | --- | --- |
-| `title` | Gates Cambridge Scholarship |  |
-| `cycle` | 2027-2028 |  |
-| `countries` | (empty) |  |
-| `degree_levels` | (empty) |  |
-| `fields_of_study` | (empty) |  |
-| `funding_category` | unknown |  |
-| `funding_notes` | (empty) |  |
-| `intake_year` | (empty) |  |
-| `application_opens` | (empty) |  |
-| `application_deadline` | (empty) |  |
-| `deadline_note` | (empty) |  |
-| `call_status` | unknown |  |
-| `description` | (empty) |  |
-| Open to Thai nationals | (sheet only) |  |
-| English requirement | (sheet only) |  |
-| Better official page (optional) | (sheet only) |  |
+| `title` | Gates Cambridge Scholarship | kept (identity, not re-quoted) |
+| `cycle` | 2027-2028 | kept (identity, not re-quoted) |
+| `countries` | (empty) | GB |
+| `degree_levels` | (empty) | master, phd |
+| `fields_of_study` | (empty) | unknown |
+| `funding_category` | (empty) | full |
+| `funding_notes` | (empty) | Covers the University Composition Fee, a maintenance allowance (£23,152 for 12 months at the 2026-27 rate), one economy airfare each way, visa costs and the Immigration Health Surcharge. Some further funding is discretionary. |
+| `intake_year` | (empty) | 2027 |
+| `application_opens` | (empty) | 2026-09-11 |
+| `application_deadline` | (empty) | unknown |
+| `deadline_note` | (empty) | No single date. For everyone except US citizens living in the USA it depends on the course, usually 8 December 2026 or 6 January 2027, 11:59pm UK time; check the University Course Directory. US citizens living in the USA: 14 October 2026. |
+| `call_status` | (empty) | open |
+| `description` | (empty) | Full-cost scholarship for postgraduate study in any subject available at the University of Cambridge. |
+| `open_to_thai` | (empty) | true |
+| `eligibility_note` | (empty) | Citizens of any country outside the UK applying for a PhD, MLitt or eligible one-year postgraduate course at Cambridge. Some courses are excluded, such as the MBA and MFin. |
+| `english_requirement` | (empty) | Gates Cambridge sets no test score of its own; the University of Cambridge's English requirement applies (score not read). |
 
-**Checked on (YYYY-MM-DD):**
+**Checked on (YYYY-MM-DD):** 2026-11-29
 
-**URL verified from:**
+**URL verified from:** https://www.gatescambridge.org/apply/timeline/
 
-**Decision (write publish or hold):**
+**Decision (write publish or hold):** publish
 
 **My notes:**
+
+- `countries`
+  - "applicants from countries outside the UK to pursue a postgraduate degree in any subject available at the University of Cambridge." (https://www.gatescambridge.org/programme/the-scholarship/, fetched for review 2026-11-29)
+- `degree_levels`
+  - "PhD (full-time or part-time*) MLitt (full-time) one-year postgraduate course (full-time), with some exceptions" (https://www.gatescambridge.org/apply/eligibility/, fetched for review 2026-11-29)
+- `funding_category`
+  - "A Gates Cambridge Scholarship covers the full cost of studying at Cambridge." (https://www.gatescambridge.org/programme/the-scholarship/, fetched for review 2026-11-29)
+  - "a maintenance allowance for a single student (£23,152 for 12 months at the 2026-27 rate" (https://www.gatescambridge.org/programme/the-scholarship/, fetched for review 2026-11-29)
+- `funding_notes`
+  - "the University Composition Fee at the appropriate rate*" (https://www.gatescambridge.org/programme/the-scholarship/, fetched for review 2026-11-29)
+  - "one economy single airfare at both the beginning and end of the course inbound visa costs & the cost of the Immigration Health Surcharge" (https://www.gatescambridge.org/programme/the-scholarship/, fetched for review 2026-11-29)
+- `intake_year`
+  - "Applications for entry in the academic year 2027/8 are now open." (https://www.gatescambridge.org/apply/timeline/, saved snapshot 2026-11-29)
+- `application_opens`
+  - "Applications open | 11th September 2026" (https://www.gatescambridge.org/apply/timeline/, saved snapshot 2026-11-29)
+- `deadline_note`
+  - "Dependent on your course – usually either Tuesday 8th December 2026 or Wednesday 6th January 2027 (see Course Directory)." (https://www.gatescambridge.org/apply/timeline/, saved snapshot 2026-11-29)
+  - "Wednesday 14th October 2026 (Full application must be submitted by 11:59pm UK time on the date given)" (https://www.gatescambridge.org/apply/timeline/, saved snapshot 2026-11-29)
+- `call_status`
+  - "Applications for entry in the academic year 2027/8 are now open." (https://www.gatescambridge.org/apply/timeline/, saved snapshot 2026-11-29)
+- `description`
+  - "to pursue a postgraduate degree in any subject available at the University of Cambridge." (https://www.gatescambridge.org/programme/the-scholarship/, fetched for review 2026-11-29)
+- `open_to_thai`
+  - "a citizen of any country outside the United Kingdom" (https://www.gatescambridge.org/apply/eligibility/, fetched for review 2026-11-29)
+- `eligibility_note`
+  - "a citizen of any country outside the United Kingdom" (https://www.gatescambridge.org/apply/eligibility/, fetched for review 2026-11-29)
+  - "Master of Business (MBA)" (https://www.gatescambridge.org/apply/eligibility/, fetched for review 2026-11-29)
+- `english_requirement`
+  - "The Gates Cambridge Scholarship does not have an English language test score requirement, but the University of Cambridge does." (https://www.gatescambridge.org/apply/frequently-asked-questions/, fetched for review 2026-11-29)
+- `application_deadline` left unknown: Depends on the course; two usual dates.
 
 ## How to write values
 
@@ -58,7 +88,7 @@ Open the official page yourself and write only what you read there.
 - `funding_notes`, `deadline_note`, `description`: short plain text in your own words.
 - Open to Thai nationals: `yes`, `no` or `not stated`, with the quote or the page section.
 - English requirement: test and minimum score as the page states them, or `not stated`.
-- The last three rows stay in this sheet; the catalogue has no columns for them.
+- open_to_thai, eligibility_note and english_requirement are catalogue fields since U1.
 - Do not type the `|` character inside a cell.
 
 ## Extractor hints

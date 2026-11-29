@@ -14,13 +14,16 @@
         "phd"
       ],
       "fields_of_study": null,
-      "funding_category": "unknown",
+      "funding_category": "full",
       "call_status": "unknown",
       "review_state": "published",
       "description": "Graduate scholarship routes at designated South Korean universities. The government overview lists nationality, age, education and academic requirements; check the current guidelines and embassy or university track for your country and subject.",
       "funding_notes": "The government overview lists airfare, Korean-language training fees, tuition and monthly allowances. Award terms, eligibility and the availability of each benefit must be checked in the relevant year's guidelines.",
       "official_url": "https://www.studyinkorea.go.kr/en/plan/scholarship.do",
-      "last_checked": "2026-11-18"
+      "last_checked": "2026-11-29",
+      "deadline_note": "The page gives months only: applications start around February and differ by track.",
+      "eligibility_note": "The applicant and both parents must hold non-Korean citizenship; under 40; bachelor's or master's degree; GPA at least 80%. Apply through an embassy or a university track; check the guidelines for your country.",
+      "checked_by": "assistant"
     },
     {
       "source_key": "nl-scholarship:bachelor-master:overview",
@@ -41,7 +44,11 @@
       "description": "For applicants with non-EEA nationality applying to a full-time bachelor's or master's programme at a participating Dutch institution. Applicants must meet that institution's requirements and must not have a degree from an educational institution in the Netherlands. Check participating institutions and their current deadlines.",
       "funding_notes": "The official overview states a EUR 5,000 award in the first year and says it is not a full-tuition scholarship. Check the institution's specific terms and remaining costs.",
       "official_url": "https://www.studyinnl.org/finances/nl-scholarship",
-      "last_checked": "2026-11-18"
+      "last_checked": "2026-11-29",
+      "open_to_thai": true,
+      "eligibility_note": "Non-EEA nationals applying to a full-time bachelor's or master's programme at a participating institution, who have no degree from a Dutch institution.",
+      "deadline_note": "Each institution sets its own deadline.",
+      "checked_by": "assistant"
     },
     {
       "source_key": "nus-research:graduate:overview",

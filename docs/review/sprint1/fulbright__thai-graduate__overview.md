@@ -14,34 +14,60 @@
 
 ## Verify
 
-Open the official page yourself and write only what you read there.
+Filled by an AI assistant (Claude), not by the owner.
 
-| Field | Current catalogue value | Verified value |
+| Field | Value before | Verified value |
 | --- | --- | --- |
-| `title` | Fulbright Thai Graduate Scholarship (TGS) |  |
-| `cycle` | Programme overview - dated call unverified |  |
-| `countries` | US |  |
-| `degree_levels` | master, phd |  |
-| `fields_of_study` | (empty) |  |
-| `funding_category` | partial |  |
-| `funding_notes` | Usually partial support. Annual caps: USD 46,000 for master's or USD 40,000 for PhD, each for up to two years. Other benefits include flights, insurance and visa sponsorship. Uncovered costs may remain. Dated intake and opening are unverified; broad field coverage is not indexed. |  |
-| `intake_year` | (empty) |  |
-| `application_opens` | (empty) |  |
-| `application_deadline` | (empty) |  |
-| `deadline_note` | (empty) |  |
-| `call_status` | unknown |  |
-| `description` | US graduate study for eligible Thai applicants, excluding clinical practice. Master's and PhD routes are separate. Check eligibility on the official page. |  |
-| Open to Thai nationals | (sheet only) |  |
-| English requirement | (sheet only) |  |
-| Better official page (optional) | (sheet only) |  |
+| `title` | Fulbright Thai Graduate Scholarship (TGS) | kept (confirmed) |
+| `cycle` | Programme overview - dated call unverified | kept (catalogue label) |
+| `countries` | US | kept (confirmed) |
+| `degree_levels` | master, phd | kept (confirmed) |
+| `fields_of_study` | (empty) | unknown |
+| `funding_category` | partial | kept (confirmed) |
+| `funding_notes` | Usually partial support. Annual caps: USD 46,000 for master's or USD 40,000 for PhD, each for up to two years. Other benefits include flights, insurance and visa sponsorship. Uncovered costs may remain. Dated intake and opening are unverified; broad field coverage is not indexed. | kept (confirmed) |
+| `intake_year` | (empty) | unknown |
+| `application_opens` | (empty) | unknown |
+| `application_deadline` | (empty) | unknown |
+| `deadline_note` | (empty) | The application period is January to April; no full dates. Grants begin the following year. |
+| `call_status` | unknown | unknown |
+| `description` | US graduate study for eligible Thai applicants, excluding clinical practice. Master's and PhD routes are separate. Check eligibility on the official page. | kept (confirmed) |
+| `open_to_thai` | (empty) | true |
+| `eligibility_note` | (empty) | Thai citizens with a bachelor's degree from a Thai university. Minimum GPA 3.0 from the bachelor's for master's study, or 3.5 from the master's for doctoral study. |
+| `english_requirement` | (empty) | Master's: TOEFL iBT 80, IELTS Academic 6.5 or Duolingo 120. Doctoral: TOEFL iBT 100, IELTS Academic 7.5 or Duolingo 140. Duolingo counts at the application stage only. |
 
-**Checked on (YYYY-MM-DD):**
+**Checked on (YYYY-MM-DD):** 2026-11-29
 
-**URL verified from:**
+**URL verified from:** https://www.fulbrightthai.org/tgs
 
-**Decision (write publish or hold):**
+**Decision (write publish or hold):** publish
 
 **My notes:**
+
+- `title`
+  - "Thai Graduate Scholarship (TGS) Program" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+- `countries`
+  - "pursue graduate degrees in the United States" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+- `degree_levels`
+  - "Master’s or doctoral study in the U.S." (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+- `funding_category`
+  - "In most cases, the TGS program provides partial financial support." (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+- `funding_notes`
+  - "Master’s Degree: Up to $46,000 per year for up to two years" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+  - "Doctoral Degree: Up to $40,000 per year for up to two years" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+  - "J-1 visa sponsorship Round-trip international economy airfare Accident and sickness insurance coverage" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+- `deadline_note`
+  - "January-April Application period" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+- `description`
+  - "except those involving clinical practice" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+  - "You must choose either a master’s or a doctoral program." (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+- `open_to_thai`
+  - "Thai citizen" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+- `eligibility_note`
+  - "Bachelor’s degree from a Thai university" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+  - "Master’s study: 3.0 (from bachelor’s degree) Doctoral study: 3.5 (from master’s degree)" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+- `english_requirement`
+  - "Master’s study: TOEFL iBT 80, IELTS 6.5 (Academic) or Duolingo 120+ Doctoral study: TOEFL iBT 100, IELTS 7.5 (Academic) or Duolingo 140+" (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
+  - "Duolingo English Test scores are accepted for the application stage only." (https://www.fulbrightthai.org/tgs, saved snapshot 2026-11-29)
 
 ## How to write values
 
@@ -59,7 +85,7 @@ Open the official page yourself and write only what you read there.
 - `funding_notes`, `deadline_note`, `description`: short plain text in your own words.
 - Open to Thai nationals: `yes`, `no` or `not stated`, with the quote or the page section.
 - English requirement: test and minimum score as the page states them, or `not stated`.
-- The last three rows stay in this sheet; the catalogue has no columns for them.
+- open_to_thai, eligibility_note and english_requirement are catalogue fields since U1.
 - Do not type the `|` character inside a cell.
 
 ## Extractor hints

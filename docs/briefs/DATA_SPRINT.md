@@ -1,5 +1,7 @@
 # Data sprint brief — grow the catalogue to ~25 verified scholarships
 
+> **Changed by the owner on 29 November.** Sheets are now filled by an AI assistant, not the owner; records are marked `checked_by = assistant` and say so to readers. This replaces the work split, "No fact is published from Claude Code's reading" and the M5 answer-key rule below. See `docs/review/sprint1/README.md`.
+
 Start Claude Code from the project root (after `/clear`), then say:
 "Read docs/briefs/DATA_SPRINT.md and follow it. Plan first and wait for my approval."
 

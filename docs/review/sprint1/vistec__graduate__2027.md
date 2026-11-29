@@ -15,34 +15,53 @@
 
 ## Verify
 
-Open the official page yourself and write only what you read there.
+Filled by an AI assistant (Claude), not by the owner.
 
-| Field | Current catalogue value | Verified value |
+| Field | Value before | Verified value |
 | --- | --- | --- |
-| `title` | VISTEC graduate student admission |  |
-| `cycle` | 2027 intake |  |
-| `countries` | (empty) |  |
-| `degree_levels` | (empty) |  |
-| `fields_of_study` | (empty) |  |
-| `funding_category` | unknown |  |
-| `funding_notes` | (empty) |  |
-| `intake_year` | (empty) |  |
-| `application_opens` | (empty) |  |
-| `application_deadline` | (empty) |  |
-| `deadline_note` | (empty) |  |
-| `call_status` | unknown |  |
-| `description` | (empty) |  |
-| Open to Thai nationals | (sheet only) |  |
-| English requirement | (sheet only) |  |
-| Better official page (optional) | (sheet only) |  |
+| `title` | VISTEC graduate student admission | kept (identity, not re-quoted) |
+| `cycle` | 2027 intake | kept (identity, not re-quoted) |
+| `countries` | (empty) | TH |
+| `degree_levels` | (empty) | unknown |
+| `fields_of_study` | (empty) | unknown |
+| `funding_category` | (empty) | unknown |
+| `funding_notes` | (empty) | The 2027 announcement says "Get Fully Funded" without saying what is covered. |
+| `intake_year` | (empty) | 2027 |
+| `application_opens` | (empty) | 2026-10-01 |
+| `application_deadline` | (empty) | 2027-02-15 |
+| `deadline_note` | (empty) | unknown |
+| `call_status` | (empty) | open |
+| `description` | (empty) | Graduate student admission at VISTEC, a research institute in Rayong, Thailand. |
+| `open_to_thai` | (empty) | unknown |
+| `eligibility_note` | (empty) | unknown |
+| `english_requirement` | (empty) | unknown |
 
-**Checked on (YYYY-MM-DD):**
+**Checked on (YYYY-MM-DD):** 2026-11-29
 
-**URL verified from:**
+**URL verified from:** https://www.vistec.ac.th/
 
-**Decision (write publish or hold):**
+**Decision (write publish or hold):** publish
 
 **My notes:**
+
+- `countries`
+  - "is located in Wangchan Valley, Rayong, Thailand." (https://www.vistec.ac.th/, saved snapshot 2026-11-29)
+- `funding_notes`
+  - "Get Fully Funded to Change the World!" (https://www.vistec.ac.th/, saved snapshot 2026-11-29)
+- `intake_year`
+  - "VISTEC Student Admission 2027 is Officially OPEN" (https://www.vistec.ac.th/, saved snapshot 2026-11-29)
+- `application_opens`
+  - "Applications Open:&nbsp;October 1, 2026 &ndash; February 15,2027" (https://www.vistec.ac.th/, saved snapshot 2026-11-29)
+- `application_deadline`
+  - "October 1, 2026 &ndash; February 15,2027" (https://www.vistec.ac.th/, saved snapshot 2026-11-29)
+- `call_status`
+  - "VISTEC Student Admission 2027 is Officially OPEN" (https://www.vistec.ac.th/, saved snapshot 2026-11-29)
+- `description`
+  - "World-Class Graduate and Research Institute for Science and Technology" (https://www.vistec.ac.th/, saved snapshot 2026-11-29)
+- `degree_levels` left unknown: The page says "graduate" without naming master's or PhD.
+- `funding_category` left unknown: "Fully funded" does not say tuition and living costs.
+- `open_to_thai` left unknown: Not stated.
+- `english_requirement` left unknown: Not stated; the admission site could not be read.
 
 ## How to write values
 
@@ -59,7 +78,7 @@ Open the official page yourself and write only what you read there.
 - `funding_notes`, `deadline_note`, `description`: short plain text in your own words.
 - Open to Thai nationals: `yes`, `no` or `not stated`, with the quote or the page section.
 - English requirement: test and minimum score as the page states them, or `not stated`.
-- The last three rows stay in this sheet; the catalogue has no columns for them.
+- open_to_thai, eligibility_note and english_requirement are catalogue fields since U1.
 - Do not type the `|` character inside a cell.
 
 ## Extractor hints

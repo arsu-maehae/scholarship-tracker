@@ -299,3 +299,33 @@ Open items:
 - The browser tab title is still "frontend".
 
 Next: after U1 is merged, `data/catalogue-sprint-2`. The owner fills copies of the sheets in `C:\Users\s6601\work\my-sheets\` (not the repository copies) and will point to them. Map the Thai row `yes` / `no` / `not stated` to `true` / `false` / omitted, and import the English requirement; then update the "sheet only" wording in `docs/review/sprint1/`.
+
+## 29 November 2026 - Data sprint 2: assistant-checked values (not imported yet)
+
+U1 was merged as PR #7. Branch `data/catalogue-sprint-2`, not pushed.
+
+Owner decision: the owner will not fill review sheets. Claude fills them; records are marked `checked_by`. This replaces the earlier plan to fill copies outside the repository.
+
+Owner decisions on the plan:
+
+- Extra pages on the same official sites may be read with the pipeline fetcher only; stop on a refusal. They are not monitored yet (follow-up: add them to `data/sources.json`).
+- A published record is updated only if every value it already has is confirmed or corrected; otherwise it is left unchanged.
+- `last_checked` is the day the page was fetched.
+- A new `last_checked` on an assistant-checked record is rejected unless `checked_by` is given.
+- Spot check before the import. M5 reports agreement with AI-assistant labels, not accuracy.
+
+Built: head `e1b5c9d3a7f4` (nullable `scholarships.checked_by`, `owner` or `assistant`; NULL means owner), importer rules, API field, and the notice on cards and detail pages. **Not applied to the local database**, which is at `d4f8a1c6e2b7`, so this branch's backend, importer and pipeline do not work against it until it is migrated.
+
+Prepared: 26 sheets and the four data files. 18 records filled (11 new, 7 published), all pages fetched on 29 November; 297 quotes confirmed present in the page text. 8 records unread: 5 manual-only, plus Australian RTP (`robots.txt` timeout), DEAI and TaiwanICDF (certificate errors). No new refusal occurred.
+
+Checked: migration up, down and up on a temporary database; 37 importer, 62 pipeline, 63 extraction and 10 calendar tests; PostgreSQL integration suite; build and lint; headless Edge click-through (40 checks, without the tracker button, on spare ports because the owner's dev servers were running). On a temporary copy of the catalogue tables the preview showed 18 updates and nothing else, and a second preview after applying to the copy showed no changes. The copy would have 23 published records (18 assistant, 5 unchanged) and 3 drafts; v1.0 asks for 25.
+
+Open items:
+
+- HKPFS: the recorded deadline is 1 December 2026.
+- Pages that disagree: CYBERUS (whether applications are open), EDISS (round labelled intake 6 on one page; self-funded closing 14 or 15 April).
+- Judgement calls to check: Thai eligibility yes from "non-EEA" (NL) and from "from wherever you are" (IFRoS, CYBERUS says "anywhere in the world"); KAUST dates are marked tentative by KAUST.
+- `docs/review/sprint1/SPOT_CHECK.md` waits for the owner's answers.
+
+Next: after the owner's approval, back up, apply `e1b5c9d3a7f4`, preview, import, and record the spot-check answers.
+
