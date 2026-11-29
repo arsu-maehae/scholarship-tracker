@@ -62,7 +62,8 @@ def published_scholarships():
     )
 
 
-def public_item(scholarship, scheme_name, scheme_slug, normalized_field=None) -> dict:
+def public_item(scholarship, scheme_name, scheme_slug, normalized_field=None,
+                thai_filter=False) -> dict:
     """The fields shared by the list and detail responses."""
     return {
         "id": scholarship.id,
@@ -77,6 +78,15 @@ def public_item(scholarship, scheme_name, scheme_slug, normalized_field=None) ->
         "field_match": (
             "not_filtered" if normalized_field is None
             else "exact" if normalized_field in (scholarship.fields_of_study or [])
+            else "unverified"
+        ),
+        "open_to_thai": scholarship.open_to_thai,
+        "eligibility_note": scholarship.eligibility_note,
+        "english_requirement": scholarship.english_requirement,
+        # The filter never returns False records, so anything not True is unverified.
+        "eligibility_match": (
+            "not_filtered" if not thai_filter
+            else "confirmed" if scholarship.open_to_thai is True
             else "unverified"
         ),
         "funding_category": scholarship.funding_category,
@@ -130,6 +140,14 @@ def search_scholarships(
         default=False,
         description="With a field filter, also return unrecorded fields as unverified possibilities, not confirmed matches.",
     ),
+    open_to_thai: bool = Query(
+        default=False,
+        description="Only records recorded as open to Thai nationals. False means no filter.",
+    ),
+    include_unstated_eligibility: bool = Query(
+        default=False,
+        description="With open_to_thai, also return records where this is not recorded, as unverified possibilities. Records recorded as not open are never included.",
+    ),
     funding: Literal["full", "tuition_only", "partial", "unknown"] | None = None,
     scheme: str | None = Query(default=None, max_length=100),
     intake_year: int | None = Query(default=None, ge=1900, le=2200),
@@ -177,6 +195,15 @@ def search_scholarships(
         # Exact recorded matches first; unknowns remain visibly unverified.
         field_order = [case((exact_field, 0), else_=1)]
 
+    eligibility_order = []
+    if open_to_thai:
+        confirmed = Scholarship.open_to_thai.is_(True)
+        statement = statement.where(
+            or_(confirmed, Scholarship.open_to_thai.is_(None))
+            if include_unstated_eligibility else confirmed
+        )
+        eligibility_order = [case((confirmed, 0), else_=1)]
+
     if funding:
         statement = statement.where(Scholarship.funding_category == funding)
 
@@ -186,8 +213,9 @@ def search_scholarships(
     if intake_year is not None:
         statement = statement.where(Scholarship.intake_year == intake_year)
 
-    # Relevance: best keyword match, then exact field match, then id.
-    ordering = [*rank, *field_order, Scholarship.id]
+    # Relevance: best keyword match, then exact field match, then confirmed
+    # eligibility, then id.
+    ordering = [*rank, *field_order, *eligibility_order, Scholarship.id]
 
     today = bangkok_today()
     deadline = Scholarship.application_deadline
@@ -217,7 +245,7 @@ def search_scholarships(
             statement.order_by(*ordering).offset(offset).limit(limit)
         ).all()
 
-        items = [public_item(*row, normalized_field) for row in rows]
+        items = [public_item(*row, normalized_field, open_to_thai) for row in rows]
 
     return {"total": total, "limit": limit, "offset": offset, "items": items}
 
