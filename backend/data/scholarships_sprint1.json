@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "scholarships": [
+    {
+      "source_key": "hkpfs:phd:2027-2028",
+      "scheme_slug": "hkpfs",
+      "title": "Hong Kong PhD Fellowship Scheme",
+      "cycle": "2027-2028",
+      "official_url": "https://cerg1.ugc.edu.hk/hkpfs/apply.html",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "thai-government:science-technology-general-degree:fy2570",
+      "scheme_slug": "thai-government",
+      "title": "Thai government science and technology scholarship - general public, degree study",
+      "cycle": "FY2570",
+      "official_url": "https://stscholar.nstda.or.th/",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "gates-cambridge:international:2027-2028",
+      "scheme_slug": "gates-cambridge",
+      "title": "Gates Cambridge Scholarship",
+      "cycle": "2027-2028",
+      "official_url": "https://www.gatescambridge.org/apply/timeline/",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "kaust:graduate:fall-2027",
+      "scheme_slug": "kaust",
+      "title": "KAUST graduate admission - MS and PhD",
+      "cycle": "Fall 2027",
+      "official_url": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "erasmus-mundus:cybersure:2027",
+      "scheme_slug": "erasmus-mundus",
+      "title": "CYBERSURE - Master's Programme in Cybersecurity and Assurance",
+      "cycle": "2027 intake",
+      "official_url": "https://cybersure-master.eu/",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "erasmus-mundus:deai:2027-2029",
+      "scheme_slug": "erasmus-mundus",
+      "title": "DEAI - Erasmus Mundus Joint Master in Data Engineering and AI",
+      "cycle": "2027-2029",
+      "official_url": "https://deai.ulb.be/home/students/admission/",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "erasmus-mundus:ipcvai:2027-2029",
+      "scheme_slug": "erasmus-mundus",
+      "title": "IPCVai - Erasmus Mundus Joint Master in Artificial Intelligence for Image Processing and Computer Vision",
+      "cycle": "2027-2029",
+      "official_url": "https://ipcv.eu/",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "vistec:graduate:2027",
+      "scheme_slug": "vistec",
+      "title": "VISTEC graduate student admission",
+      "cycle": "2027 intake",
+      "official_url": "https://www.vistec.ac.th/",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "erasmus-mundus:jemaro:2027",
+      "scheme_slug": "erasmus-mundus",
+      "title": "JEMARO - Japan-Europe Master on Advanced Robotics",
+      "cycle": "2027 intake",
+      "official_url": "https://jemaro.ec-nantes.fr/english-version/admission/deadlines",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "taiwan-icdf:higher-education:2027",
+      "scheme_slug": "taiwan-icdf",
+      "title": "TaiwanICDF International Higher Education Scholarship Program",
+      "cycle": "2027 intake",
+      "official_url": "https://www.icdf.org.tw/wSite/np?ctNode=31566&mp=2",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "erasmus-mundus:cyberus:2027",
+      "scheme_slug": "erasmus-mundus",
+      "title": "CYBERUS - Erasmus Mundus Joint Master in Cybersecurity",
+      "cycle": "2027 intake",
+      "official_url": "https://master-cyberus.eu/admission/schedule-and-selection-process",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "manaaki:tertiary:2027",
+      "scheme_slug": "manaaki",
+      "title": "Manaaki New Zealand Scholarships - international tertiary students",
+      "cycle": "2027 intake",
+      "official_url": "https://www.nzscholarships.govt.nz/international-tertiary-students/",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "gist:international-graduate:fall-2027",
+      "scheme_slug": "gist",
+      "title": "GIST international graduate admission",
+      "cycle": "Fall 2027",
+      "official_url": "https://www.gist.ac.kr/iadm/html/sub02/020101.html",
+      "review_state": "draft"
+    },
+    {
+      "source_key": "erasmus-mundus:ifros:2027-2029",
+      "scheme_slug": "erasmus-mundus",
+      "title": "IFRoS - Erasmus Mundus Joint Master in Intelligent Field Robotic Systems",
+      "cycle": "2027-2029",
+      "official_url": "https://ifrosmaster.org/ifros-applicants",
+      "review_state": "draft"
+    }
+  ]
+}

@@ -211,3 +211,36 @@ Could not be read while screening: Swedish Institute (HTTP 403), campuschina.org
 - **Incident:** during screening the general web page reader retried si.se after an HTTP 403 and also requested its front page, although it had been told not to. Nothing was obtained or used.
 - **Rule from now on:** do not use the general web page reader on any site that has refused once or is manual-only. Use only the pipeline's fetcher, which obeys refusals, or links from search results.
 - Added a test: every `manual_only` entry has a reason and a `source_key` that exists in the data files.
+
+### Step 2 started (29 November) - waiting for approval to run `seed.py`
+
+Prepared, not applied: 7 new schemes in `seed.py`, 14 identity-only drafts in `backend/data/scholarships_sprint1.json`, and the EDISS rounds page in `data/sources.json`. Backup before any write: `scholarship_tracker_before_sprint1_20261129_155400.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored). The database has not been written to.
+
+Identity details were read with the pipeline's fetcher, without saving to the database. JEMARO and IFRoS call themselves Erasmus Mundus Joint Masters on their front pages; their application pages do not say so for 2027.
+
+The pipeline could not read 4 of the 14, so their titles and cycles rest on screening alone:
+
+- GIST: a `robots.txt` rule disallows the page. This is a refusal; the screening web reader had read it before this was known. Owner to decide: manual-only or drop.
+- DEAI and TaiwanICDF: `robots.txt` could not be read (`SSLCertVerificationError`). Certificate checks stay on.
+- KAUST: "Compressed responses are not supported."
+
+### Seeded; import preview waiting for approval (29 November)
+
+- Owner approved `seed.py`; it was run (18 schemes, was 11). That is the only database write so far: 12 scholarships, all published, unchanged.
+- Import preview of `scholarships_sprint1.json`: 14 insert, 0 adopt, 0 update, 0 unchanged, all drafts. **Not applied.**
+- GIST is manual-only (added to `data/sources.json` before the source sync, so it never becomes a source).
+- KAUST, DEAI and TaiwanICDF stay active sources so the pipeline records each failure. Certificate errors are never bypassed.
+- **Candidate improvement for M6:** safe gzip/deflate support in the pipeline fetcher, with a cap on the decompressed size, so KAUST can be read. No fetcher change during the sprint.
+- **Extra rows for every review sheet (step 3), asked for by the owner:**
+  - "Open to Thai nationals": yes / no / not stated, with the quote or page section.
+  - "English requirement": test and minimum score as stated, or not stated.
+  - "Better official page (optional)": the owner can suggest a more specific page, for example for VISTEC and the Thai government science scholarship.
+- The catalogue has no column for Thai eligibility or English requirement (`eligibility` and `english` exist only on private applications), so step 4 will not import those two rows. They stay in the sheets unless the owner asks for a schema change.
+
+### Import applied; source sync preview waiting for approval (29 November)
+
+- Owner approved the keys and schemes and asked for consistent cycle labels first. Changed: HKPFS and Gates to `2027-2028`; VISTEC, TaiwanICDF and Manaaki to `2027 intake`. Keys unchanged. Existing records were not edited (DAAD still reads `Winter term 2027/2028`).
+- Import applied: 14 inserted, all drafts; the 12 published records are unchanged. A second preview shows 14 unchanged, and the three earlier data files preview with no changes.
+- Checks: 28 importer tests and 62 pipeline tests passed; `alembic check` found no new operations; pipeline report ran (its one failing source is the earlier Australian RTP timeout).
+- Source sync **preview only**: 14 add (13 new primaries and the EDISS rounds page), 8 unchanged, 0 deactivate; GIST listed as manual-only.
+- Owner decision: Thai eligibility and English requirement stay in the sheets for now. Catalogue fields and filters for them are planned as milestone **U1**, after the sprint.
