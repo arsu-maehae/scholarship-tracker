@@ -78,6 +78,7 @@
 .catalogue .scholarship-detail h1:focus,
 .catalogue .results-heading h2:focus{outline:none}
 .catalogue .source-changed-notice{background:#fdf3e1;border:1px solid #e6c98f;border-radius:6px;color:#7a4510;font-size:12px;line-height:1.5;margin:0 0 14px;padding:9px 12px}
+.catalogue .assistant-check-notice{background:#eef0f8;border:1px solid #bfc6e0;border-radius:6px;color:#323d6b;font-size:12px;line-height:1.5;margin:0 0 14px;padding:9px 12px}
 .catalogue .scholarship-detail h2{font-size:15px;margin:0 0 10px;padding-top:20px;border-top:1px solid #edf0e7}
 :where(.catalogue) .scholarship-detail p{font-size:13px;line-height:1.7}
 :where(.catalogue) .detail-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 22px}

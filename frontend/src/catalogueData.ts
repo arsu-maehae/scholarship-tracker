@@ -11,6 +11,8 @@ export type Scholarship = {
   field_match?: 'not_filtered' | 'exact' | 'unverified'
   funding_notes: string | null; call_status: string
   official_url: string | null; last_checked: string | null
+  // null means the owner did the check.
+  checked_by: 'owner' | 'assistant' | null
   application_opens: string | null; application_deadline: string | null; deadline_note: string | null
   source_changed_since_check: boolean
 }
