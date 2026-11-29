@@ -45,8 +45,19 @@ The pattern rules receive the header too but ignore it, so they cannot tell prog
 1. **Schema.** Gemini and Ollama are given a JSON schema, `{field: {value, quote}}`, at temperature 0. Any other key is recorded as ignored.
 2. **Quote check.** After whitespace normalisation, the quote must appear in the snapshot text, with the same letters and case. No quote, a quote under 3 characters or a quote that is not there rejects the value.
 3. **Validation.** Each value goes through the importer's `validate_document()` with the record's identity fields. If the opening date is after the deadline, both are rejected.
-4. **Empty answers** (`unknown`, empty list, blank) are not proposals and not rejections.
-5. **Failures** (malformed output, timeout, HTTP 429 and other errors) are stored as failed runs. There are no retries. A 429 or a refused request stops the whole command and says how many sources were tried.
+4. **Dates must be stated** (since `v2-date-support`). `application_opens` or `application_deadline` is kept only if its quote contains that day, month and year; `intake_year` only if its quote contains that year. Otherwise it is rejected as "quote does not state this date" (or "year"). See below.
+5. **Empty answers** (`unknown`, empty list, blank) are not proposals and not rejections.
+6. **Failures** (malformed output, timeout, HTTP 429 and other errors) are stored as failed runs. There are no retries. A 429 or a refused request stops the whole command and says how many sources were tried.
+
+### The date check
+
+Accepted written forms, with English month names or their usual abbreviations: `3 March 2027`, `3rd of March, 2027`, `03-Mar-2027`, `March 3, 2027`, `2027-03-03`, `2027/03/03`, `03/03/2027`, `3.3.2027`.
+
+Rejected: day and month without a year, a month or month range ("February - March"), a year alone, two-digit years, and a numeric date that reads two ways (`04/05/2027` could be 4 May or 5 April). In a range such as "1 - 15 March 2027" only the date written in full (15 March) counts. A quote cut from the middle of a longer number ("3 March 2027" out of "13 March 2027") does not count.
+
+The rejected value and its quote are still stored and shown by `review`, so a person can read the page and decide. The check applies to every extractor. It shows that a date was not filled in, **not that it is the right date**: a quote about a study start or an old event passes if it states the date in full. `deadline_note` and the other fields are not checked this way.
+
+**This guardrail was added after seeing the first real run on the same 7 pages.** The `v2-date-support` results below are therefore not a test on unseen data, and M5 must not present them as one. Only pages that were not part of that run could test it.
 
 ### Prompt injection
 
@@ -58,7 +69,7 @@ Page text is data, and the prompt says so. A model cannot change identity fields
 
 Each call is a row in `extraction_runs`: snapshot, extractor, model, prompt version, input hash and size, duration, status, error, `proposed`, `rejected` and token counts where the provider reports them.
 
-A successful run is reused when the source, page content, input, extractor, model and prompt version are all the same. Failed runs are never reused. `PROMPT_VERSION` in `backend/extraction/__init__.py` covers the prompt, the schema, the input selection and the pattern rules: change it whenever any of them changes.
+A successful run is reused when the source, page content, input, extractor, model and prompt version are all the same. Failed runs are never reused. `PROMPT_VERSION` in `backend/extraction/__init__.py` covers the prompt, the schema, the input selection, the pattern rules and the guardrails: change it whenever any of them changes. Runs from earlier versions are kept. Each rejected entry's `check` says which guardrail refused it: `quote`, `value`, `support` (the date check) or `field`.
 
 `review` shows, for each extractor, its newest successful run on the latest page content (whatever its model or version, which are printed), or its newest failure if none succeeded.
 
@@ -90,35 +101,38 @@ Conservative by design: a rule proposes nothing when the page is unclear or disa
 
 The date expressions come from the restart worktree's `extraction.py`. It only proposed deadlines, so the other rules are new. Rules and prompt were written from test fixtures, not tuned on the real snapshots; keep it that way, or the evaluation is not fair.
 
-## First real run (29 November 2026)
+## Real runs (29 November 2026)
 
-The 7 records with page text, prompt `v1-title-scheme`. These are counts of what each extractor did, **not accuracy**; M5 measures that.
+The 7 records with page text, run once under each version. Prompt, input and pattern rules are the same; v2 adds only the date check. These are counts of what each extractor did, **not accuracy**; M5 measures that.
 
-| | `pattern` | `ollama` (`gemma4:e4b`) |
-| --- | --- | --- |
-| Runs ok / failed | 7 / 0 | 7 / 0 |
-| Fields proposed | 11 | 40 |
-| Quotes verified / rejected | 11 / 0 | 43 / 2 |
-| Validation rejections | 0 | 3 |
-| Average time per page | under 1 ms | 6.7 s |
-| Tokens in / out | not reported | 11,152 / 2,471 |
+| | `pattern` v1 | `pattern` v2 | `gemma4:e4b` v1 | `gemma4:e4b` v2 |
+| --- | --- | --- | --- | --- |
+| Runs ok / failed | 7 / 0 | 7 / 0 | 7 / 0 | 7 / 0 |
+| Fields proposed | 11 | 11 | 40 | 33 |
+| Quotes verified / rejected | 11 / 0 | 11 / 0 | 43 / 2 | 43 / 2 |
+| Validation rejections | 0 | 0 | 3 | 3 |
+| Not stated in quote | – | 0 | – | 7 |
+| Average time per page | under 1 ms | 2 ms | 6.7 s | 7.1 s |
+| Tokens in / out | not reported | not reported | 11,152 / 2,471 | 11,152 / 2,471 |
 
-No catalogue row changed. The observations below come from reading each value against its quote; the official pages were not re-checked.
+Both versions are kept in `extraction_runs` (`prompt_version` tells them apart). Each extractor gave identical values and quotes in v1 and v2 on all 7 pages, so the whole difference is the check: it rejected Gemma's 6 dates and one intake year (Global Korea, 2025). Under v2 neither extractor proposes any opening or deadline date for these pages. `review` shows the v2 runs.
+
+No catalogue row changed. The observations below come from reading each v1 value against its quote; the official pages were not re-checked.
 
 ### Known limit: a verified quote is not support
 
-- **Dates are the worst case.** Gemma proposed 6 opening or deadline dates on 4 records. None of the 6 quotes states the proposed date, yet all were marked verified and passed validation. EDISS's study start ("August 2027") became both the opening date and the deadline; DAAD's "1 June" was given a year; Global Korea's "February - March" was given days and a year; the NL Scholarship quote has no date at all. `pattern` proposed no dates.
-- Other fields too: `funding_category: full` for Chevening from a sentence about opportunity, `partial` for MEXT from a monthly amount, and an intake year and call status for Fulbright from a 2018 news item.
+- **Dates were the worst case in v1.** Gemma proposed 6 opening or deadline dates on 4 records. None of the 6 quotes states the proposed date, yet all were marked verified and passed validation. EDISS's study start ("August 2027") became both the opening date and the deadline; DAAD's "1 June" was given a year; Global Korea's "February - March" was given days and a year; the NL Scholarship quote has no date at all. `pattern` proposed no dates. v2 rejects all 6.
+- Other fields are still accepted in v2: `funding_category: full` for Chevening from a sentence about opportunity, `partial` for MEXT from a monthly amount, and an intake year (2018, which the quote does state) and call status for Fulbright from a 2018 news item.
 - `pattern` also read an FAQ question ("Is the Fulbright grant fully funded?") as full funding and a DAAD entry requirement as a funded bachelor's level.
 
-**Never copy a date unless the quote or the official page states that day, month and year.**
+**Even in v2, check on the official page that a date is for this call and means what the field says.**
 
 ### Other things the run showed
 
 - `pattern` reads "bachelor's or master's programme" as master only, and "Master's or Doctoral programs" as PhD only.
 - When Gemma had no quote or no value it sometimes sent `"N/A"` or `"None"` instead of leaving the field out. These are counted as rejections.
 
-The rules and prompt were not changed after seeing these results.
+The rules and prompt were not changed after seeing these results. The only change made in response is the date check.
 
 ## Limits
 
