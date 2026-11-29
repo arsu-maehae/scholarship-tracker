@@ -99,6 +99,12 @@ class Scholarship(Base):
     application_deadline: Mapped[date | None] = mapped_column(Date)
     deadline_note: Mapped[str | None] = mapped_column(Text)
 
+    # Who may apply, as the official page says. open_to_thai None means not
+    # stated or not yet checked; it is not the same as False.
+    open_to_thai: Mapped[bool | None]
+    eligibility_note: Mapped[str | None] = mapped_column(Text)
+    english_requirement: Mapped[str | None] = mapped_column(Text)
+
     # Set by the source pipeline when an official page changed after last_checked.
     # The record stays published; the importer clears it after a newer check.
     source_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -255,8 +255,14 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
             self.assertEqual(connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one(), head)
         inspector = inspect(engine)
         columns = {column["name"]: column["nullable"] for column in inspector.get_columns("scholarships")}
-        for name in ("application_opens", "application_deadline", "deadline_note"):
+        for name in ("application_opens", "application_deadline", "deadline_note",
+                     "open_to_thai", "eligibility_note", "english_requirement"):
             self.assertTrue(columns[name])
+        # The migration adds no default, so existing and new rows start as unknown.
+        with engine.connect() as connection:
+            self.assertEqual(connection.execute(text(
+                "SELECT count(*) FROM scholarships WHERE open_to_thai IS NOT NULL "
+                "OR eligibility_note IS NOT NULL OR english_requirement IS NOT NULL")).scalar_one(), 0)
         self.assertIn("ix_scholarships_application_deadline",
                       {index["name"] for index in inspector.get_indexes("scholarships")})
         self.assertTrue(columns["source_changed_at"])
