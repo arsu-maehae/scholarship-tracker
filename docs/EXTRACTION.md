@@ -90,6 +90,36 @@ Conservative by design: a rule proposes nothing when the page is unclear or disa
 
 The date expressions come from the restart worktree's `extraction.py`. It only proposed deadlines, so the other rules are new. Rules and prompt were written from test fixtures, not tuned on the real snapshots; keep it that way, or the evaluation is not fair.
 
+## First real run (29 November 2026)
+
+The 7 records with page text, prompt `v1-title-scheme`. These are counts of what each extractor did, **not accuracy**; M5 measures that.
+
+| | `pattern` | `ollama` (`gemma4:e4b`) |
+| --- | --- | --- |
+| Runs ok / failed | 7 / 0 | 7 / 0 |
+| Fields proposed | 11 | 40 |
+| Quotes verified / rejected | 11 / 0 | 43 / 2 |
+| Validation rejections | 0 | 3 |
+| Average time per page | under 1 ms | 6.7 s |
+| Tokens in / out | not reported | 11,152 / 2,471 |
+
+No catalogue row changed. The observations below come from reading each value against its quote; the official pages were not re-checked.
+
+### Known limit: a verified quote is not support
+
+- **Dates are the worst case.** Gemma proposed 6 opening or deadline dates on 4 records. None of the 6 quotes states the proposed date, yet all were marked verified and passed validation. EDISS's study start ("August 2027") became both the opening date and the deadline; DAAD's "1 June" was given a year; Global Korea's "February - March" was given days and a year; the NL Scholarship quote has no date at all. `pattern` proposed no dates.
+- Other fields too: `funding_category: full` for Chevening from a sentence about opportunity, `partial` for MEXT from a monthly amount, and an intake year and call status for Fulbright from a 2018 news item.
+- `pattern` also read an FAQ question ("Is the Fulbright grant fully funded?") as full funding and a DAAD entry requirement as a funded bachelor's level.
+
+**Never copy a date unless the quote or the official page states that day, month and year.**
+
+### Other things the run showed
+
+- `pattern` reads "bachelor's or master's programme" as master only, and "Master's or Doctoral programs" as PhD only.
+- When Gemma had no quote or no value it sometimes sent `"N/A"` or `"None"` instead of leaving the field out. These are counted as rejections.
+
+The rules and prompt were not changed after seeing these results.
+
 ## Limits
 
 - A cut page can lose the line that matters.

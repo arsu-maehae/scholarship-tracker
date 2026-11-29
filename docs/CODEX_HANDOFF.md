@@ -151,11 +151,15 @@ Owner changes to the brief (29 November):
 
 Built: `backend/extraction/` (`run` and `review` commands), new Alembic head `c9a1f4e7b2d8` (table `extraction_runs`, including an `input_hash` column the brief did not list, so a corrected title is not served from the cache), no new dependency, extraction tests added to CI.
 
-**Not done yet:** `c9a1f4e7b2d8` is not applied to the local database, and no real page has been extracted. Both wait for the owner's approval.
+Applied to the local database on 29 November with the owner's approval. The backup taken just before is `scholarship_tracker_before_c9a1f4e7b2d8_20261129_134230.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored).
 
-Verified: 50 offline extraction tests; PostgreSQL integration suite, migration upgrade/downgrade/upgrade and `alembic check` on a temporary in-memory database; `run` and `review` there on the two fictional fixture pages, with local `gemma4:e4b`. Gemini has never been called.
+First real run (29 November, once): `pattern` 7 ok, 11 fields proposed, 11 quotes verified; `gemma4:e4b` 7 ok, 40 fields proposed, 43 quotes verified, 2 rejected, 3 validation rejections, 6.7 s per page, 11,152 tokens in and 2,471 out. `australian-rtp` was skipped (no snapshot). Table fingerprints before and after showed changes only in `alembic_version` and `extraction_runs`. No scholarship facts or `last_checked` values changed. Details are in `docs/EXTRACTION.md`.
+
+Verified before the real run: 50 offline extraction tests; PostgreSQL integration suite, migration upgrade/downgrade/upgrade and `alembic check` on a temporary in-memory database; `run` and `review` there on the two fictional fixture pages, with local `gemma4:e4b`. Gemini has never been called.
 
 Known limits:
 
-- The quote check proves a quote is on the page, not that it supports the value. On the hostile fixture Gemma proposed a funding category from a planted sentence (`docs/EXTRACTION.md`).
+- The quote check proves a quote is on the page, not that it supports the value. On the hostile fixture Gemma proposed a funding category from a planted sentence. On the real pages, none of the quotes for Gemma's 6 proposed dates states the date (`docs/EXTRACTION.md`).
 - Only 7 records had page text on 29 November; M5 needs about 15-20 verified records.
+
+Open item for the owner: whether to add a guardrail that rejects a date unless its quote contains that day, month and year. It would be a new prompt version, and M5 would have to say it was added after seeing the first real run.
