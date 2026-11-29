@@ -14,16 +14,13 @@
         "phd"
       ],
       "fields_of_study": null,
-      "funding_category": "full",
+      "funding_category": "unknown",
       "call_status": "unknown",
       "review_state": "published",
       "description": "Graduate scholarship routes at designated South Korean universities. The government overview lists nationality, age, education and academic requirements; check the current guidelines and embassy or university track for your country and subject.",
       "funding_notes": "The government overview lists airfare, Korean-language training fees, tuition and monthly allowances. Award terms, eligibility and the availability of each benefit must be checked in the relevant year's guidelines.",
       "official_url": "https://www.studyinkorea.go.kr/en/plan/scholarship.do",
-      "last_checked": "2026-11-29",
-      "deadline_note": "The page gives months only: applications start around February and differ by track.",
-      "eligibility_note": "The applicant and both parents must hold non-Korean citizenship; under 40; bachelor's or master's degree; GPA at least 80%. Apply through an embassy or a university track; check the guidelines for your country.",
-      "checked_by": "assistant"
+      "last_checked": "2026-11-18"
     },
     {
       "source_key": "nl-scholarship:bachelor-master:overview",

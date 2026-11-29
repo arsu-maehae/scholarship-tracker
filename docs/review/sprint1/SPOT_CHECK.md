@@ -60,7 +60,7 @@ Key: `daad:stem-masters:2027-2028`
 Answered by the owner on 29 November 2026.
 
 - 12 values answered: 11 supported, 1 not.
-- 3 values not answered (4 to 6, Global Korea): the reply still held the blank template for that line. They are **not** checked.
+- 3 values not answered (4 to 6, Global Korea): the reply still held the blank template for that line. They are **not** checked. On 30 November the owner chose to skip Global Korea: it stays unchanged in the catalogue, and its unconfirmed values were removed from the data file.
 
 ### No. 15, DAAD, Open to Thai nationals
 

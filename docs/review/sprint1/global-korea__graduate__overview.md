@@ -39,9 +39,9 @@ Filled by an AI assistant (Claude), not by the owner.
 
 **URL verified from:** https://www.studyinkorea.go.kr/en/plan/scholarship.do
 
-**Decision (write publish or hold):** publish
+**Decision (write publish or hold):** hold (catalogue state stays published)
 
-**Not imported:** waiting for the owner's spot check.
+**Skipped by the owner on 2026-11-30. Not imported.** The values in this sheet are unconfirmed proposals; they were removed from the data file and are not in the catalogue.
 
 **My notes:**
 

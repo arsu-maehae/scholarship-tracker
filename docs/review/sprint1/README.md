@@ -16,7 +16,7 @@ These files are committed to GitHub: keep personal details out of them.
 
 ## Progress
 
-17 filled records were imported on 29 November. Global Korea is filled but **not imported**: its spot-check line was not answered.
+17 filled records were imported on 29 November. Global Korea is filled but **not imported**: the owner skipped it on 30 November, and its new values were removed from the data file.
 
 | Record | Saved copy | Sheet filled | Dates | Published |
 | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ These files are committed to GitHub: keep personal details out of them.
 | [fulbright:thai-graduate:overview](fulbright__thai-graduate__overview.md) | yes | by assistant | no full date | yes |
 | [mext:research-students:overview](mext__research-students__overview.md) | yes | by assistant | no full date | yes |
 | [daad:stem-masters:2027-2028](daad__stem-masters__2027-2028.md) | yes | by assistant | no full date | yes |
-| [global-korea:graduate:overview](global-korea__graduate__overview.md) | yes | by assistant | no full date | yes |
+| [global-korea:graduate:overview](global-korea__graduate__overview.md) | yes | by assistant, skipped | no full date | yes |
 | [nl-scholarship:bachelor-master:overview](nl-scholarship__bachelor-master__overview.md) | yes | by assistant | no full date | yes |
 | [erasmus-mundus:emai:funding-overview](erasmus-mundus__emai__funding-overview.md) | no | no | not checked | yes |
 | [australian-rtp:research-degrees:overview](australian-rtp__research-degrees__overview.md) | no | no | not checked | yes |

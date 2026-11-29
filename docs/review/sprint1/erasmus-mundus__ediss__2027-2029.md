@@ -25,7 +25,7 @@ Filled by an AI assistant (Claude), not by the owner.
 | `degree_levels` | master | kept (confirmed) |
 | `fields_of_study` | ai, data-science, software-engineering | kept (confirmed) |
 | `funding_category` | full | kept (confirmed) |
-| `funding_notes` | Erasmus Mundus route: participation-cost waiver, insurance and EUR 1,400/month for up to 24 months. Competitive selection. | kept (confirmed) |
+| `funding_notes` | Erasmus Mundus route: participation-cost waiver, insurance and EUR 1,400/month for up to 24 months. Competitive selection. | Erasmus Mundus route: participation-cost waiver, insurance and EUR 1,400/month for up to 24 months. Competitive selection. Also listed: EDISS scholarships (participation-cost waiver, insurance, EUR 800/month in year 1 and EUR 310/month in year 2) and tuition-waiver scholarships (participation-cost waiver and insurance). |
 | `intake_year` | 2027 | kept (confirmed) |
 | `application_opens` | (empty) | 2026-11-16 |
 | `application_deadline` | (empty) | 2027-01-12 |
@@ -33,7 +33,7 @@ Filled by an AI assistant (Claude), not by the owner.
 | `call_status` | unknown | open |
 | `description` | Data science and machine learning integrated with software engineering. Consortium study locations depend on the selected mobility route. | kept (confirmed) |
 | `open_to_thai` | (empty) | true |
-| `eligibility_note` | (empty) | Students of all nationalities can apply for the scholarships. Needs a bachelor's or equivalent degree; computer science, software engineering or applied mathematics study is expected. |
+| `eligibility_note` | (empty) | Students of all nationalities can apply for the scholarships. Needs a bachelor's or equivalent degree; computer science, software engineering or applied mathematics study is expected. You must graduate before the academic year starts on 1 August 2027, with proof arriving by the last Friday in July; graduating in September 2027 is too late. |
 | `english_requirement` | (empty) | TOEFL iBT 93 (test before 21 January 2026) or 4.5 with no band below 4 (from that date); or IELTS Academic 6.5 with no score below 6. Online and Home Edition tests are not accepted. |
 
 **Checked on (YYYY-MM-DD):** 2026-11-29
@@ -88,6 +88,16 @@ Filled by an AI assistant (Claude), not by the owner.
   - "minimum score of 4.5, with no band score below 4" (https://www.master-ediss.eu/admission-requirements/, fetched for review 2026-11-29)
   - "minimum score 6,5, with no individual score below 6. The Online version is NOT accepted." (https://www.master-ediss.eu/admission-requirements/, fetched for review 2026-11-29)
 - Note: The application process page calls the same 16 November to 12 January round the "6th EDISS intake (2026-2028)". The rounds page (updated 1 November 2026) and the dates themselves point to intake 7; check before relying on it.
+
+**Corrected on 2026-11-30 after the read audit (owner approved).** Pages as fetched on 2026-11-29; `last_checked` unchanged.
+
+- `funding_notes`
+  - "The EDISS scholarship includes a waiver of the participation costs, a monthly contribution to subsistence costs (800/310€ per month) and health insurance coverage." (https://www.master-ediss.eu/scholarship/, fetched for review 2026-11-29)
+  - "several tuition fee waiver scholarships will be available. The EDISS scholarship includes a waiver of participation costs and health insurance coverage." (https://www.master-ediss.eu/scholarship/, fetched for review 2026-11-29)
+- `eligibility_note`
+  - "The academic year at Åbo Akademi University always starts 1 August. All admitted students must have graduated prior the start of the academic year" (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
+  - "must have arrived to the EDISS programme office by the latest on the last Friday in July at 15:00 (Helsinki time)" (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
+  - "if you graduate in September 2027, you are unfortunately not eligible" (https://www.master-ediss.eu/faq/, fetched for review 2026-11-29)
 
 ## How to write values
 

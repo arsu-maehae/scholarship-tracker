@@ -59,7 +59,7 @@ Goal date: **Saturday 5 December 2026**. A milestone starts when what it needs i
 | M2 Detail page, keyword search, API tests, tracker fixes | M1 | `docs/briefs/DAY2_DETAIL_SEARCH.md` | Done |
 | M3 Source pipeline | M2 | `docs/briefs/DAY3_SOURCE_PIPELINE.md` | Done |
 | M4 AI extraction | M3 | `docs/briefs/M4_AI_EXTRACTION.md` | Done |
-| Data sprint | M4 | `docs/briefs/DATA_SPRINT.md` | Imported 17 assistant-checked records; Global Korea waits for its spot check |
+| Data sprint | M4 | `docs/briefs/DATA_SPRINT.md` | Imported 17 assistant-checked records; Global Korea skipped by the owner (unchanged) |
 | U1 Applicant features | Data sprint part 1 | `docs/briefs/U1_APPLICANT_FEATURES.md` | Done |
 | M5 Evaluation | M4 and about 15–20 verified records | Not written yet | Not started |
 | M6 Deploy, merge to `main`, scheduled runs | M3 | Not written yet | Not started |

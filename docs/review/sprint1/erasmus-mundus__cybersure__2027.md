@@ -20,7 +20,7 @@ Filled by an AI assistant (Claude), not by the owner.
 | `degree_levels` | (empty) | master |
 | `fields_of_study` | (empty) | cybersecurity |
 | `funding_category` | (empty) | full |
-| `funding_notes` | (empty) | Competitive Erasmus Mundus scholarships cover tuition fees, travel and a monthly living allowance. The fees page gives 16,800 EUR a year and up to 18 scholarships for the 2026 intake; the number for 2027 is not stated. |
+| `funding_notes` | (empty) | Competitive Erasmus Mundus scholarships cover tuition fees, travel and a monthly living allowance. Partial scholarships covering tuition only are also offered. The fees page gives 16,800 EUR a year and up to 18 scholarships for the 2026 intake; the number for 2027 is not stated. |
 | `intake_year` | (empty) | 2027 |
 | `application_opens` | (empty) | 2026-11-16 |
 | `application_deadline` | (empty) | 2027-01-04 |
@@ -81,6 +81,8 @@ Filled by an AI assistant (Claude), not by the owner.
 
 - `eligibility_note`
   - "If you are an applicant with citizenship outside of the EU/EEA you are required to submit your final degree documents (degree certificate and consolidated transcript of records) by the application deadline." (https://cybersure-master.eu/faq, fetched for review 2026-11-29)
+- `funding_notes`
+  - "Partial scholarships covering tuition only are also available" (https://cybersure-master.eu/faq, fetched for review 2026-11-29)
 
 ## How to write values
 

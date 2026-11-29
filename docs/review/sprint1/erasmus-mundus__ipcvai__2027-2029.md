@@ -33,7 +33,7 @@ Filled by an AI assistant (Claude), not by the owner.
 | `description` | (empty) | Erasmus Mundus Joint Master in artificial intelligence for image processing and computer vision, in Budapest, Madrid and Bordeaux. |
 | `open_to_thai` | (empty) | true |
 | `eligibility_note` | (empty) | Candidates from all countries. Needs a bachelor's degree in computer science, engineering, mathematics or physics before the programme starts, with an average of at least "Good". |
-| `english_requirement` | (empty) | CEFR B2: IELTS Academic 6.5 with no score below 6, TOEFL iBT 90 or paper-based 580. Not needed for native speakers or a bachelor's taught entirely in English. |
+| `english_requirement` | (empty) | CEFR B2: IELTS Academic 6.5 with no score below 6, TOEFL iBT 90 or paper-based 580, or Cambridge CAE/CPE grade B or C. Not needed for native speakers or a bachelor's taught entirely in English. |
 
 **Checked on (YYYY-MM-DD):** 2026-11-29
 
@@ -79,6 +79,12 @@ Filled by an AI assistant (Claude), not by the owner.
   - "TOEFL iBT : 90" (https://ipcv.eu/how-to-apply/faq/, fetched for review 2026-11-29)
   - "TOEFL paper-based test: 580" (https://ipcv.eu/how-to-apply/faq/, fetched for review 2026-11-29)
   - "Native English speakers do not have to submit English test results." (https://ipcv.eu/how-to-apply/faq/, fetched for review 2026-11-29)
+
+**Corrected on 2026-11-30 after the read audit (owner approved).** Pages as fetched on 2026-11-29; `last_checked` unchanged.
+
+- `english_requirement`
+  - "Cambridge International Examinations CAE/CPE: B/C" (https://ipcv.eu/how-to-apply/faq/, fetched for review 2026-11-29)
+- Note: the FAQ with the Cambridge grades still shows last cycle's dates.
 
 ## How to write values
 

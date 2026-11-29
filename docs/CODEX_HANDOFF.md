@@ -335,7 +335,7 @@ Next: after the owner's approval, back up, apply `e1b5c9d3a7f4`, preview, import
 - The miss: only the first 95 of 156 lines of the DAAD page were read, and its country drop-down is removed by the pipeline's text extraction. Corrected to yes. A re-check of Thai eligibility changed nothing else.
 - `e1b5c9d3a7f4` applied. Backup: `scholarship_tracker_before_e1b5c9d3a7f4_20261129_223652.dump` in `C:\Users\s6601\work\backups\` (listed, not test-restored). The migration changed no row.
 - Imported 17 records (11 newly published, 6 updated). Only the `scholarships` table changed. Now 23 published (17 assistant, 6 owner) and 3 drafts. Source sync preview: no changes. No record is flagged as changed.
-- **Global Korea is held back.** `data/reviewed_global_2026-11-18.json` has its new values, so its preview shows 1 update until the owner answers line B; do not apply that file before then.
+- **Global Korea was held back**, and skipped by the owner on 30 November (see the audit section below).
 
 Follow-ups found:
 
@@ -356,6 +356,9 @@ Follow-ups found:
   3. DAAD: `call_status` closed.
   4. KAUST eligibility note: minimum GPA 3.0.
   - Backup before the import: `scholarship_tracker_before_audit_corrections_20261130_002804.dump` in the backups folder outside the repository (listed, not test-restored).
-- **Not applied** (not part of the four): CYBERSURE tuition-only partial scholarships; EDISS other scholarship types and graduation before August 2027; IPCVai Cambridge CAE/CPE.
-- Global Korea: still not imported; the owner's line B was blank both times.
+- **Applied later on 30 November**, after a second approval: CYBERSURE tuition-only partial scholarships; EDISS other scholarship types and graduation before August 2027; IPCVai Cambridge CAE/CPE (B or C).
+- Global Korea: **skipped by the owner on 30 November.** Not imported; its record in `data/reviewed_global_2026-11-18.json` is back to the base branch's version, so that file matches the database again. The sheet keeps the unconfirmed proposals, marked as such.
 
+### To do
+
+- **Re-check CYBERUS `call_status` after 1 December 2026.** It was recorded as `upcoming` from the 29 November pages; the schedule starts the campaign on 1 December. Check the official page before changing it or `last_checked`.
