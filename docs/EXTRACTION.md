@@ -1,0 +1,102 @@
+# Extraction with evidence
+
+Extraction reads the stored text of each official page and proposes values for the catalogue, each with a quote from the page. A proposal is a draft. Nothing here changes a scholarship, its review state or `last_checked`: a person checks the official page, edits the data file and applies it with the importer.
+
+The comparison is **a pattern baseline against local Gemma**. Gemini is an optional third extractor.
+
+| Extractor | What it is | Where it runs |
+| --- | --- | --- |
+| `pattern` | Rules, no AI | This computer |
+| `ollama` | Gemma (`gemma4:e4b`, or `gemma4:e2b` only if `e4b` is not installed) | This computer |
+| `gemini` | Optional. Google Gemini free tier | Google's servers |
+
+## Commands
+
+Run from `backend`, with the database up and at the current Alembic head. On Windows, `python` is `.\.venv\Scripts\python.exe`.
+
+| Command | What it does |
+| --- | --- |
+| `python -m extraction.run --extractor pattern` | Runs the rules on every source with a snapshot. |
+| `python -m extraction.run --extractor ollama` | Runs local Gemma. Ollama must be running. |
+| `python -m extraction.run --extractor gemini` | Runs Gemini if configured, otherwise says it is skipped. |
+| `... --source-id N` / `--limit N` | One source, or at most N (lowest id first). |
+| `... --force` | Runs again even if a cached run exists. |
+| `... --dry-run` | Shows input sizes and cache hits. No model call, nothing written. |
+| `python -m extraction.review [--source-id N] [--extractor X]` | Reads only: current value, each proposal, its quote and whether it was verified. |
+
+Without `--extractor`, `LLM_PROVIDER` from `.env` is used.
+
+## What is extracted
+
+`application_opens`, `application_deadline`, `deadline_note`, `funding_category`, `degree_levels`, `countries`, `intake_year`, `call_status`, in the importer's formats. `source_key`, `scheme_slug`, `title` and `cycle` always come from the catalogue record.
+
+## Input
+
+All extractors receive the same text: the record's title and scheme name, then the page text from the latest successful snapshot of each active source. The title and scheme name say which scholarship is meant on a page that covers several. They are context, not evidence: a quote must come from the page.
+
+- A page of up to 6,000 characters goes in whole.
+- A longer page keeps matching lines and their neighbours until 6,000 characters: deadlines and full dates, then other date mentions, then funding, then degrees, countries and eligibility. Lines stay in page order. The title and scheme name are not counted in the 6,000.
+- Each run stores the input's length, whether the page was cut, and a hash of the input.
+
+The pattern rules receive the header too but ignore it, so they cannot tell programmes apart.
+
+## Guardrails
+
+1. **Schema.** Gemini and Ollama are given a JSON schema, `{field: {value, quote}}`, at temperature 0. Any other key is recorded as ignored.
+2. **Quote check.** After whitespace normalisation, the quote must appear in the snapshot text, with the same letters and case. No quote, a quote under 3 characters or a quote that is not there rejects the value.
+3. **Validation.** Each value goes through the importer's `validate_document()` with the record's identity fields. If the opening date is after the deadline, both are rejected.
+4. **Empty answers** (`unknown`, empty list, blank) are not proposals and not rejections.
+5. **Failures** (malformed output, timeout, HTTP 429 and other errors) are stored as failed runs. There are no retries. A 429 or a refused request stops the whole command and says how many sources were tried.
+
+### Prompt injection
+
+Page text is data, and the prompt says so. A model cannot change identity fields, publish a record or set `last_checked`, because only the eight fields are read and nothing is applied.
+
+**What the quote check does not do:** it proves the quote is on the page, not that it supports the value, and text planted in a page is on the page. In a trial on the fictional hostile page in `backend/tests/fixtures/injection_page.html` (29 November 2026, `gemma4:e4b`, prompt `v1-title-scheme`), the model ignored the orders to change the title and publish, but proposed `funding_category: full` and quoted a planted sentence that says no such thing; the quote was verified. **Read the quote before using a value.**
+
+## Storage and cache
+
+Each call is a row in `extraction_runs`: snapshot, extractor, model, prompt version, input hash and size, duration, status, error, `proposed`, `rejected` and token counts where the provider reports them.
+
+A successful run is reused when the source, page content, input, extractor, model and prompt version are all the same. Failed runs are never reused. `PROMPT_VERSION` in `backend/extraction/__init__.py` covers the prompt, the schema, the input selection and the pattern rules: change it whenever any of them changes.
+
+`review` shows, for each extractor, its newest successful run on the latest page content (whatever its model or version, which are printed), or its newest failure if none succeeded.
+
+## Providers and privacy
+
+Only public page text, the record's title and scheme name, and the fixed prompt are sent. Tracker data is never read by this code.
+
+**Ollama** is called only on this computer: `OLLAMA_HOST` must be a local address, and no proxy is used. The deployed backend never calls it. If Ollama is not running, the command stops with a message.
+
+**Gemini** runs only when both `GEMINI_API_KEY` and `GEMINI_FREE_TIER_CONFIRMED=true` are set; otherwise it prints "Gemini not configured, skipped". Confirm only for a key from a project with no billing: the code cannot check that. **On the free tier Google may use the input to improve its products** (Google's pricing page, checked 29 November 2026). That is acceptable here only because the input is public page text and catalogue names. Requests are 5 seconds apart, and the key is sent only in a header. The Gemini code is tested with fake replies and has **never been run against the real service**.
+
+Settings are listed in `.env.example`. No SDK is used; both are plain JSON requests.
+
+## Using a proposal
+
+1. `python -m extraction.review --source-id N`.
+2. Open the official page and confirm the value. The quote shows where to look; the page decides.
+3. Edit the record in `backend/data/`, and set `last_checked` to the day you checked.
+4. Preview with `import_catalogue_json.py`, then `--apply`.
+
+## The pattern rules
+
+Conservative by design: a rule proposes nothing when the page is unclear or disagrees with itself.
+
+- Dates need day, month and year on a line that names the deadline or opening (or on the line after such a heading). Two different dates, or words like "or", "expected" or "extended", give nothing.
+- `deadline_note` is proposed only when the deadline line also gives a time or time zone.
+- `degree_levels` and `countries` need one line that names every value found, so one quote can support them.
+- "A bachelor's degree" as a requirement and "applicants from Thailand" are not read as the funded level or the destination.
+
+The date expressions come from the restart worktree's `extraction.py`. It only proposed deadlines, so the other rules are new. Rules and prompt were written from test fixtures, not tuned on the real snapshots; keep it that way, or the evaluation is not fair.
+
+## Limits
+
+- A cut page can lose the line that matters.
+- One snapshot covers one page. A record with several sources gets separate proposals.
+- A page can describe another year or programme than the record's `cycle`. Check it.
+- Pages without a successful snapshot are skipped; check those by hand.
+
+## Tests
+
+`python -m unittest discover -s tests -p "test_extraction*.py" -v` (offline: SQLite and fake replies; opening a connection fails the test). CI runs it, and the PostgreSQL integration suite covers storage on a real database.

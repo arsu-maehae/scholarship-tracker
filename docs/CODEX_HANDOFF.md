@@ -139,3 +139,23 @@ Open items:
 - A baseline cannot show edits made between a record's `last_checked` and 29 November.
 - IPv4 fallback is tested with a fake network, not yet on GitHub's runners.
 - M6: schedule the run (see `docs/PIPELINE.md`).
+
+## 29 November 2026 - M4: extraction with evidence
+
+Branch `feat/ai-extraction`, based on `feat/personal-scholarship-tracker` after PR #4. The PR goes back into that branch. How it works is in `docs/EXTRACTION.md`; the brief is `docs/briefs/M4_AI_EXTRACTION.md`.
+
+Owner changes to the brief (29 November):
+
+- All extractors get the record's title and scheme name plus the focused page text. The prompt version is `v1-title-scheme`.
+- The comparison is pattern vs local Gemma. Gemini is optional and prints "Gemini not configured, skipped" unless `GEMINI_API_KEY` and `GEMINI_FREE_TIER_CONFIRMED=true` are set. The real run covers pattern and Ollama only.
+
+Built: `backend/extraction/` (`run` and `review` commands), new Alembic head `c9a1f4e7b2d8` (table `extraction_runs`, including an `input_hash` column the brief did not list, so a corrected title is not served from the cache), no new dependency, extraction tests added to CI.
+
+**Not done yet:** `c9a1f4e7b2d8` is not applied to the local database, and no real page has been extracted. Both wait for the owner's approval.
+
+Verified: 50 offline extraction tests; PostgreSQL integration suite, migration upgrade/downgrade/upgrade and `alembic check` on a temporary in-memory database; `run` and `review` there on the two fictional fixture pages, with local `gemma4:e4b`. Gemini has never been called.
+
+Known limits:
+
+- The quote check proves a quote is on the page, not that it supports the value. On the hostile fixture Gemma proposed a funding category from a planted sentence (`docs/EXTRACTION.md`).
+- Only 7 records had page text on 29 November; M5 needs about 15-20 verified records.

@@ -2,7 +2,7 @@
 
 The pipeline fetches each scholarship's official pages, keeps a text snapshot of every attempt, and marks a record whose page changed after it was last checked. It never edits scholarship facts, never changes `review_state` and never advances `last_checked`.
 
-Run every command from `backend`, with the database up and at Alembic head `b7e4c1a9d2f3`.
+Run every command from `backend`, with the database up and at the current Alembic head. The stored snapshot text is what `docs/EXTRACTION.md` reads.
 
 ## Commands
 
