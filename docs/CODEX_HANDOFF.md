@@ -292,7 +292,8 @@ Verified: one head, local database current, `alembic check` clean; migration up,
 
 Open items:
 
-- Not yet tried: opening the downloaded `.ics` in a real calendar app, and the Google Calendar link in a signed-in browser. The owner's browser walkthrough is pending.
+- The owner did a browser walkthrough on 29 November and reported that the filter, labels and eligibility section work.
+- Not reported as tried: opening a downloaded `.ics` in a real calendar app, and the Google Calendar link in a signed-in browser. No published record had a deadline, so the catalogue showed no calendar links.
 - The extractors do not propose the three new fields.
 - Every record is unknown for them until the sprint 2 import, so the filter without "not stated" returns nothing for now.
 - The browser tab title is still "frontend".
