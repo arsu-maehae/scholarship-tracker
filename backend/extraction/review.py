@@ -58,7 +58,8 @@ def format_field(run, name):
         return [f"{clean(item['value'])}  [quote verified]", f"\"{clean(item['quote'])}\""]
     if name in run.rejected:
         item = run.rejected[name]
-        state = "quote NOT verified" if item["check"] == "quote" else "quote verified, value invalid"
+        state = {"quote": "quote NOT verified", "support": "quote found, value not stated in it"}.get(
+            item["check"], "quote verified, value invalid")
         lines = [f"REJECTED {clean(item['value'])}  [{state}] {clean(item['reason'])}"]
         if item.get("quote"):
             lines.append(f"\"{clean(item['quote'])}\"")

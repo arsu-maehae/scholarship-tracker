@@ -148,10 +148,13 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(list(rejected), ["intake_year"])
 
     def test_opening_after_deadline_rejects_both_dates(self):
-        proposed, rejected = check({"application_opens": proposal("2030-02-01", DEADLINE_LINE),
-                                    "application_deadline": proposal("2030-01-15", DEADLINE_LINE)})
+        opens, closes = "Opens 1 February 2030.", "Closes 15 January 2030."
+        proposed, rejected = check({"application_opens": proposal("2030-02-01", opens),
+                                    "application_deadline": proposal("2030-01-15", closes)},
+                                   page=f"{opens}\n{closes}")
         self.assertEqual(proposed, {})
-        self.assertEqual(set(rejected), {"application_opens", "application_deadline"})
+        self.assertEqual({name: item["reason"] for name, item in rejected.items()}, dict.fromkeys(
+            ("application_opens", "application_deadline"), "application_opens is later than application_deadline"))
 
     def test_empty_answers_are_neither_proposed_nor_rejected(self):
         answer = {"funding_category": proposal("unknown", DEADLINE_LINE), "call_status": proposal("unknown", ""),
@@ -186,6 +189,103 @@ class CheckTests(unittest.TestCase):
     def test_a_record_the_importer_would_refuse_is_reported(self):
         with self.assertRaises(IdentityError):
             check_proposals({}, PAGE, IDENTITY | {"source_key": "Not Valid"})
+
+
+class DateSupportTests(unittest.TestCase):
+    """v2-date-support: the quote must state the date or year proposed from it."""
+
+    def date_result(self, quote, value="2030-03-03", page=None, field="application_deadline"):
+        proposed, rejected = check({field: proposal(value, quote)}, page=quote if page is None else page)
+        if field in proposed:
+            return "accepted"
+        self.assertEqual((rejected[field]["check"], rejected[field]["value"], rejected[field]["quote"]),
+                         ("support", value, quote))
+        return rejected[field]["reason"]
+
+    def test_a_date_stated_in_full_is_accepted(self):
+        for field in ("application_opens", "application_deadline"):
+            with self.subTest(field=field):
+                self.assertEqual(self.date_result("Deadline: 3 March 2030 at noon.", field=field), "accepted")
+
+    def test_different_written_formats_are_accepted(self):
+        for text in ("3 March 2030", "03 March 2030", "3rd March 2030", "3rd of March, 2030", "3 Mar 2030",
+                     "3 Mar. 2030", "03-Mar-2030", "3 MARCH 2030", "March 3, 2030", "March 3rd 2030",
+                     "Mar. 3, 2030", "March the 3rd, 2030", "2030-03-03", "2030/03/03", "2030.3.3",
+                     "03/03/2030", "3.3.2030", "03-03-2030", "3 March\n2030",
+                     "from 1 February 2030 to 3 March 2030", "01.02.2030-03.03.2030"):
+            with self.subTest(text=text):
+                self.assertEqual(self.date_result(f"Apply by {text}."), "accepted")
+        # Day first and month first are both fine when only one reading is a date.
+        for text in ("31/03/2030", "03/31/2030"):
+            with self.subTest(text=text):
+                self.assertEqual(self.date_result(text, value="2030-03-31"), "accepted")
+
+    def test_day_and_month_without_a_year_is_rejected(self):
+        for quote in ("Apply by 3 March.", "Apply by March 3.", "Applications are possible from 3 March.",
+                      "3 March - 30 April", "03/03", "03/03/30"):
+            with self.subTest(quote=quote):
+                self.assertEqual(self.date_result(quote), "quote does not state this date")
+
+    def test_a_month_or_month_range_is_rejected(self):
+        for value in ("2030-02-01", "2030-02-28", "2030-03-31"):
+            for quote in ("Application Period : February - March", "February - March 2030",
+                          "February 2030 - March 2030", "Studies start in March 2030."):
+                with self.subTest(value=value, quote=quote):
+                    self.assertEqual(self.date_result(quote, value=value), "quote does not state this date")
+
+    def test_a_year_alone_is_not_a_date(self):
+        for quote in ("The 2030 call is open.", "Academic years 2030-32", "N/A for 2030"):
+            for value in ("2030-01-01", "2030-12-31"):
+                with self.subTest(quote=quote, value=value):
+                    self.assertEqual(self.date_result(quote, value=value), "quote does not state this date")
+
+    def test_a_different_date_is_rejected(self):
+        for quote in ("13 March 2030", "30 March 2030", "3 April 2030", "3 March 2031", "March 30, 2030",
+                      "2030-03-30", "3 March and later, 2030"):
+            with self.subTest(quote=quote):
+                self.assertEqual(self.date_result(quote), "quote does not state this date")
+
+    def test_a_numeric_date_that_reads_two_ways_is_rejected(self):
+        for value in ("2030-04-05", "2030-05-04"):
+            with self.subTest(value=value):
+                self.assertEqual(self.date_result("Deadline 04/05/2030", value=value),
+                                 "quote does not state this date")
+
+    def test_a_quote_cut_out_of_a_longer_number_states_nothing(self):
+        page = "Deadline: 13 March 2030."
+        self.assertEqual(self.date_result("3 March 2030", page=page), "quote does not state this date")
+        # The same words elsewhere on the page, whole, do count.
+        self.assertEqual(self.date_result("3 March 2030", page=page + " Interviews: 3 March 2030."), "accepted")
+
+    def test_the_date_must_be_in_the_quote_not_just_on_the_page(self):
+        self.assertEqual(self.date_result("Apply early.", page="Apply early. Deadline 3 March 2030."),
+                         "quote does not state this date")
+
+    def test_intake_year_must_appear_in_its_quote(self):
+        for quote in ("The 2030 intake.", "Academic years 2030-32", "Start on 1 October 2030."):
+            with self.subTest(quote=quote):
+                proposed, _ = check({"intake_year": proposal(2030, quote)}, page=quote)
+                self.assertEqual(proposed["intake_year"]["value"], 2030)
+        for quote in ("Programs in the following academic year", "The 2029 intake.", "Reference 120301",
+                      "Academic year 2029-30"):
+            with self.subTest(quote=quote):
+                proposed, rejected = check({"intake_year": proposal(2030, quote)}, page=quote)
+                self.assertEqual(proposed, {})
+                self.assertEqual((rejected["intake_year"]["check"], rejected["intake_year"]["reason"]),
+                                 ("support", "quote does not state this year"))
+
+    def test_an_unsupported_date_does_not_take_a_supported_one_with_it(self):
+        page = "Applications open in September. Deadline: 15 January 2030."
+        proposed, rejected = check({
+            "application_opens": proposal("2030-09-01", "Applications open in September."),
+            "application_deadline": proposal("2030-01-15", "Deadline: 15 January 2030.")}, page=page)
+        self.assertEqual((list(proposed), list(rejected)), (["application_deadline"], ["application_opens"]))
+
+    def test_other_fields_are_not_held_to_this_rule(self):
+        proposed, rejected = check({"call_status": proposal("closed", "The 2018 programme"),
+                                    "deadline_note": proposal("By 3 March 2030", "See the website")},
+                                   page="The 2018 programme. See the website.")
+        self.assertEqual((set(proposed), rejected), ({"call_status", "deadline_note"}, {}))
 
 
 class PatternTests(unittest.TestCase):
@@ -602,6 +702,19 @@ class DatabaseTests(unittest.TestCase):
         only = []
         review(self.engine, extractor="pattern", output=only.append)
         self.assertNotIn("fake-model", "\n".join(only))
+
+    def test_a_new_version_runs_again_and_keeps_the_old_runs(self):
+        answer = {"application_deadline": proposal("2030-03-01", "Application deadline: 15 January 2030")}
+        with patch.object(extraction_run, "PROMPT_VERSION", "v1-title-scheme"):
+            self.run_with(Fake(Reply(answer)))
+        totals = self.run_with(Fake(Reply(answer)))
+        self.assertEqual((totals.ok, totals.reused, totals.proposed, totals.support_rejected,
+                          totals.quotes_verified), (1, 0, 0, 1, 1))
+        self.assertEqual([row.prompt_version for row in self.runs()], ["v1-title-scheme", "v2-date-support"])
+        self.assertIn("not stated in quote: 1", "\n".join(self.output))
+        lines = []
+        review(self.engine, output=lines.append)
+        self.assertIn("[quote found, value not stated in it] quote does not state this date", "\n".join(lines))
 
     def test_review_ignores_runs_for_older_page_content(self):
         self.run_with(Pattern())

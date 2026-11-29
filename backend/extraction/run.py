@@ -89,6 +89,7 @@ class Totals:
     proposed: int = 0
     quote_rejected: int = 0
     value_rejected: int = 0
+    support_rejected: int = 0
     other_rejected: int = 0
     durations: list = field(default_factory=list)
     tokens_in: int | None = None
@@ -97,13 +98,14 @@ class Totals:
 
     @property
     def quotes_verified(self):
-        # A value is only validated after its quote was found.
-        return self.proposed + self.value_rejected
+        # A value is only validated, then checked for support, after its quote was found.
+        return self.proposed + self.value_rejected + self.support_rejected
 
     def add(self, run):
         self.proposed += len(run.proposed)
         for item in run.rejected.values():
-            name = {"quote": "quote_rejected", "value": "value_rejected"}.get(item["check"], "other_rejected")
+            name = {"quote": "quote_rejected", "value": "value_rejected",
+                    "support": "support_rejected"}.get(item["check"], "other_rejected")
             setattr(self, name, getattr(self, name) + 1)
 
     def add_cost(self, run):
@@ -217,6 +219,7 @@ def summarise(provider, totals, dry_run, output):
     output(f"{head}: {totals.ok} ok, {totals.failed} failed, {totals.reused} reused, {totals.skipped} skipped")
     output(f"  fields proposed: {totals.proposed}; quotes verified: {totals.quotes_verified}; "
            f"quotes rejected: {totals.quote_rejected}; validation rejections: {totals.value_rejected}; "
+           f"not stated in quote: {totals.support_rejected}; "
            f"other fields ignored: {totals.other_rejected} (successful and reused runs)")
     if totals.durations:
         average = sum(totals.durations) / len(totals.durations)

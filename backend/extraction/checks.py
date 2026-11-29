@@ -3,14 +3,19 @@
 1. Only the eight extracted fields are accepted; identity fields come from the record.
 2. A value needs a quote that appears in the snapshot text (whitespace aside).
 3. A value must pass the importer's own validate_document().
+4. A date's quote must state that day, month and year; an intake year's quote
+   must contain that year.
 
-The quote check proves the quote is on the page, not that it supports the value.
+The quote check proves the quote is on the page, and rule 4 covers only dates
+and the intake year. Neither shows that the quote is about the right thing.
 """
 import unicodedata
 
 from extraction import FIELDS
+from extraction.support import states_date, states_year
 from import_catalogue_json import CatalogueError, opens_after_deadline, parse_date, validate_document
 
+DATE_FIELDS = ("application_opens", "application_deadline")
 IDENTITY = ("source_key", "scheme_slug", "title", "cycle")
 MIN_QUOTE = 3
 MAX_KEPT_CHARS = 2000  # how much of a rejected value or quote is stored
@@ -108,12 +113,18 @@ def check_proposals(answer, snapshot_text, identity):
             reject(field, value, quote, "value", str(error).removeprefix("Record 1: "))
             continue
         clean = record[field]
-        proposed[field] = {"value": clean.isoformat() if hasattr(clean, "isoformat") else clean,
-                           "quote": storable(quote)}
+        stored = clean.isoformat() if hasattr(clean, "isoformat") else clean
+        if field in DATE_FIELDS and not states_date(page, normalise(quote), parse_date(stored)):
+            reject(field, stored, quote, "support", "quote does not state this date")
+            continue
+        if field == "intake_year" and not states_year(page, normalise(quote), stored):
+            reject(field, stored, quote, "support", "quote does not state this year")
+            continue
+        proposed[field] = {"value": stored, "quote": storable(quote)}
 
-    dates = [proposed.get(name) for name in ("application_opens", "application_deadline")]
+    dates = [proposed.get(name) for name in DATE_FIELDS]
     if all(dates) and opens_after_deadline(*(parse_date(item["value"]) for item in dates)):
-        for name in ("application_opens", "application_deadline"):
+        for name in DATE_FIELDS:
             item = proposed.pop(name)
             reject(name, item["value"], item["quote"], "value",
                    "application_opens is later than application_deadline")
