@@ -74,6 +74,25 @@ class ValidationTests(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(CatalogueError):
                 validate_document(document(record(**changes)))
 
+    def test_valid_applicant_fields(self):
+        for value in (True, False, None):
+            with self.subTest(open_to_thai=value):
+                cleaned = validate_document(document(record(open_to_thai=value)))[0]
+                self.assertIs(cleaned["open_to_thai"], value)
+        cleaned = validate_document(document(record(
+            eligibility_note="x" * 2000, english_requirement="y" * 500)))[0]
+        self.assertEqual((len(cleaned["eligibility_note"]), len(cleaned["english_requirement"])),
+                         (2000, 500))
+        validate_document(document(record(eligibility_note=None, english_requirement=None)))
+
+    def test_invalid_applicant_fields(self):
+        invalid = [dict(open_to_thai=value) for value in ("true", "false", "yes", "not stated", "", 0, 1, [], {})]
+        for field, limit in (("eligibility_note", 2000), ("english_requirement", 500)):
+            invalid += [{field: value} for value in ("", "   ", " padded ", "x" * (limit + 1), 6.5, True, ["IELTS"])]
+        for changes in invalid:
+            with self.subTest(changes=changes), self.assertRaisesRegex(CatalogueError, next(iter(changes))):
+                validate_document(document(record(**changes)))
+
     def test_opens_after_deadline_in_one_record(self):
         with self.assertRaisesRegex(CatalogueError, "application_opens"):
             validate_document(document(record(application_opens="2027-03-02", application_deadline="2027-03-01")))
@@ -245,6 +264,35 @@ class ImportTests(unittest.TestCase):
         cleared = record(application_opens=None, application_deadline=None, deadline_note=None)
         self.assertEqual(self.run_records(cleared, apply=True)["UPDATE"], 1)
         self.assertEqual(self.application_dates(), (None, None, None))
+
+    def applicant_fields(self):
+        row = self.rows()[0]
+        return row.open_to_thai, row.eligibility_note, row.english_requirement
+
+    def test_new_record_without_applicant_fields_stays_unknown(self):
+        self.run_records(record(), apply=True)
+        self.assertEqual(self.applicant_fields(), (None, None, None))
+
+    def test_omitted_applicant_fields_are_preserved(self):
+        for value in (True, False):
+            with self.subTest(open_to_thai=value):
+                self.run_records(record(open_to_thai=value, eligibility_note="As the page says",
+                                        english_requirement="IELTS 6.5"), apply=True)
+                self.assertEqual(self.run_records(record(), apply=True)["UNCHANGED"], 1)
+                self.assertEqual(self.applicant_fields(), (value, "As the page says", "IELTS 6.5"))
+
+    def test_explicit_null_clears_applicant_fields(self):
+        # False is an answer: clearing it back to unknown must count as a change.
+        full = record(open_to_thai=False, eligibility_note="As the page says", english_requirement="IELTS 6.5")
+        self.run_records(full, apply=True)
+        self.assertEqual(self.run_records(full)["UNCHANGED"], 1)
+        cleared = record(open_to_thai=None, eligibility_note=None, english_requirement=None)
+        self.output.clear()
+        self.assertEqual(self.run_records(cleared)["UPDATE"], 1)
+        self.assertIn("  open_to_thai: false -> null", self.output)
+        self.assertEqual(self.applicant_fields()[0], False)  # preview only
+        self.run_records(cleared, apply=True)
+        self.assertEqual(self.applicant_fields(), (None, None, None))
 
     def flag_source_change(self, detected):
         """A published record checked on 10 January 2026, flagged as the pipeline would."""
