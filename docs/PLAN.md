@@ -22,7 +22,7 @@ Official pages → fetch + snapshot (DE) → pattern / Gemma (Gemini optional) d
 - AI output is always a draft. Only a human publishes facts, only from official sources.
 - Zero spending: Gemini free tier or local Ollama; free hosting tiers only.
 - Only public official pages are ever sent to an AI provider, never personal tracker data.
-- One migration chain. New migrations follow the current head (`c9a1f4e7b2d8` with M4). Never copy `models.py` from the restart worktree (it lacks this branch's columns; autogenerate would drop them).
+- One migration chain. New migrations follow the current head (`d4f8a1c6e2b7` with U1). Never copy `models.py` from the restart worktree (it lacks this branch's columns; autogenerate would drop them).
 - Base branch: `feat/personal-scholarship-tracker`. Each milestone: a branch from it, a PR back into it, merged by the owner after CI passes. `main` is updated in M6, before the scheduled cron is enabled; any last fixes are merged in M7.
 
 ## AI providers (M4–M5)
@@ -58,7 +58,8 @@ Goal date: **Saturday 5 December 2026**. A milestone starts when what it needs i
 | M2 Detail page, keyword search, API tests, tracker fixes | M1 | `docs/briefs/DAY2_DETAIL_SEARCH.md` | Done |
 | M3 Source pipeline | M2 | `docs/briefs/DAY3_SOURCE_PIPELINE.md` | Done |
 | M4 AI extraction | M3 | `docs/briefs/M4_AI_EXTRACTION.md` | Done |
-| Data sprint | M4 | `docs/briefs/DATA_SPRINT.md` | In progress |
+| Data sprint | M4 | `docs/briefs/DATA_SPRINT.md` | In progress (part 2, importing filled sheets, after U1) |
+| U1 Applicant features | Data sprint part 1 | `docs/briefs/U1_APPLICANT_FEATURES.md` | Built; waiting for review and merge |
 | M5 Evaluation | M4 and about 15–20 verified records | Not written yet | Not started |
 | M6 Deploy, merge to `main`, scheduled runs | M3 | Not written yet | Not started |
 | M7 README, demo, release | M1–M6 | Not written yet | Not started |
@@ -70,6 +71,7 @@ What each one delivers:
 - **M3:** safe fetcher, `catalogue_sources` and `source_snapshots`, change detection → `source_changed_at` and a public notice (not `needs_review`, which would hide the record), manual-only sources, local commands (`docs/PIPELINE.md`). Done when a run stores snapshots and flags changes.
 - **M4:** extraction providers (pattern baseline, Ollama, optional Gemini) reading the stored snapshot text (`pipeline/text.py`, written instead of `html_blocks()`), evidence stored separately, quote check, drafts through importer preview. Done when a snapshot becomes a reviewed draft with evidence.
 - **Data sprint:** about 25 published records verified by the owner on official pages, with application dates wherever a page states them; the verified values are M5's answer key. Done when about 15–20 records have a filled review sheet and a snapshot, and the verified values are imported.
+- **U1:** Thai eligibility and English requirement fields, a Thai nationals filter, and "Add to calendar" for confirmed deadlines. Done when merged with CI passing; values arrive with data sprint part 2.
 - **M5:** per-field accuracy of the pattern baseline vs local Gemma (optionally Gemini) on verified records, landscape charts, `docs/EVALUATION.md`. Compare `v1-title-scheme` with `v2-date-support`, stating that the date check was added after seeing the first run on the same 7 pages, so v2 is not tested on unseen data (`docs/EXTRACTION.md`). Done when the evaluation report is committed.
 - **M6:** deploy the catalogue only (Vercel, Render and Neon free tiers), tracker routes disabled in production by config; after CI passes, merge `feat/personal-scholarship-tracker` into `main`, THEN enable the GitHub Actions cron against Neon (scheduled workflows run only from the default branch); adapt backup scripts. Done when the public link works and a scheduled run succeeds.
 - **M7:** README, diagram, demo video, CV bullets, final merge into `main`, `v1.0.0` release tag. Done when every item in the definition of done is ticked.

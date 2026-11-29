@@ -266,3 +266,35 @@ The pipeline could not read 4 of the 14, so their titles and cycles rest on scre
 - Hints sit in their own section below the fields to be verified, so the owner can read the page before them. The README records the bias M5 must mention.
 - Filling rules are written in each sheet. Sheet-only rows (Thai nationals, English requirement, better official page) are not imported.
 - **Next (step 4):** when the owner names filled sheets, read only Verified value, Checked on and the decision; preview, show exact changes, apply after approval. Nothing has been pushed.
+
+## 29 November 2026 - U1: applicant features
+
+Data sprint part 1 was pushed and merged as PR #6, so the "Not pushed" notes above are out of date. U1 is on branch `feat/applicant-fields`, from `feat/personal-scholarship-tracker` after that merge. Brief: `docs/briefs/U1_APPLICANT_FEATURES.md`.
+
+- New Alembic head `d4f8a1c6e2b7` (after `c9a1f4e7b2d8`): nullable `scholarships.open_to_thai`, `eligibility_note`, `english_requirement`, with no default. Applied to the local database on 29 November with the owner's approval. The backup taken just before is `scholarship_tracker_before_d4f8a1c6e2b7_20261129_211029.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored). Every data table had the same row count and content before and after. All new values are empty.
+- Importer: the three fields are optional; omission preserves, `null` clears, the boolean is strict, limits are 2000 and 500 characters. Recording rules are in `docs/REVIEW_CHECKLIST.md`.
+- API: list and detail return the fields and `eligibility_match`. `open_to_thai=true` keeps recorded yes values; `include_unstated_eligibility=true` adds unrecorded ones as unverified; recorded no values never appear under the filter. `open_to_thai=false` means no filter. Relevance order: keyword rank, field match, confirmed eligibility, id.
+- `GET /api/scholarships/{id}/deadline.ics` (`backend/deadline_ics.py`, no new dependency). One all-day event; UID from `source_key`. CI runs its new offline tests.
+- UI: filter checkboxes, eligibility labels, "Eligibility" section, calendar and Google Calendar links, new intro text (headline unchanged). Long card titles now wrap; they made narrow screens scroll sideways.
+- No scholarship facts or `last_checked` values changed. Tracker code is unchanged, and "Add to my tracker" does not copy the new fields.
+
+Owner decisions (29 November):
+
+- Intro wording as approved, which does not claim every record has been checked in this sprint.
+- Records marked not open are labelled on cards and on the detail page.
+- "Include ... not stated yet" is ticked by default.
+- Calendar links are hidden for past deadlines; the `.ics` route still serves any recorded deadline.
+- Google Calendar link included.
+- "International students" counts as yes only when the page restricts no nationalities; otherwise check, and leave unknown if unsure.
+- Review sheets are not changed in U1.
+
+Verified: one head, local database current, `alembic check` clean; migration up, down and up on a temporary PostgreSQL 17 database; 33 importer, 62 pipeline, 63 extraction and 10 calendar tests; PostgreSQL integration and API suite on a temporary database; all four data files preview as unchanged (26 records); frontend build and lint; a scripted headless Edge click-through (38 checks) against a temporary database with fake `[TEST]` records. The script was temporary and is not in the repository.
+
+Open items:
+
+- Not yet tried: opening the downloaded `.ics` in a real calendar app, and the Google Calendar link in a signed-in browser. The owner's browser walkthrough is pending.
+- The extractors do not propose the three new fields.
+- Every record is unknown for them until the sprint 2 import, so the filter without "not stated" returns nothing for now.
+- The browser tab title is still "frontend".
+
+Next: after U1 is merged, `data/catalogue-sprint-2`. The owner fills copies of the sheets in `C:\Users\s6601\work\my-sheets\` (not the repository copies) and will point to them. Map the Thai row `yes` / `no` / `not stated` to `true` / `false` / omitted, and import the English requirement; then update the "sheet only" wording in `docs/review/sprint1/`.
