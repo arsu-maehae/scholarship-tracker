@@ -163,3 +163,43 @@ Known limits:
 
 - The quote check proves a quote is on the page, not that it supports the value. On the hostile fixture Gemma proposed a funding category from a planted sentence. On the real pages, none of the quotes for Gemma's 6 dates under v1 stated the date; v2 rejects them. A stated date can still be the wrong one (`docs/EXTRACTION.md`).
 - Only 7 records had page text on 29 November; M5 needs about 15-20 verified records.
+
+## 29 November 2026 - Data sprint: setup and candidates
+
+Branch `data/catalogue-sprint-1`, based on `feat/personal-scholarship-tracker` after PR #5. Brief: `docs/briefs/DATA_SPRINT.md`. Not pushed.
+
+Owner decisions on the plan (29 November):
+
+- Existing records: the owner writes a value, `keep` or `unknown`. A blank changes nothing, and `last_checked` moves only when every field that has a value is answered. New records: blank means unknown.
+- The 5 records without a snapshot also get sheets, without extractor hints. OCSC's sheet is one of the first: its call may close on 29 December 2026.
+- `seed.py` has no preview: show the code change and the missing schemes, then run after approval.
+- No extraction code or rule changes during the sprint, so the new pages stay unseen by `v2-date-support`.
+
+Tests no longer depend on real data (`17c48d5`): the PostgreSQL integration test and the importer adoption test load fictional records from `backend/tests/fixtures/`. The shipped data and sources files are checked for format only, not counts or listed keys. Verified: 28 importer, 61 pipeline and 63 extraction tests, and the integration test on a temporary in-memory PostgreSQL 17 container.
+
+Candidate screening (step 1) is done and **waits for the owner's approval**. No scheme, record or source was added, and the database was not written to. Screening dates are not recorded here on purpose; they are not catalogue values. M5 should mention that the owner saw them in chat before verifying.
+
+| No. | Candidate | Page |
+| --- | --- | --- |
+| 1 | Hong Kong PhD Fellowship | https://cerg1.ugc.edu.hk/hkpfs/apply.html |
+| 2 | Thai government science and technology scholarship, 2570 | https://stscholar.nstda.or.th/ |
+| 3 | Gates Cambridge | https://www.gatescambridge.org/apply/timeline |
+| 4 | KAUST | https://admissions.kaust.edu.sa/how-to-apply/admission-timelines |
+| 5 | CYBERSURE | https://cybersure-master.eu/ |
+| 6 | DEAI | https://deai.ulb.be/home/students/admission/ |
+| 7 | IPCVai | https://ipcv.eu/ |
+| 8 | VISTEC | https://www.vistec.ac.th/ |
+| 9 | JEMARO | https://jemaro.ec-nantes.fr/english-version/admission/deadlines |
+| 10 | TaiwanICDF | https://www.icdf.org.tw/wSite/np?ctNode=31566&mp=2 |
+| 11 | CYBERUS | https://master-cyberus.eu/admission/schedule-and-selection-process |
+| 12 | Manaaki New Zealand | https://www.nzscholarships.govt.nz/international-tertiary-students/ |
+| 13 | GIST | https://www.gist.ac.kr/iadm/html/sub02/020101.html |
+| 14 | IFRoS | https://ifrosmaster.org/ifros-applicants |
+| 15 | MAIA | https://maiamaster.org/admission/fees-grants/ |
+| 16 | Türkiye Scholarships | https://www.turkiyeburslari.gov.tr/calendar |
+| 17 | ADB-Japan Scholarship Program | https://www.adb.org/work-with-us/careers/japan-scholarship-program/institutions |
+| 18 | Stipendium Hungaricum | https://stipendiumhungaricum.hu/apply/ |
+
+Recommended: 2 to 14. Second page found for EDISS: https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/
+
+Could not be read while screening: Swedish Institute (HTTP 403), campuschina.org (412), Embassy of Japan in Thailand (403), AIT (403), A*STAR SINGA (old address 404, no current page found), KAIST subpages (connection refused), CyberMACS (525), Australian RTP (timeout). The page reader retried si.se once after the 403 and also requested its front page, against the sprint rule; do not request that site again. UPF, OCSC, Oxford and NUS were not requested.
