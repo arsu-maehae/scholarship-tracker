@@ -33,7 +33,7 @@ Filled by an AI assistant (Claude), not by the owner.
 | `call_status` | (empty) | open |
 | `description` | (empty) | Graduate admission at KAUST in Saudi Arabia. Admitted students normally receive the KAUST Fellowship. |
 | `open_to_thai` | (empty) | unknown |
-| `eligibility_note` | (empty) | unknown |
+| `eligibility_note` | (empty) | Minimum permitted GPA: 3.0 on a 4-point scale or equivalent. |
 | `english_requirement` | (empty) | An official English test score is required before enrolment, except for degrees from accredited institutions in the US, Canada, UK, Ireland, Australia or New Zealand, or from KAUST. Minimum scores not read. |
 
 **Checked on (YYYY-MM-DD):** 2026-11-29
@@ -74,6 +74,11 @@ Filled by an AI assistant (Claude), not by the owner.
   - "if admitted, you must provide results that meet our minimum requirements before enrolment." (https://admissions.kaust.edu.sa/info-and-contact/faqs, fetched for review 2026-11-29)
   - "The only exception is if you earned your degree from an accredited institution in the United States, Canada, the United Kingdom, Ireland, Australia, New Zealand" (https://admissions.kaust.edu.sa/info-and-contact/faqs, fetched for review 2026-11-29)
 - `open_to_thai` left unknown: No statement on nationality was read; the entry requirements page could not be fetched.
+
+**Corrected on 2026-11-30 after the read audit (owner approved).** Pages as fetched on 2026-11-29; `last_checked` unchanged.
+
+- `eligibility_note`
+  - "90% of admitted applicants have a GPA above 3.3, and 75% have a GPA above 3.5 on a 4-point scale (or equivalent). The minimum permitted GPA is 3.0." (https://admissions.kaust.edu.sa/info-and-contact/faqs, fetched for review 2026-11-29)
 
 ## How to write values
 

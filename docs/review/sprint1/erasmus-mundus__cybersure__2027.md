@@ -28,7 +28,7 @@ Filled by an AI assistant (Claude), not by the owner.
 | `call_status` | (empty) | open |
 | `description` | (empty) | Erasmus Mundus Joint Master in cybersecurity and assurance, taught in English across seven European universities. |
 | `open_to_thai` | (empty) | true |
-| `eligibility_note` | (empty) | Open to all nationalities. Needs a bachelor's degree (at least 180 ECTS or three years of full-time study) in computer science, information technology or a related field. |
+| `eligibility_note` | (empty) | Open to all nationalities. Needs a bachelor's degree (at least 180 ECTS or three years of full-time study) in computer science, information technology or a related field. Applicants with citizenship outside the EU/EEA, such as Thai citizens, must submit their final degree certificate and transcript by the application deadline. |
 | `english_requirement` | (empty) | IELTS Academic 6.5 (writing 6.0); TOEFL iBT 92 (writing 22) for tests before 21 January 2026, or 4.5 in total, writing and each section from that date; C1 Advanced A to C; C2 Proficiency A to C1. Some previous degrees are exempt. |
 
 **Checked on (YYYY-MM-DD):** 2026-11-29
@@ -76,6 +76,11 @@ Filled by an AI assistant (Claude), not by the owner.
   - "92 | 22 | -" (https://cybersure-master.eu/admission, fetched for review 2026-11-29)
   - "4.5 | 4.5 | 4.5" (https://cybersure-master.eu/admission, fetched for review 2026-11-29)
   - "Exemptions from the English Language Test Requirement" (https://cybersure-master.eu/admission, fetched for review 2026-11-29)
+
+**Corrected on 2026-11-30 after the read audit (owner approved).** Pages as fetched on 2026-11-29; `last_checked` unchanged.
+
+- `eligibility_note`
+  - "If you are an applicant with citizenship outside of the EU/EEA you are required to submit your final degree documents (degree certificate and consolidated transcript of records) by the application deadline." (https://cybersure-master.eu/faq, fetched for review 2026-11-29)
 
 ## How to write values
 

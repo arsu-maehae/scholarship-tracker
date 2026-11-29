@@ -26,10 +26,10 @@ Filled by an AI assistant (Claude), not by the owner.
 | `funding_category` | (empty) | tuition_only |
 | `funding_notes` | (empty) | Five consortium scholarships equivalent to a fee waiver, for up to 20 students, at most two per country. The annual fee is €4,500. Travel, food and lodging are not covered. The support page values the scholarships at 9,000 €. |
 | `intake_year` | (empty) | 2027 |
-| `application_opens` | (empty) | unknown |
+| `application_opens` | (empty) | 2026-12-01 |
 | `application_deadline` | (empty) | 2027-03-31 |
-| `deadline_note` | (empty) | Closes 31 March 2027, 23:59 CET. The official pages disagree on whether applications have opened: the front page says they are now open, and also that they start early December 2026. |
-| `call_status` | (empty) | unknown |
+| `deadline_note` | (empty) | Closes 31 March 2027, 23:59 CET. The admission schedule at the foot of the official pages starts the campaign on 1 December 2026; on 29 November the front-page banner already said applications were open. |
+| `call_status` | (empty) | upcoming |
 | `description` | (empty) | Erasmus Mundus Joint Master in cybersecurity, studied in France, Estonia and Luxembourg or Belgium, with an international internship. |
 | `open_to_thai` | (empty) | true |
 | `eligibility_note` | (empty) | Students from anywhere in the world. Needs a bachelor's (at least 180 ECTS) or master's degree with a major in computer science or computer engineering, or the exceptional experience route. |
@@ -77,8 +77,16 @@ Filled by an AI assistant (Claude), not by the owner.
 - `english_requirement`
   - "IELTS (Academic) 5.5, TOEFL (paper based) 570, TOEFL (computer based) 230, TOEFL (internet based) 72." (https://master-cyberus.eu/admission/intake-conditions, fetched for review 2026-11-29)
   - "are exempted from submitting a language certificate" (https://master-cyberus.eu/admission/intake-conditions, fetched for review 2026-11-29)
-- `call_status` left unknown: Official pages contradict each other.
-- `application_opens` left unknown: Only "early December 2026".
+
+**Corrected on 2026-11-30 after the read audit (owner approved).** Pages as fetched on 2026-11-29; `last_checked` unchanged.
+
+- `application_opens`
+  - "1 December 2026 Start of campaign" (https://master-cyberus.eu/admission/schedule-and-selection-process, footer, in the page HTML but not in the saved text 2026-11-29)
+- `call_status`
+  - "1 December 2026 Start of campaign" (https://master-cyberus.eu/admission/schedule-and-selection-process, footer, in the page HTML but not in the saved text 2026-11-29)
+- `deadline_note`
+  - "1 December 2026 Start of campaign 31 March 2027 Submission deadline" (https://master-cyberus.eu/admission/schedule-and-selection-process, footer, in the page HTML but not in the saved text 2026-11-29)
+  - "Applications are now open." (https://master-cyberus.eu/, fetched for review 2026-11-29)
 
 ## How to write values
 

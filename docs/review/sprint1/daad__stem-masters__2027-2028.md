@@ -29,7 +29,7 @@ Filled by an AI assistant (Claude), not by the owner.
 | `application_opens` | (empty) | unknown |
 | `application_deadline` | (empty) | unknown |
 | `deadline_note` | (empty) | Application deadlines are updated each year and are not stated on this page. |
-| `call_status` | unknown | unknown |
+| `call_status` | unknown | closed |
 | `description` | For high-achieving applicants from eligible developing and emerging countries pursuing a full-time, on-campus STEM master's in Germany. A recognised first degree is required; applicants who already hold a master's at the deadline are ineligible. Check country eligibility and language requirements with DAAD. | kept (confirmed) |
 | `open_to_thai` | (empty) | true |
 | `eligibility_note` | (empty) | Only for the countries in the page's list, which includes Thailand. The page means the country you live in and apply from; others are told to ask DAAD. Needs a first degree and no master's, and no more than 15 months' residence in Germany at the deadline. |
@@ -83,6 +83,11 @@ Filled by an AI assistant (Claude), not by the owner.
 - `english_requirement`
   - "You must have already reached at least level B1." (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
   - "German universities often specify exactly which language certificates are accepted and what level of proficiency is required." (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
+
+**Corrected on 2026-11-30 after the read audit (owner approved).** Pages as fetched on 2026-11-29; `last_checked` unchanged.
+
+- `call_status`
+  - "Currently you cannot apply for this programme." (https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130, saved snapshot 2026-11-29)
 
 ## How to write values
 

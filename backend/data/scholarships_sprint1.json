@@ -97,7 +97,8 @@
       "description": "Graduate admission at KAUST in Saudi Arabia. Admitted students normally receive the KAUST Fellowship.",
       "english_requirement": "An official English test score is required before enrolment, except for degrees from accredited institutions in the US, Canada, UK, Ireland, Australia or New Zealand, or from KAUST. Minimum scores not read.",
       "last_checked": "2026-11-29",
-      "checked_by": "assistant"
+      "checked_by": "assistant",
+      "eligibility_note": "Minimum permitted GPA: 3.0 on a 4-point scale or equivalent."
     },
     {
       "source_key": "erasmus-mundus:cybersure:2027",
@@ -130,7 +131,7 @@
       "call_status": "open",
       "description": "Erasmus Mundus Joint Master in cybersecurity and assurance, taught in English across seven European universities.",
       "open_to_thai": true,
-      "eligibility_note": "Open to all nationalities. Needs a bachelor's degree (at least 180 ECTS or three years of full-time study) in computer science, information technology or a related field.",
+      "eligibility_note": "Open to all nationalities. Needs a bachelor's degree (at least 180 ECTS or three years of full-time study) in computer science, information technology or a related field. Applicants with citizenship outside the EU/EEA, such as Thai citizens, must submit their final degree certificate and transcript by the application deadline.",
       "english_requirement": "IELTS Academic 6.5 (writing 6.0); TOEFL iBT 92 (writing 22) for tests before 21 January 2026, or 4.5 in total, writing and each section from that date; C1 Advanced A to C; C2 Proficiency A to C1. Some previous degrees are exempt.",
       "last_checked": "2026-11-29",
       "checked_by": "assistant"
@@ -256,13 +257,15 @@
       "funding_notes": "Five consortium scholarships equivalent to a fee waiver, for up to 20 students, at most two per country. The annual fee is €4,500. Travel, food and lodging are not covered. The support page values the scholarships at 9,000 €.",
       "intake_year": 2027,
       "application_deadline": "2027-03-31",
-      "deadline_note": "Closes 31 March 2027, 23:59 CET. The official pages disagree on whether applications have opened: the front page says they are now open, and also that they start early December 2026.",
+      "deadline_note": "Closes 31 March 2027, 23:59 CET. The admission schedule at the foot of the official pages starts the campaign on 1 December 2026; on 29 November the front-page banner already said applications were open.",
       "description": "Erasmus Mundus Joint Master in cybersecurity, studied in France, Estonia and Luxembourg or Belgium, with an international internship.",
       "open_to_thai": true,
       "eligibility_note": "Students from anywhere in the world. Needs a bachelor's (at least 180 ECTS) or master's degree with a major in computer science or computer engineering, or the exceptional experience route.",
       "english_requirement": "Shown after the interview: IELTS Academic 5.5, TOEFL iBT 72 (paper 570, computer 230) or Cambridge FCE. Studies completed in listed English-speaking countries are exempt.",
       "last_checked": "2026-11-29",
-      "checked_by": "assistant"
+      "checked_by": "assistant",
+      "application_opens": "2026-12-01",
+      "call_status": "upcoming"
     },
     {
       "source_key": "manaaki:tertiary:2027",
