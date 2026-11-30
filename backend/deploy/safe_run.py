@@ -19,7 +19,8 @@ from sqlalchemy.engine import make_url
 
 BACKEND = Path(__file__).resolve().parent.parent
 HIDDEN = "[hidden]"
-ADDRESS = re.compile(r"postgres(?:ql)?(?:\+\w+)?://[^\s'\"]*", re.IGNORECASE)
+# At least one character after the scheme, so advice naming "postgresql://" stays readable.
+ADDRESS = re.compile(r"postgres(?:ql)?(?:\+\w+)?://[^\s'\"]+", re.IGNORECASE)
 IPV4 = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
 IPV6 = re.compile(r"(?<![\w:.])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\w:])", re.IGNORECASE)
 # Words of a connection string that are not secret and appear in ordinary output.

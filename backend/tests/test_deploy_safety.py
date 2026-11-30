@@ -13,6 +13,7 @@ import sys
 import unittest
 
 from deploy.safe_run import safe_errors, scrub, secret_parts
+from settings import SettingsError, database_url
 
 BACKEND = Path(__file__).resolve().parent.parent
 ROOT = BACKEND.parent
@@ -39,7 +40,8 @@ class WrappedCommandTests(unittest.TestCase):
         self.assertNotEqual(code, 0, output)
         for secret in secrets:
             self.assertNotIn(secret.lower(), output.lower())
-        self.assertNotRegex(output, r"postgres(ql)?(\+\w+)?://")
+        # The bare scheme may appear in advice; nothing may follow it.
+        self.assertNotRegex(output, r"postgres(ql)?(\+\w+)?://[^\s'\"]")
         self.assertNotIn("Traceback", output)
         return output
 
@@ -89,6 +91,16 @@ class FilterTests(unittest.TestCase):
             self.assertNotIn(secret.lower(), line.lower())
         encoded = secret_parts("postgresql://owner:p%40ss-word@db.example.invalid/app")
         self.assertNotIn("p@ss-word", scrub("password p@ss-word", encoded))
+
+    def test_the_advice_about_a_bad_address_stays_readable(self):
+        with self.assertRaises(SettingsError) as caught:
+            database_url({"APP_MODE": "public", "DATABASE_URL": "not an address"})
+        line = f"settings.SettingsError: {caught.exception}"
+        self.assertIn("start with postgresql:// and", line)
+        self.assertEqual(safe_errors([line + "\n"], self.secrets), [line])
+        # Anything after the scheme is still removed, however short.
+        for address in ("postgresql://x", "POSTGRES://u@h", "postgresql+psycopg://h/d"):
+            self.assertEqual(scrub(f"see {address} now", []), "see [hidden] now")
 
     def test_error_output_is_withheld_except_the_commands_own_messages(self):
         lines = [
