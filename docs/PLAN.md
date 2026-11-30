@@ -62,7 +62,7 @@ Goal date: **Saturday 5 December 2026**. A milestone starts when what it needs i
 | Data sprint | M4 | `docs/briefs/DATA_SPRINT.md` | Imported 17 assistant-checked records; Global Korea skipped by the owner (unchanged) |
 | U1 Applicant features | Data sprint part 1 | `docs/briefs/U1_APPLICANT_FEATURES.md` | Done |
 | M5 Evaluation | M4 and about 15–20 verified records | Not written yet | Not started |
-| M6 Deploy, merge to `main`, scheduled runs | M3 | Not written yet | Not started |
+| M6 Deploy, merge to `main`, scheduled runs | M3 | `docs/briefs/M6_DEPLOY.md` | Code done on `feat/deploy`; nothing pushed or hosted yet. Live URL: none yet |
 | M7 README, demo, release | M1–M6 | Not written yet | Not started |
 
 What each one delivers:
@@ -74,7 +74,7 @@ What each one delivers:
 - **Data sprint:** about 25 published records checked on official pages, with application dates wherever a page states them. From 29 November the sheets are filled by an AI assistant and spot-checked by the owner. Done when about 15–20 records have a filled review sheet and a snapshot, and the values are imported.
 - **U1:** Thai eligibility and English requirement fields, a Thai nationals filter, and "Add to calendar" for confirmed deadlines. Done when merged with CI passing; values arrive with data sprint part 2.
 - **M5:** per-field agreement of the pattern baseline and local Gemma (optionally Gemini) with the AI-assistant labels (not accuracy: no human-verified answer key; owner-checked values reported separately), landscape charts, `docs/EVALUATION.md`. Compare `v1-title-scheme` with `v2-date-support`, stating that the date check was added after seeing the first run on the same 7 pages, so v2 is not tested on unseen data (`docs/EXTRACTION.md`). Done when the evaluation report is committed.
-- **M6:** deploy the catalogue only (Vercel, Render and Neon free tiers), tracker routes disabled in production by config; after CI passes, merge `feat/personal-scholarship-tracker` into `main`, THEN enable the GitHub Actions cron against Neon (scheduled workflows run only from the default branch); adapt backup scripts. Done when the public link works and a scheduled run succeeds.
+- **M6:** deploy the catalogue only (Vercel, Render and Neon free tiers), tracker routes disabled in production by config, a browser-only saved list for visitors; after CI passes, merge `feat/personal-scholarship-tracker` into `main`, which enables the daily GitHub Actions check against Neon (scheduled workflows run only from the default branch). `docs/DEPLOY.md` has the steps. Backup scripts are not part of the M6 brief; the online catalogue can be rebuilt from the repository. Done when the public link works and a scheduled run succeeds.
 - **M7:** README, diagram, demo video, CV bullets, final merge into `main`, `v1.0.0` release tag. Done when every item in the definition of done is ticked.
 
 ## Ongoing: verify scholarships (owner)

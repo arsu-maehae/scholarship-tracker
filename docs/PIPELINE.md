@@ -103,6 +103,6 @@ For "Almost no visible text", the first 8 KB of raw HTML is stored under the rea
 - The time limit does not strictly bound a server that sends its headers very slowly.
 - IPv4 fallback is tested with a fake network, not yet on GitHub's runners.
 
-## Scheduling (milestone M6, not enabled yet)
+## Scheduling (milestone M6, runs once it is on `main`)
 
-A GitHub Actions workflow on a schedule will run `python -m pipeline.run` and then `pipeline.report` against the hosted (Neon) database, with the connection details held in repository secrets. Scheduled workflows run only from the default branch, so `feat/personal-scholarship-tracker` is merged into `main` first. Sources are still changed by hand with `sync`.
+`.github/workflows/page-checks.yml` runs `pipeline.run` and then `pipeline.report` once a day against the hosted database, with the writer role's connection string in the repository secret `DATABASE_URL_WRITER`. The logs are public, so both run through `python -m deploy.safe_run`. Sources are still changed by hand with `sync`. See `docs/DEPLOY.md`.
