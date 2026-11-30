@@ -2,7 +2,7 @@
 Run one step against the hosted database. Run it yourself, in your own PowerShell
 window, so the connection string never reaches a chat, a file or command history:
 
-  powershell -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step load
+  powershell.exe -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step load
 
   migrate  apply the Alembic migrations (owner role)
   load     preview, then load or update the public catalogue and its source list

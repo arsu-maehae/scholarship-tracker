@@ -48,10 +48,10 @@ What the code does with these:
 ## First setup
 
 1. **Neon:** create the project. Copy the owner connection string (the direct one, not the pooled one).
-2. **Migrate**, from the project root, in your own PowerShell window. Paste the string at the hidden prompt:
+2. **Migrate**, from the project root, in your own PowerShell window. Paste the string at the hidden prompt. Type `powershell.exe` with its extension: on the owner's PC a bare `powershell` finds an empty file in `System32` first, and Windows asks which app should open it.
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step migrate
+   powershell.exe -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step migrate
    ```
 
 3. **Roles:** open `backend/deploy/roles.sql`, paste it into the Neon SQL editor, replace `CHANGE_1` and `CHANGE_2` with two different long passwords, and run it once. This prints one suitable password, using only characters that are safe inside a connection string:
@@ -64,7 +64,7 @@ What the code does with these:
 4. **Load** the catalogue with the writer string:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step load
+   powershell.exe -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step load
    ```
 
 5. **GitHub:** add the writer string as the repository secret `DATABASE_URL_WRITER`.
@@ -99,7 +99,7 @@ In the same change, add those lines to `backend/deploy/roles.sql`, so a rebuilt 
 Do the usual local steps first (preview, apply, commit the data file), so the repository files are the newest version. Then, from the project root:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step load
+powershell.exe -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step load
 ```
 
 It previews every change and saves only after you type `apply`; then it previews the source list and asks again. No redeploy is needed. The output holds no connection details.
