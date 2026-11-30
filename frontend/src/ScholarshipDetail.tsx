@@ -7,8 +7,11 @@ import type { TrackerState, TrackerStates } from './AddToTracker'
 import CardBadges from './CardBadges'
 import { callStatus, countryName, formatDate, label, officialLink } from './catalogueData'
 import type { ScholarshipDetails } from './catalogueData'
+import { apiFetch, isPublic, serverHint } from './config'
 import { resultsHash } from './detailRoute'
+import SaveToList from './SaveToList'
 import SourceChangeNotice from './SourceChangeNotice'
+import WakingNotice from './WakingNotice'
 
 type State = { status: 'loading' } | { status: 'missing' } | { status: 'error'; message: string } | { status: 'ready'; item: ScholarshipDetails }
 type Props = {
@@ -29,10 +32,10 @@ export default function ScholarshipDetail({ id, onBack, trackerStates, onTracker
   useEffect(() => {
     if (!/^\d+$/.test(id)) return
     const controller = new AbortController()
-    fetch(`/api/scholarships/${id}`, { signal: controller.signal }).then(async response => {
+    apiFetch(`/api/scholarships/${id}`, controller.signal).then(async response => {
       // 422 means an id no record can have, which reads the same to a visitor.
       if (response.status === 404 || response.status === 422) return setState({ status: 'missing' })
-      if (!response.ok) throw new Error(`Request failed (${response.status}). Check that the backend is running and try again.`)
+      if (!response.ok) throw new Error(`Request failed (${response.status}). ${serverHint}`)
       const item = await response.json() as ScholarshipDetails
       if (!controller.signal.aborted) setState({ status: 'ready', item })
     }).catch((error: unknown) => {
@@ -47,7 +50,7 @@ export default function ScholarshipDetail({ id, onBack, trackerStates, onTracker
   const url = item && officialLink(item.official_url)
   return <section className="detail-panel" aria-busy={state.status === 'loading'}>
     <a className="back-link" href={resultsHash} onClick={onBack}>← Back to results</a>
-    {state.status === 'loading' && <div className="state-card" role="status">Loading scholarship…</div>}
+    {state.status === 'loading' && <div className="state-card" role="status">Loading scholarship…<WakingNotice /></div>}
     {state.status === 'missing' && <div className="state-card" role="alert"><h3>This scholarship is not in the public catalogue</h3><p><a className="official-link" href={resultsHash} onClick={onBack}>Back to the search results</a></p></div>}
     {state.status === 'error' && <div className="state-card" role="alert"><h3>We couldn’t load this scholarship</h3><p>{state.message}</p><button type="button" className="primary-button" onClick={() => { setState({ status: 'loading' }); setAttempt(value => value + 1) }}>Try again</button></div>}
     {item && <article className="scholarship-card scholarship-detail">
@@ -90,7 +93,9 @@ export default function ScholarshipDetail({ id, onBack, trackerStates, onTracker
       <h2>Official source</h2>
       <p>{url ? <a className="official-link" href={url} target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a> : 'Official link not recorded'}</p>
       <p className="source-note">Last checked: {item.last_checked ?? 'Not recorded'}. Confirm current eligibility, coverage and dates on the official website.</p>
-      <AddToTracker item={item} place="detail" state={trackerStates[item.id]} onState={onTrackerState} onShowTracker={onShowTracker} />
+      {isPublic
+        ? <SaveToList item={item} onShowList={() => onShowTracker()} />
+        : <AddToTracker item={item} place="detail" state={trackerStates[item.id]} onState={onTrackerState} onShowTracker={onShowTracker} />}
     </article>}
   </section>
 }

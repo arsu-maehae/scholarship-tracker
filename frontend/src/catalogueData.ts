@@ -1,4 +1,5 @@
 // Catalogue types, display labels and date rules, kept out of the components.
+import { apiUrl } from './config'
 
 export type Scholarship = {
   id: number; source_key: string | null; title: string; scheme: { name: string; slug: string }
@@ -66,7 +67,7 @@ export function calendarLinks(item: Scholarship, today: string) {
   }).toString()
   const full = google(item.deadline_note)
   // A very long note would make an address that is refused; leave the note out then.
-  return { file: `/api/scholarships/${item.id}/deadline.ics`, google: full.length > 6000 ? google(null) : full }
+  return { file: apiUrl(`/api/scholarships/${item.id}/deadline.ics`), google: full.length > 6000 ? google(null) : full }
 }
 
 export function closingBadge(deadline: string | null, today: string) {

@@ -107,7 +107,7 @@ def active_sources(session, source_id=None, limit=None):
 def record_attempt(session, source, attempt, fetched_at, dry_run):
     """Compare with the previous snapshot and, unless dry_run, store this one."""
     scholarship = session.get(Scholarship, source.scholarship_id)
-    outcome, flagged = "failed", False
+    outcome, flagged, previous = "failed", False, None
     if attempt.content_hash is not None:
         previous = session.execute(
             select(SourceSnapshot.content_hash, SourceSnapshot.fetched_at)
@@ -119,7 +119,12 @@ def record_attempt(session, source, attempt, fetched_at, dry_run):
         # "Changed after our last check" means nothing for a record never checked.
         flagged = outcome == "changed" and scholarship.last_checked is not None
     if not dry_run:
-        session.add(SourceSnapshot(source_id=source.id, fetched_at=fetched_at, **vars(attempt)))
+        values = dict(vars(attempt))
+        if previous is not None and previous.content_hash == attempt.content_hash:
+            # The text is already stored with an earlier snapshot of this source,
+            # so the newest stored text is always the page as it is now.
+            values["text"] = None
+        session.add(SourceSnapshot(source_id=source.id, fetched_at=fetched_at, **values))
         if flagged:
             scholarship.source_changed_at = fetched_at
     return outcome, flagged

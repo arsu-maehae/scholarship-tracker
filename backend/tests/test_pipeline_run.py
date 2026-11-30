@@ -15,6 +15,7 @@ import unittest
 from sqlalchemy import JSON, create_engine, select
 from sqlalchemy.orm import Session
 
+from extraction.run import latest_snapshot
 from fake_http import Response, redirect, web
 from models import Base, CatalogueSource, Scholarship, ScholarshipScheme, SourceSnapshot
 from pipeline.official_page import FetchError, fetch
@@ -337,6 +338,27 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(self.fetch_all({AWARD: html(CHANGED_PAGE)}, day=14)["unchanged"], 1)
         self.assertEqual(self.record().source_changed_at.date(), date(2030, 1, 13))
         self.assertEqual(len(self.snapshots()), 4)
+
+    def test_text_is_stored_only_when_the_page_differs(self):
+        self.sync()
+        # first, same, failure, same, changed, same, back to the first, same after a newer check
+        for day, page in ((11, html()), (12, html()), (13, Response(503)), (14, html()),
+                          (15, html(CHANGED_PAGE)), (16, html(CHANGED_PAGE)), (17, html())):
+            self.fetch_all({AWARD: page}, day=day)
+        self.change_record(last_checked=date(2030, 1, 18))
+        self.assertEqual(self.fetch_all({AWARD: html()}, day=19)["baseline"], 1)
+        rows = self.snapshots()
+        self.assertEqual([row.text is not None for row in rows],
+                         [True, False, False, False, True, False, True, False])
+        # Every successful row keeps its hash, so detection does not need the text.
+        self.assertEqual([row.content_hash is not None for row in rows],
+                         [True, True, False, True, True, True, True, True])
+        self.assertEqual(self.fetch_all({AWARD: html(CHANGED_PAGE)}, day=20)["changed"], 1)
+        # The newest stored text is the page as it is now, which extraction reads.
+        with Session(self.engine) as session:
+            latest = latest_snapshot(session, 1)
+        self.assertEqual(latest.content_hash, self.snapshots()[-1].content_hash)
+        self.assertEqual(content_hash(latest.text), latest.content_hash)
 
     def test_failure_is_stored_and_is_not_a_change(self):
         self.sync()

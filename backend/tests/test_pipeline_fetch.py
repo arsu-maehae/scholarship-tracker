@@ -2,9 +2,11 @@
 
 Run from backend: python -m unittest discover -s tests -p "test_pipeline*.py" -v
 """
+import gzip
 import time
 import unittest
 from unittest.mock import patch
+import zlib
 
 from fake_http import PUBLIC, Response, redirect, web
 from pipeline import official_page
@@ -158,14 +160,83 @@ class FetchTests(unittest.TestCase):
                 fetch(URL)
             self.assertIs(caught.exception.timed_out, timed_out)
 
-    def test_cut_off_compressed_and_timed_out_pages(self):
+    def test_cut_off_and_timed_out_pages(self):
         for response, message in ((Response(body=b"half", missing=100), "closed before"),
-                                  (Response(body=b"x", headers={"Content-Encoding": "gzip"}), "Compressed"),
                                   (TimeoutError(), "TimeoutError"),
                                   (ConnectionResetError(), "ConnectionResetError")):
             with self.subTest(message=message), web({URL: response}):
                 with self.assertRaisesRegex(FetchError, message):
                     fetch(URL)
+
+
+PAGE = b"<p>Compressed scholarship page [TEST].</p>" * 50
+
+
+def raw_deflate(body):
+    packer = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+    return packer.compress(body) + packer.flush()
+
+
+def encoded(body, encoding):
+    return Response(body=body, headers={"Content-Encoding": encoding, "Content-Length": str(len(body))})
+
+
+class CompressionTests(unittest.TestCase):
+    def fetched(self, response):
+        with web({URL: response}):
+            return fetch(URL).body
+
+    def refused(self, response, message):
+        with self.assertRaisesRegex(FetchError, message) as caught:
+            self.fetched(response)
+        self.assertEqual((caught.exception.status, caught.exception.final_url), (200, URL))
+
+    def test_normal_gzip_and_deflate_pages(self):
+        for encoding, body in (("gzip", gzip.compress(PAGE)), ("x-gzip", gzip.compress(PAGE)),
+                               ("GZip", gzip.compress(PAGE)), ("deflate", zlib.compress(PAGE)),
+                               ("deflate", raw_deflate(PAGE)), ("identity", PAGE)):
+            with self.subTest(encoding=encoding, size=len(body)):
+                self.assertEqual(self.fetched(encoded(body, encoding)), PAGE)
+        # We still ask servers not to compress.
+        with web({URL: Response()}) as requests:
+            fetch(URL)
+        self.assertEqual(requests[0][1]["Accept-Encoding"], "identity")
+
+    def test_the_limit_applies_after_decompression(self):
+        full, over = b"x" * MAX_BYTES, b"x" * (MAX_BYTES + 1)
+        for encoding, pack in (("gzip", gzip.compress), ("deflate", zlib.compress), ("deflate", raw_deflate)):
+            with self.subTest(encoding=encoding, pack=pack.__name__):
+                self.assertEqual(len(self.fetched(encoded(pack(full), encoding))), MAX_BYTES)
+                self.assertLess(len(pack(over)), 20_000)  # small download, large page
+                self.refused(encoded(pack(over), encoding), "5 MB size limit")
+        # A far larger page is stopped at the limit too.
+        self.refused(encoded(gzip.compress(b"x" * (20 * MAX_BYTES)), "gzip"), "5 MB size limit")
+
+    def test_the_limit_applies_to_the_download_as_well(self):
+        self.refused(Response(body=b"x" * (MAX_BYTES + 1), headers={"Content-Encoding": "gzip"}), "5 MB size limit")
+
+    def test_malformed_responses(self):
+        good = gzip.compress(PAGE)
+        for encoding, body in (("gzip", b"x"), ("gzip", b""), ("gzip", PAGE), ("gzip", good[:-5]),
+                               ("gzip", good[:len(good) // 2]), ("gzip", good + b"extra"),
+                               ("gzip", good + good), ("deflate", b"\xff\xff\xff"),
+                               ("deflate", zlib.compress(PAGE)[:-3]), ("gzip", zlib.compress(PAGE))):
+            with self.subTest(encoding=encoding, body=body[:12]):
+                self.refused(encoded(body, encoding), "damaged or incomplete")
+
+    def test_other_encodings_are_refused(self):
+        for encoding in ("br", "zstd", "compress", "gzip, gzip", "gzip, br"):
+            with self.subTest(encoding=encoding):
+                self.refused(encoded(gzip.compress(PAGE), encoding), "Unsupported content encoding")
+        two_headers = encoded(gzip.compress(PAGE), "gzip")
+        two_headers.headers["Content-Encoding"] = "br"
+        self.refused(two_headers, "Unsupported content encoding")
+
+    def test_a_compressed_robots_file_is_obeyed(self):
+        rules = encoded(gzip.compress(b"User-agent: *\nDisallow: /award\n"), "gzip")
+        with web({ROBOTS: rules, URL: Response()}):
+            with self.assertRaisesRegex(FetchError, "robots.txt rule disallows"):
+                Politeness(sleep=lambda _: None).fetch(URL)
 
 
 class PolitenessTests(unittest.TestCase):

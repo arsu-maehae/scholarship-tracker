@@ -292,19 +292,31 @@ def make_plan(session, records):
     return plan
 
 
-def run_import(engine, records, apply=False, output=print):
+def add_missing_schemes(session, schemes, output):
+    existing = set(session.scalars(select(ScholarshipScheme.slug)))
+    for scheme in schemes:
+        if scheme["slug"] not in existing:
+            session.add(ScholarshipScheme(name=scheme["name"], slug=scheme["slug"]))
+            output(f"NEW SCHEME: {scheme['slug']}")
+    session.flush()
+
+
+def run_import(engine, records, apply=False, output=print, schemes=()):
+    """schemes: {name, slug} entries to create if missing, saved only with the records."""
     if not hasattr(Scholarship, "source_key"):
         raise CatalogueError("models.py needs the Scholarship.source_key column")
     columns = {column["name"] for column in inspect(engine).get_columns("scholarships")}
     if "source_key" not in columns:
         raise CatalogueError("Database is missing source_key. Run: python -m alembic upgrade head")
     counts = {action: 0 for action in ("INSERT", "ADOPT", "UPDATE", "UNCHANGED")}
-    with Session(engine) as session, session.begin():
+    # Leaving the session without a commit rolls back, so a preview saves nothing.
+    with Session(engine) as session:
         if apply and engine.dialect.name == "postgresql":
             # Keep the old importer and this importer serialized during transition.
             session.execute(text(f"SELECT pg_advisory_xact_lock({CATALOGUE_LOCK})"))
             # Protect adoption/identity checks from concurrent legacy inserts or edits.
             session.execute(text("LOCK TABLE scholarships IN SHARE ROW EXCLUSIVE MODE"))
+        add_missing_schemes(session, schemes, output)
         plan = make_plan(session, records)
         for item in plan:
             counts[item.action] += 1
@@ -318,7 +330,7 @@ def run_import(engine, records, apply=False, output=print):
                 elif item.action != "UNCHANGED":
                     for name in item.changed:
                         setattr(item.row, name, item.values[name])
-            session.flush()
+            session.commit()
     output(("SAVED" if apply else "PREVIEW ONLY; nothing saved") + ": " + ", ".join(f"{n} {a.lower()}" for a, n in counts.items()))
     return counts
 

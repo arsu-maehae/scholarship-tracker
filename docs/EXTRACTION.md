@@ -32,7 +32,7 @@ Without `--extractor`, `LLM_PROVIDER` from `.env` is used.
 
 ## Input
 
-All extractors receive the same text: the record's title and scheme name, then the page text from the latest successful snapshot of each active source. The title and scheme name say which scholarship is meant on a page that covers several. They are context, not evidence: a quote must come from the page.
+All extractors receive the same text: the record's title and scheme name, then the page text of each active source as its latest successful snapshot saw it (an unchanged page keeps its text on an earlier snapshot, see `docs/PIPELINE.md`). The title and scheme name say which scholarship is meant on a page that covers several. They are context, not evidence: a quote must come from the page.
 
 - A page of up to 6,000 characters goes in whole.
 - A longer page keeps matching lines and their neighbours until 6,000 characters: deadlines and full dates, then other date mentions, then funding, then degrees, countries and eligibility. Lines stay in page order. The title and scheme name are not counted in the 6,000.

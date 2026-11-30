@@ -362,3 +362,35 @@ Follow-ups found:
 ### To do
 
 - **Re-check CYBERUS `call_status` after 1 December 2026.** It was recorded as `upcoming` from the 29 November pages; the schedule starts the campaign on 1 December. Check the official page before changing it or `last_checked`.
+
+## 30 November 2026 - M6: deployment code (nothing pushed or hosted yet)
+
+PR #8 was merged. Branch `feat/deploy`, from `feat/personal-scholarship-tracker` after that merge. Brief: `docs/briefs/M6_DEPLOY.md`. How it works and the go-live steps: `docs/DEPLOY.md`. No migration; the head is still `e1b5c9d3a7f4`.
+
+Owner decisions on the plan:
+
+- A frontend setting `VITE_APP_MODE=public` beside `VITE_API_BASE`.
+- Neon, Render and Vercel. If one asks for a card or a paid plan, stop.
+- Render's health check uses `/health` only.
+- GIST is the only draft loaded online.
+- Four small additions: "server is waking up" message, real tab title, lint in CI, no database name in the public `/health/db`.
+- Actions logs are public: the workflow and scripts must never print the connection string, host, user or password, even on errors, with a test for it.
+- The CYBERUS re-check is its own small task during go-live, after 1 December.
+
+Built:
+
+- `APP_MODE` (`settings.py`): public mode never imports the tracker routes, GET-only CORS for `FRONTEND_ORIGIN`, `DATABASE_URL` with SSL. Local mode refuses a database on another computer. `backend/Dockerfile`.
+- Public frontend: "Save to my list" and "My list" in localStorage (source_key, title, status, note), strict export and import. The tracker code is not in the public bundle.
+- Pipeline: snapshot text stored only when the hash changes; gzip and deflate with the 5 MB cap after decompression.
+- `deploy/safe_run.py` (keeps the address out of output), `deploy/load_catalogue.py`, `deploy/roles.sql`, `scripts/online_catalogue.ps1`, `.github/workflows/page-checks.yml`. `run_import` can now create missing schemes in the same transaction.
+
+Open items and go-live tasks:
+
+- Go-live, in order: PR into the base branch; Neon (migrate, roles, load, GitHub secret); PR into `main`; Render; Vercel; run the workflow by hand; check the live site; docs PR with the live addresses. Ask before every push and every hosted step.
+- **CYBERUS:** re-check `call_status` after 1 December on the official page, as its own task, then import and load it online.
+- HKPFS closes on 1 December 2026.
+- v1.0 asks for 25 published records; there are 23.
+- Free-tier points not confirmed on the pages read are listed in `docs/DEPLOY.md`.
+- GitHub's runners have not been tried: sites may refuse them, and IPv4 fallback is still untested there.
+- A public build made without `VITE_APP_MODE` outside Vercel would show the local screens (their API calls would fail).
+- **Follow-up, not fixed (owner decision, 30 November): possible tracker timing bug.** In the headless local click-through, ticking or unticking "Show archived" right after "Restore", before the request had finished, left the restored application out of the list shown. It passed once the script waited. Likely cause, from reading `Tracker.tsx` and not reproduced on its own: `updateArchive` reloads with the filter values from when the button was clicked, so that late reload can replace the newer view. `Tracker.tsx` is unchanged on `feat/deploy`.

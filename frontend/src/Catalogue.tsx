@@ -8,12 +8,16 @@ import CardBadges from './CardBadges'
 import { countryCodes } from './countries'
 import { countryName, formatDate, label, officialLink } from './catalogueData'
 import type { Scholarship } from './catalogueData'
+import { apiFetch, isPublic, serverHint } from './config'
 import { detailHash, resultsHash, useDetailId } from './detailRoute'
+import SaveToList from './SaveToList'
 import ScholarshipDetail from './ScholarshipDetail'
 import SourceChangeNotice from './SourceChangeNotice'
 import ThaiLabel from './ThaiLabel'
+import WakingNotice from './WakingNotice'
 import './catalogue.css'
 import './filters.css'
+import './mylist.css'
 
 type Scheme = { id: number; name: string; slug: string }
 type Page = { total: number; limit: number; offset: number; items: Scholarship[] }
@@ -23,8 +27,8 @@ const emptyFilters: Filters = { q: '', country: '', degree: '', field: '', fundi
 const countries = countryCodes.map(code => ({ code, name: countryName(code) }))
   .sort((a, b) => a.name.localeCompare(b.name, 'en'))
 async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal })
-  if (!response.ok) throw new Error(`Request failed (${response.status}). Check that the backend is running and try again.`)
+  const response = await apiFetch(url, signal)
+  if (!response.ok) throw new Error(`Request failed (${response.status}). ${serverHint}`)
   return response.json() as Promise<T>
 }
 
@@ -151,7 +155,7 @@ export default function Catalogue({ ref, onShowTracker }: Props) {
             <small id="eligibility-help">About your nationality, not where you study. Scholarships not stated yet need a check on the official website.</small>
             <label htmlFor="field">Programme / field</label><select id="field" value={draft.field} onChange={e => update('field', e.target.value)} aria-describedby="field-help" disabled={fieldOptionsStatus !== 'ready'}><option value="">{fieldOptionsStatus === 'loading' ? 'Loading fields…' : 'Any field'}</option>{fields.map(value => <option key={value} value={value}>{label(value)}</option>)}</select>
             <small id="field-help">Choices come from indexed fields, not every possible subject.</small>
-            {fieldOptionsStatus === 'error' && <small role="alert">Field choices could not load. Check that the backend is running. <button className="text-button" type="button" onClick={() => setRetry(value => value + 1)}>Retry fields</button></small>}
+            {fieldOptionsStatus === 'error' && <small role="alert">Field choices could not load. {serverHint} <button className="text-button" type="button" onClick={() => setRetry(value => value + 1)}>Retry fields</button></small>}
             <label className="unknown-field-choice" htmlFor="include-unknown"><input id="include-unknown" type="checkbox" checked={includeUnknownFields} onChange={e => setIncludeUnknownFields(e.target.checked)} disabled={!draft.field} /><span>Include possible matches with unrecorded fields</span></label>
             <small>Possible matches need a subject check on the official website. Apply changes with Find scholarships.</small>
             <label htmlFor="funding">Funding coverage</label><select id="funding" value={draft.funding} onChange={e => update('funding', e.target.value)}><option value="">Any funding</option>{['full', 'tuition_only', 'partial', 'unknown'].map(value => <option key={value} value={value}>{label(value)}</option>)}</select>
@@ -171,7 +175,7 @@ export default function Catalogue({ ref, onShowTracker }: Props) {
           {applied.has('field') && <p className="field-search-note">{applied.get('include_unknown_fields') !== 'true' ? 'Showing recorded field matches only. Opportunities with unrecorded fields are excluded.' : resultOrder ? `Showing recorded field matches and possible matches whose fields are unrecorded, ${resultOrder}. Possible matches do not confirm eligibility.` : 'Showing recorded field matches first, then possible matches whose fields are unrecorded. Possible matches do not confirm eligibility.'}</p>}
           {applied.has('open_to_thai') && <p className="field-search-note">{applied.has('include_unstated_eligibility') ? 'Showing scholarships recorded as open to Thai nationals, and those where this is not recorded yet. “Not confirmed” does not mean you are eligible. Scholarships recorded as not open are left out.' : 'Showing only scholarships recorded as open to Thai nationals. Scholarships where this is not recorded yet are not listed.'}</p>}
           {applied.has('closing_within_days') && <p className="field-search-note">Showing confirmed deadlines in the next {applied.get('closing_within_days')} days. Scholarships without a confirmed deadline are not listed.</p>}
-          {loading && <div className="state-card" role="status">Loading opportunities…</div>}
+          {loading && <div className="state-card" role="status">Loading opportunities…<WakingNotice /></div>}
           {!loading && results.status === 'error' && <div className="state-card" role="alert"><h3>We couldn’t load the catalogue</h3><p>{results.message}</p><button className="primary-button" onClick={() => { setResults({ status: 'loading' }); setRetry(value => value + 1) }}>Try again</button></div>}
           {page?.items.length === 0 && <div className="state-card"><div className="empty-symbol" aria-hidden="true">⌕</div><h3>No matching scholarships yet</h3><p>Try fewer filters. A zero result means no matching entry in this database; other scholarships may exist.</p>{applied.has('open_to_thai') && !applied.has('include_unstated_eligibility') && <p>Thai eligibility may not be recorded yet. Tick “Include scholarships where this isn't stated yet” and search again.</p>}{applied.has('q') && <p>Try more specific words; very common words such as 'the' are ignored.</p>}<button className="primary-button" onClick={reset}>Clear filters</button></div>}
           {page && page.items.map(item => {
@@ -193,7 +197,9 @@ export default function Catalogue({ ref, onShowTracker }: Props) {
               <dl className="card-facts"><div><dt>Study destinations</dt><dd>{item.countries?.length ? item.countries.map(countryName).join(' · ') : 'Not recorded'}</dd></div><div><dt>Fields of study</dt><dd>{item.fields_of_study?.length ? item.fields_of_study.map(label).join(' · ') : 'Not recorded'}</dd></div></dl>
               <details><summary>Funding and source details</summary><p>{item.funding_notes ?? 'Funding details have not been recorded.'}</p><p className="source-note">Last checked: {item.last_checked ?? 'Not recorded'}. Confirm current eligibility, coverage and dates on the official website.</p></details>
               <div className="card-footer"><a className="details-link" href={detailHash(item.id)} onClick={rememberResults}>View details<span className="sr-only">: {item.title}</span></a><span>Check official requirements</span>{url ? <a className="official-link" href={url} target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a> : <span>Official link not recorded</span>}</div>
-              <AddToTracker item={item} place="card" state={trackerStates[item.id]} onState={setTrackerState} onShowTracker={onShowTracker} />
+              {isPublic
+                ? <SaveToList item={item} onShowList={() => onShowTracker()} />
+                : <AddToTracker item={item} place="card" state={trackerStates[item.id]} onState={setTrackerState} onShowTracker={onShowTracker} />}
             </article>
           })}
           {page && page.total > page.limit && <nav className="pagination" aria-label="Result pages"><button disabled={page.offset === 0} onClick={() => paginate(Math.max(0, page.offset - page.limit))}>Previous</button><span>{page.offset + 1}–{Math.min(page.offset + page.limit, page.total)} of {page.total}</span><button disabled={page.offset + page.limit >= page.total} onClick={() => paginate(page.offset + page.limit)}>Next</button></nav>}
