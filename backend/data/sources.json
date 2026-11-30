@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_key": "erasmus-mundus:ediss:2027-2029",
+      "url": "https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/",
+      "kind": "other"
+    }
+  ],
+  "manual_only": [
+    {
+      "source_key": "thai-government:regional-pre-study:fy2570",
+      "url": "https://www.ocsc.go.th/scholarships/degree-scholarships/",
+      "reason": "Refused with HTTP 403 on 2026-11-29."
+    },
+    {
+      "source_key": "erasmus-mundus:emai:funding-overview",
+      "url": "https://www.upf.edu/web/emai",
+      "reason": "Refused with HTTP 403 on 2026-11-29."
+    },
+    {
+      "source_key": "clarendon:full-time-graduate:overview",
+      "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
+      "reason": "robots.txt refused on 2026-11-29 (a rule or HTTP 401/403, not recorded)."
+    },
+    {
+      "source_key": "nus-research:graduate:overview",
+      "url": "https://nusgs.nus.edu.sg/scholarships/nus-research-scholarship/",
+      "reason": "Imperva bot protection blocks automated requests"
+    },
+    {
+      "source_key": "gist:international-graduate:fall-2027",
+      "url": "https://www.gist.ac.kr/iadm/html/sub02/020101.html",
+      "reason": "A robots.txt rule disallows this page (2026-11-29)."
+    }
+  ]
+}

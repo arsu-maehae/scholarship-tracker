@@ -1,351 +1,396 @@
-# Scholarship Discovery — complete continuation handoff
+﻿# Scholarship Tracker - continuation handoff
 
-Prepared: 18 November 2026, Asia/Bangkok.
+The owner requested a manual scholarship tracking app only. The previous URL intake, Gemini extraction, discovery and refresh work is retired for now, not forbidden; `docs/PLAN.md` is the direction from 28 November 2026 (see the note below). Keep the local app, personal records, source references, existing catalogue, and Alembic history. Never reset the database or expose credentials.
 
-This handoff supersedes the early planning-only Scholarship_Tracker_Project_Handoff.md. The application now exists and is working. Older planning documents describe features that have not been implemented. Current repository files and fresh command output are authoritative if they differ from this snapshot.
+Work is on `feat/personal-scholarship-tracker`; the tracker and cleanup changes were committed and pushed through `cb587bf` on 28 November 2026. Revision `2a0b2c3d4e5f` was already applied locally and must remain in migration history. Previously saved source snapshots remain available; users add and edit scholarship details manually. The ignored root `.env` has Gemini disabled, and its existing key is retained without being displayed.
 
-## PostgreSQL CI milestone - 18 November 2026
+The tracker supports application records, notes, progress, deadlines, tasks, archive and restore. The scholarship details view has sections for overview, funding, programme, process, progress and tasks. Browser walkthrough and final milestone verification remain pending; see the scope note in the build plan.
 
-GitHub Actions runs the offline importer tests, frontend build, and PostgreSQL 17 integration test on pushes and pull requests. The integration test requires an explicitly configured empty `scholarship_tracker_test` database; it does not delete tables or touch the local application database. It runs both Alembic migrations from scratch, checks preview and repeat imports, and checks search filters and hidden review states. Database host and port can be set with `POSTGRES_HOST` and `POSTGRES_PORT`; existing local defaults remain unchanged.
+## 28 November 2026 - Day 0 cleanup
 
-For a local run, start an isolated PostgreSQL 17 instance with a new empty database named `scholarship_tracker_test`, set `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_HOST` and `POSTGRES_PORT` for that instance, then run from `backend`: `python -m unittest discover -s tests -p test_postgresql_integration.py -v`. Never point the test at the real catalogue. The integration suite and SQLite suite run in separate processes because the SQLite tests alter model types in memory.
+Committed and pushed: `fa668b2` (retire Gemini extraction), `657c258` (detail fields and source snapshots, revision `2a0b2c3d4e5f`), `5595840` (sectioned details view), `cb587bf` (docs and database env example). GitHub Actions passed for `cb587bf` (backend and frontend jobs).
 
-The next product milestone is to establish a source-review workflow and add a small, officially verified batch of scholarships. No source facts or review dates were changed during the CI milestone. Check Git and GitHub for current merge and CI status.
+Verified locally before committing: one Alembic head and database current at `2a0b2c3d4e5f`; `alembic check` found no differences; 17 importer tests; PostgreSQL integration test on a temporary database; import preview of `data/scholarships.json` showed 5 unchanged; frontend build and lint; health, docs and tracker read endpoints. The local database had no applications.
 
-## 1. Owner, objective and working style
+Direction: `docs/PLAN.md` (v2, `cbdf276`) governs this week. The base branch is `feat/personal-scholarship-tracker`. Day 1 follows the rewritten `docs/briefs/DAY1_DEADLINES.md` in a new session. AI extraction returns on Day 4; `f134de0` holds the old Gemini client and fetcher for reference.
 
-Owner: Arsu Maehae, Computer Engineering student at King Mongkut's University of Technology North Bangkok. This is a practical full-stack/software-engineering portfolio project, personally motivated by researching postgraduate scholarships.
+Restart review (28 November, read-only): `restart/scholarship-tracker` (`caec967`) passed its backend and frontend tests on an exported copy with a temporary PostgreSQL 18 cluster, uses no AI or paid service, and has no catalogue search. Owner decision:
 
-The user wants to select country, degree, programme/field, funding coverage and other filters, then find relevant scholarships internationally. Current scope is a curated database-backed discovery catalogue, not an exhaustive worldwide search service. Build a maintainable import/review pipeline before attempting broad automation.
+- Bring over later (Days 3-5): `official_page.py`, `html_blocks()` and the pattern extraction.
+- Leave behind: its tracker, checker, student profile and revisions `3a0b2c3d4e5f` to `8a0b2c3d4e5f`. Never copy its `models.py`.
+- Keep its worktree and Docker volume.
 
-Use English unless Thai is requested. Give clear steps and explain enough for the user to discuss implementation in an interview. The user is still learning Git, Docker and running multiple services. Prefer direct implementation in Codex instead of asking him to copy small code fragments repeatedly. He chose to defer the full README until later. Show development through real feature commits; do not manufacture historical commits.
+## 28 November 2026 - Day 1: catalogue search, deadlines, add to tracker
 
-## Milestone update ? 18 November 2026
+Branch `feat/catalogue-search-deadlines`, based on `feat/personal-scholarship-tracker`. The PR goes back into that branch, not `main`.
 
-On the local Windows checkout, the JSON importer milestone was verified against the healthy PostgreSQL database at Alembic head `de4ceda7784b`. The fresh preview showed exactly five key-only adoptions; applying it preserved IDs 1, 6, 7, 8 and 9. A subsequent preview showed five unchanged, and all five records remain published. All 17 offline importer tests and the frontend build passed. Direct API search-function checks against PostgreSQL covered combined filters, strict AI matches, and possible matches marked unverified.
+- Search restored from `main`: `backend/catalogue.py` holds `/api/schemes`, `/api/filter-options` and `/api/scholarships` (published only, AND filters, `field_match`, pagination). API version 0.4.0. The UI opens on "Find scholarships"; "My applications" is one click away.
+- New Alembic head `470702a0dda2` (after `2a0b2c3d4e5f`): nullable `application_opens`, `application_deadline`, `deadline_note`, constraint `ck_scholarships_application_dates`, index on the deadline. Applied to the local database. The backup taken just before is in `C:\Users\s6601\work\backups\` (outside the repository).
+- Importer accepts the three fields: omission preserves, `null` clears, opening after deadline is rejected, also after merging with the stored row.
+- Search parameters `closing_within_days` (1-365), `hide_past_deadlines` and `sort=deadline` (upcoming soonest first, then past most recent first, then unknown, then id). "Today" is `catalogue.bangkok_today()`.
+- "Add to my tracker" uses the existing tracker routes; no tracker backend change. Copied: title, scheme (as provider), official URL, cycle, intake year, destinations, degrees, funding (unknown category omitted), deadline note (as "Dates as stated"), and the deadline as an official deadline with no time or zone. Not copied: opening date, application URL, fields of study, description, call status.
+- No scholarship facts or `last_checked` values changed. All 12 local records still have the three new fields empty.
 
-The feature is committed on `feat/json-catalogue-import`; check `git status` and the remote for the current push state. The original snapshot below describes the state before this update. A fresh-database PostgreSQL migration/import test and CI remain useful next steps. No scholarship sources were rechecked during this milestone; the existing review dates were not changed.
+Verified: one head, `alembic check` clean; migration upgrade, downgrade and upgrade on a throwaway database; 24 importer tests; PostgreSQL integration test on a throwaway database; all three data files preview as unchanged (12 records); frontend build and lint; catalogue and tracker reads and 422 responses on the local database. A scripted headless Edge click-through (30 checks) ran against a throwaway database with fake `[TEST]` records; the script was temporary and is not in the repository. The owner then did a browser walkthrough and reported that it works.
 
-## 2. Exact current stopping point
+Open items:
 
-The user added nullable unique Scholarship.source_key and successfully applied the second migration:
+- Day 6: the public deploy must hide "Add to my tracker" along with the tracker routes; today the button always shows.
+- The duplicate check matches official URL and cycle. If either is edited in the tracker, adding the scholarship again creates a second application.
+- Call status and deadline are recorded separately, so a card can show "Call open" with "Deadline passed". Check both when verifying records.
+- CI builds the frontend but does not run lint.
+- The tracker screen uses the browser's local date for "Overdue"; the catalogue uses Asia/Bangkok.
+- Day 6: merge into `main` after CI passes, before enabling the cron, because scheduled workflows run only from the default branch (now in `docs/PLAN.md`).
+- Before Day 3: `official_page.py` takes the first address in sorted order, which may be IPv6 and fail on GitHub's runners (from reading the code, not tested).
+- `intake.py` and `test_intake.py`, behind the build plan's "12 mocked intake checks", are not in Git history; only compiled leftovers remain. Not recreated.
+- The duplicate check now applies when the cycle is blank (0 affected records on 28 November). Follow up with a test.
+- The details view can still show saved source evidence, but no screen creates it. "Back to applications" discards unsaved edits without warning.
+- `README.md` is empty.
 
-```text
-Running upgrade 0eff656828ea -> de4ceda7784b, add scholarship source key
-de4ceda7784b (head)
-```
+## 28 November 2026 - Day 2: detail page, keyword search, API tests, tracker fixes
 
-He copied the JSON importer bundle into the local backend and ran:
+Branch `feat/catalogue-detail-search`, based on `feat/personal-scholarship-tracker` after PR #2. The PR goes back into that branch.
 
-```powershell
-.\.venv\Scripts\python.exe import_catalogue_json.py data/scholarships.json --validate-only
-.\.venv\Scripts\python.exe import_catalogue_json.py data/scholarships.json
-```
+- `GET /api/scholarships/{id}`: published records only, every list field plus `description`. Draft, needs_review, archived and missing ids return the same 404; ids outside 1 to 2147483647 return 422.
+- `q` on `GET /api/scholarships` (trimmed, 1-200 characters): PostgreSQL English full-text search with `websearch_to_tsquery` over title, scheme name (through the join), description and funding notes. Title and scheme name rank higher. With `sort=relevance`: text rank, then exact field match, then id. `sort=deadline` is unchanged.
+- **No index and no migration; the Alembic head is still `470702a0dda2`.** Owner decision: at about 25 records an index gives no benefit, and one PostgreSQL index covers one table, so it could not serve the combined scholarship and scheme text. Revisit with a stored search column, or by searching the two tables in separate paths, if the catalogue grows past a few thousand records.
+- The PostgreSQL integration suite now calls the real routes with `TestClient`, including cross-table words ("chevening leadership"), `-word`, ranking, detail 404s, 422s, a tracker read and the blank-cycle duplicate check. Same CI command as before.
+- `requirements.txt` now has ranges for `fastapi`, `starlette` and `httpx2` (Starlette 1.10 marks plain `httpx` as deprecated). Verified with FastAPI 0.163.1 and 0.165.0, Starlette 1.10.0, `httpx2` 2.16.2. Re-run the API tests before widening them.
+- UI: keyword box, and a detail view at `#/scholarships/{id}` with no router library. Back keeps filters and page.
+- Tracker: asks before discarding unsaved edits, uses the Bangkok date for "Overdue", keeps a saved application open when it no longer matches the filters (by clearing them), and the BOM in `Tracker.tsx` is gone. The tracker guard and backend routes are unchanged.
+- No scholarship facts or `last_checked` values changed, and the local database was not written to.
 
-Observed results, directly supplied by the user:
+Verified locally: one head, database current, `alembic check` clean; 24 importer tests; integration and API suite on a temporary database; all three data files preview as unchanged (12 records); frontend build and lint; a scripted headless Edge click-through (67 checks after the review fixes below) against a temporary database with fake `[TEST]` records. The script was temporary and is not in the repository. On 29 November the owner did a browser walkthrough and reported that everything works; the one visual issue it found, a focus outline box on the detail title, is fixed (the title still receives focus for screen readers).
 
-```text
-VALID: 5 records. No database connection or changes.
-ADOPT: erasmus-mundus:ediss:2027-2029
-  source_key: null -> "erasmus-mundus:ediss:2027-2029"
-ADOPT: chevening:thailand:2027-2028
-  source_key: null -> "chevening:thailand:2027-2028"
-ADOPT: fulbright:thai-graduate:overview
-  source_key: null -> "fulbright:thai-graduate:overview"
-ADOPT: thai-government:regional-pre-study:fy2570
-  source_key: null -> "thai-government:regional-pre-study:fy2570"
-ADOPT: erasmus-mundus:emai:funding-overview
-  source_key: null -> "erasmus-mundus:emai:funding-overview"
-PREVIEW ONLY; nothing saved: 0 insert, 5 adopt, 0 update, 0 unchanged
-```
+From the Day 1 list, now done: the "Overdue" date, the blank-cycle test and the discard warning. Still open from it: the other items.
 
-This confirms JSON validation and the live PostgreSQL preview. Applying the adoption, rerunning the preview, running the 17 tests on his PC, and committing/pushing this feature have NOT been confirmed. Do not describe any of those as completed without fresh evidence.
+Review fixes before the PR (29 November):
 
-The user now wants to transition from this ChatGPT conversation to Codex and work with GitHub. First finish this importer milestone; do not restart planning or rebuild the frontend.
+- On a detail view, "Find scholarships" in the top bar returns to the results with filters and page kept. Coming from "My applications" it still shows the page that was left.
+- A card and its detail view share the "Add to my tracker" state, so the other one shows "Already in your tracker". This lasts until the page is reloaded.
+- A keyword search with no results suggests more specific words.
 
-## 3. Local environment and repository
+Known limits:
 
-| Item | Confirmed value |
+- A search made only of common words (for example "the") returns nothing.
+- A quoted phrase can match across two adjacent fields, such as the end of a title and the start of a scheme name.
+- A shared detail link works only on this computer until the catalogue is deployed.
+
+## 29 November 2026 - Day 3: official source pipeline
+
+Branch `feat/source-pipeline`, based on `feat/personal-scholarship-tracker` after PR #3. The PR goes back into that branch. Commands, detection rules and safety rules are in `docs/PIPELINE.md`.
+
+- New Alembic head `b7e4c1a9d2f3` (after `470702a0dda2`): tables `catalogue_sources` and `source_snapshots`, and nullable `scholarships.source_changed_at`. Applied to the local database. The backup taken just before is `scholarship_tracker_before_b7e4c1a9d2f3_20261129_005709.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored).
+- Commands, from `backend`: `python -m pipeline.sources sync` (`--apply` to save), `python -m pipeline.run` (`--source-id`, `--limit`, `--dry-run`), `python -m pipeline.report`.
+- **Decision:** a detected change does not set `review_state` to `needs_review`. It sets `source_changed_at`, the record stays published and the UI shows a notice. `docs/PLAN.md` now says the same.
+- Agreed behaviour: the importer clears the mark only when the new `last_checked` is newer than the stored one and on or after the detection day (Bangkok). Same-day snapshots are comparable. A changed or removed URL makes the old source inactive and keeps its history. `data/sources.json` takes only `funding`, `faq` and `other`; the primary source comes from `official_url`. Every record with an official URL gets one, except archived records. `--dry-run` writes nothing.
+- Added beyond the brief: a page under 200 characters of visible text is a failure; `run` and `report` exit 1 only when the database cannot be read.
+- The fetcher was ported from the restart worktree (`caec967`), which was not modified. The text normaliser is new instead of `html_blocks()`. New dependency: `beautifulsoup4`.
+- New API field `source_changed_since_check`. The focus box on the results heading is hidden.
+- `data/sources.json` is empty: no extra funding or FAQ pages have been chosen.
+- No scholarship facts or `last_checked` values changed. The tracker is untouched.
+
+First real run (29 November, once): `sync --apply` added 12 primary sources. `run` stored 12 snapshots: 5 baseline, 7 failed, 0 changed, 0 records marked.
+
+| Record | Result |
 | --- | --- |
-| OS / terminal | Windows, VS Code, PowerShell |
-| Project root | C:\Users\s6601\work\scholarship-tracker |
-| Backend directory | root\backend |
-| Python executable | backend\.venv\Scripts\python.exe |
-| Frontend directory | root\frontend |
-| GitHub repository | https://github.com/arsu-maehae/scholarship-tracker |
-| origin configured by user | https://github.com/arsu-maehae/scholarship-tracker.git |
-| Main branch | main |
-| Intended current feature branch | feat/json-catalogue-import; actual checkout must be inspected |
-| Frontend development URL | http://127.0.0.1:5173/ |
-| Backend / Swagger | http://127.0.0.1:8000/ and /docs |
-| PostgreSQL host port | 127.0.0.1:5433 |
-| PostgreSQL container port | 5432 |
-| Compose service | db |
-| Observed container name | scholarship-tracker-db-1 |
-| Database / role | scholarship_tracker / scholarship |
+| `chevening:thailand:2027-2028` | baseline |
+| `mext:research-students:overview` | baseline |
+| `daad:stem-masters:2027-2028` | baseline |
+| `global-korea:graduate:overview` | baseline |
+| `nl-scholarship:bachelor-master:overview` | baseline |
+| `erasmus-mundus:ediss:2027-2029` | `robots.txt` timed out |
+| `australian-rtp:research-degrees:overview` | `robots.txt` timed out |
+| `thai-government:regional-pre-study:fy2570` | HTTP 403 |
+| `erasmus-mundus:emai:funding-overview` | HTTP 403 |
+| `fulbright:thai-graduate:overview` | page over the 1 MB limit |
+| `nus-research:graduate:overview` | HTTP 200 with 0 characters of visible text; cause not determined |
+| `clarendon:full-time-graduate:overview` | disallowed by `robots.txt` (a rule, or 401/403 on `robots.txt`; not determined) |
 
-Versions observed earlier: Python 3.11.9, Node 20.19.5, npm 10.8.2, Git 2.51.0.windows.1, Docker 29.5.3, Compose v5.1.4, PostgreSQL image postgres:17. Frontend was created with create-vite 9.3.4, React/TypeScript template, ESLint selected. Actual installed versions should come from the current manifests/lockfiles, not assumptions about today's latest packages.
+The report also lists all 12 published records as having no deadline, and none unchecked for 90 days or more. The failed sites were not retried or worked around.
 
-The user successfully pushed an initial commit to the public main branch. The screenshot showed short SHA a55168e and message feat: build scholarship discovery MVP. That is a historical observation, not a fresh remote inspection. No newer commit or upstream feature branch has been confirmed. Do not assume local importer/migration changes exist on origin yet.
+Fixes after the first run (29 November, same branch, no migration):
 
-The actual Windows checkout is separate from the ChatGPT preparation environment. Temporary Linux files used to prepare downloadable bundles are not the user's repository. A Codex cloud checkout will not automatically have his local .env, venv, database or uncommitted files. Prefer Codex in the existing VS Code folder for this transition.
+- Size limit raised from 1 MB to a hard cap of 5 MB.
+- `robots.txt` has its own 15-second limit, and the stored reason now says which case it was: timeout, 401 or 403 on `robots.txt`, or a matching rule. It is obeyed in every case.
+- A page with too little text keeps its first 8 KB of raw HTML under the reason in `source_snapshots.error`.
+- `data/sources.json` has a `manual_only` list (URL and reason). `sync` makes those sources inactive and the report lists them apart from failures. Listed: OCSC, UPF (EMAI) and Oxford (Clarendon), because they refused the pipeline. Oxford's refusal was before reasons were recorded, so rule or 401/403 is not known.
+- `docs/PLAN.md` is now planned by milestones (this work is M3); goal date 5 December.
 
-## 4. Architecture and files
+Second real run (29 November, once): `sync --apply` made 3 sources inactive. `run` stored 9 snapshots: 5 unchanged, 2 baseline, 0 changed, 2 failed, 0 records marked.
 
-The browser uses relative /api requests to Vite. Vite proxies /api to FastAPI on port 8000. FastAPI uses SQLAlchemy/psycopg to reach the Docker PostgreSQL instance through host port 5433. No CORS change was needed for this development setup.
-
-Expected structure (inspect current files):
-
-```text
-scholarship-tracker/
-  AGENTS.md                         proposed durable guidance in this handoff bundle
-  docs/CODEX_HANDOFF.md             this document
-  .env                             local configuration; never print or commit
-  .env.example                     placeholder configuration
-  .gitignore
-  compose.yaml
-  README.md                        initially empty; full documentation deferred
-  backend/
-    .venv/
-    requirements.txt
-    database.py
-    models.py
-    main.py
-    seed.py
-    seed_scholarships.py
-    import_catalogue.py            older fixed-snapshot importer
-    import_catalogue_json.py       current reusable importer
-    data/scholarships.json         five-record schema_version 1 catalogue
-    tests/test_import_catalogue_json.py
-    alembic.ini
-    migrations/
-      env.py
-      README
-      script.py.mako
-      versions/
-        0eff656828ea_create_scholarship_catalogue.py
-        de4ceda7784b_add_scholarship_source_key.py
-  frontend/
-    package.json
-    package-lock.json
-    vite.config.ts
-    src/
-      main.tsx
-      App.tsx
-      App.css
-      index.css
-      countries.ts
-      filters.css
-```
-
-Backend dependencies previously specified: fastapi, uvicorn[standard], sqlalchemy>=2.0,<3.0, psycopg[binary]>=3.1,<4.0, python-dotenv, alembic. The reusable importer and its unittest suite require no new dependency beyond the backend environment.
-
-database.py loads the project-root .env with python-dotenv and builds sqlalchemy.URL.create with POSTGRES_USER, POSTGRES_PASSWORD and POSTGRES_DB, postgresql+psycopg, host 127.0.0.1, port 5433. Engine uses pool_pre_ping and a five-second connection timeout. Read the loader code if needed; do not print the actual .env or connection URL/password.
-
-compose.yaml provides db with health checks and a persistent postgres_data volume, publishing only 127.0.0.1:5433. Never delete that volume as a routine troubleshooting step.
-
-## 5. Database schema and migrations
-
-ScholarshipScheme / scholarship_schemes:
-
-- id primary key; name String(150) unique; slug String(100) unique.
-
-Scholarship / scholarships:
-
-- id primary key; scheme_id indexed foreign key to scholarship_schemes.id, ondelete RESTRICT.
-- source_key nullable String(200), unique. Added in the second migration.
-- title String(250), cycle nullable String(100), intake_year nullable integer, description nullable Text.
-- countries nullable PostgreSQL ARRAY(String(2)); degree_levels ARRAY(String(40)); fields_of_study ARRAY(String(100)).
-- funding_category String(20): full, tuition_only, partial, unknown; default unknown.
-- funding_notes nullable Text.
-- call_status String(20): open, upcoming, closed, unknown; default unknown.
-- review_state String(20): draft, needs_review, published, archived; default draft.
-- official_url nullable Text; last_checked nullable Date; created_at timezone-aware DateTime, server default now.
-
-The model has named check constraints for funding, call status and review state. Only published records are returned by public search.
-
-Applied revisions: 0eff656828ea created the catalogue; de4ceda7784b added source_key. Alembic generated an unnamed uniqueness warning. The user fixed the migration to use uq_scholarships_source_key in both create_unique_constraint and drop_constraint, then successfully upgraded. The old warning comment in downgrade may still be present; the executable code was fixed. Do not regenerate or duplicate this applied migration.
-
-## 6. API contract
-
-main.py is currently version 0.2.0 following the filter update.
-
-| Endpoint | Behavior |
+| Record | Result |
 | --- | --- |
-| GET /health | {"status":"ok"} |
-| GET /health/db | Queries current_database(); returns status and database; DB errors become 503 |
-| GET /api/schemes | Array of id/name/slug, sorted by name |
-| GET /api/filter-options | {"fields":[...]}, deduplicated lowercase tags from published records |
-| GET /api/scholarships | Published catalogue, AND filters, counts, pagination, match metadata |
+| `chevening`, `mext`, `daad`, `global-korea`, `nl-scholarship` | unchanged |
+| `erasmus-mundus:ediss:2027-2029` | baseline |
+| `fulbright:thai-graduate:overview` | baseline |
+| `australian-rtp:research-degrees:overview` | `robots.txt` timed out at 15 seconds (2 in a row) |
+| `nus-research:graduate:overview` | 212 bytes of HTML loading `_Incapsula_Resource`, a bot-protection check (2 in a row) |
 
-Scholarship search query parameters:
+Owner decisions after the second run (29 November):
 
-- country: two-letter code, normalized uppercase; uses ARRAY contains.
-- degree: bachelor/master/phd/master_phd.
-- field: nonblank trimmed lowercase tag, max 100 characters.
-- include_unknown_fields: boolean, false by default for backward compatibility. With a field filter and true, include null or empty field lists as unverified possibilities. It does not broaden any other filter.
-- funding: full/tuition_only/partial/unknown.
-- scheme: slug, max 100 characters.
-- intake_year: integer 1900–2200.
-- limit: 1–100, default 20; offset >=0, default 0.
+- NUS joined `manual_only` ("Imperva bot protection blocks automated requests"). `sync --apply` made its source inactive: 8 sources active, 4 manual-only. No further run.
+- `australian-rtp` stays active. At 3 failures in a row the report calls it dead, and the owner decides then.
 
-Response envelope: total, limit, offset, items. Items include id, title, scheme:{name,slug}, cycle, intake_year, countries, degree_levels, fields_of_study, field_match, funding_category, funding_notes, call_status, official_url, last_checked. There is no source_key field in the public serializer yet.
+Open items:
 
-field_match is exact / unverified / not_filtered. Exact means the field tag was recorded, not personal eligibility. Unverified means null/empty field data, not proof the scholarship supports all subjects. When field-filtered, exact matches are ordered first with SQL CASE, then ID; otherwise order by ID. Counts use the same filtered statement before pagination.
+- `australian-rtp` has timed out twice; the cause is not known. Check it by hand.
+- Unchanged results so far are from runs on the same day. Later runs will show whether any page changes often without real edits.
+- A baseline cannot show edits made between a record's `last_checked` and 29 November.
+- IPv4 fallback is tested with a fake network, not yet on GitHub's runners.
+- M6: schedule the run (see `docs/PIPELINE.md`).
 
-There is no search text q, deadline filter, detail endpoint, authenticated write API or user-account system currently. Do not invent supported endpoints.
+## 29 November 2026 - M4: extraction with evidence
 
-## 7. Frontend behavior and verified flows
+Branch `feat/ai-extraction`, based on `feat/personal-scholarship-tracker` after PR #4. The PR goes back into that branch. How it works is in `docs/EXTRACTION.md`; the brief is `docs/briefs/M4_AI_EXTRACTION.md`.
 
-App.tsx fetches schemes, field options and paginated results via /api. It has separate draft/applied filters; Find scholarships applies changes. Reset clears them. Fetch effects use AbortController to avoid stale responses. There are loading, failure/retry and no-match states. Official source links are limited to HTTP(S), opened with noopener/noreferrer. Funding/source notes expand inline.
+Owner changes to the brief (29 November):
 
-Country selector: 249 ISO country/territory codes in countries.ts, English names via Intl.DisplayNames, alphabetically sorted. Listing a country does not imply catalogue coverage. Field selector loads indexed tags and shows friendly labels. Include possible matches with unrecorded fields is checked by default but disabled while no field is selected; select a field to enable it. Changing it still requires Find scholarships. This disabled state confused the user earlier; explain it plainly if asked.
+- All extractors get the record's title and scheme name plus the focused page text. This was recorded as prompt version `v1-title-scheme`; the current version is `v2-date-support` (below).
+- The comparison is pattern vs local Gemma. Gemini is optional and prints "Gemini not configured, skipped" unless `GEMINI_API_KEY` and `GEMINI_FREE_TIER_CONFIRMED=true` are set. The real run covers pattern and Ollama only.
 
-Scheme labels are prominent. EDISS is shown as a programme under Erasmus Mundus; do not relabel the entire scheme as EDISS. The user specifically requested this distinction.
+Built: `backend/extraction/` (`run` and `review` commands), new Alembic head `c9a1f4e7b2d8` (table `extraction_runs`, including an `input_hash` column the brief did not list, so a corrected title is not served from the cache), no new dependency, extraction tests added to CI.
 
-User screenshots confirmed: unfiltered five results after catalogue expansion; FI gives EDISS; US initially zero before adding Fulbright; FI + master's + full gives one; same with tuition-only gives zero. After the filter update, AI with possible matches unchecked returned two entries (EDISS/EMAI) with recorded-field messages. The user reported seeing five after the earlier instruction, but a subsequent screenshot showed Any field; do not treat that screenshot alone as proof of the AI-inclusive case. Recheck combinations locally if changing filtering.
+Applied to the local database on 29 November with the owner's approval. The backup taken just before is `scholarship_tracker_before_c9a1f4e7b2d8_20261129_134230.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored).
 
-Expected current fixtures if the five records are unchanged:
+First real run (29 November, once): `pattern` 7 ok, 11 fields proposed, 11 quotes verified; `gemma4:e4b` 7 ok, 40 fields proposed, 43 quotes verified, 2 rejected, 3 validation rejections, 6.7 s per page, 11,152 tokens in and 2,471 out. `australian-rtp` was skipped (no snapshot). Table fingerprints before and after showed changes only in `alembic_version` and `extraction_runs`. No scholarship facts or `last_checked` values changed. Details are in `docs/EXTRACTION.md`.
 
-| Filters | Result |
-| --- | --- |
-| Reset | 5 |
-| FI + master + full | EDISS only |
-| GB + master + full | Chevening only |
-| US + master + partial | Fulbright only |
-| US + master + full | 0 |
-| field=ai, strict default | EDISS and EMAI |
-| field=ai, include_unknown_fields=true | EDISS and EMAI first; Chevening/Fulbright/OCSC unverified |
-| GB + master + ai, possible enabled | Chevening, unverified field |
-| Same, strict only | 0 |
+Date check, added the same day at the owner's request: `v2-date-support` keeps an opening date or deadline only if its quote states that day, month and year, and `intake_year` only if its quote contains the year. Prompt, input and pattern rules are unchanged, and there is no new migration. Both extractors were run once more; the 14 v1 runs are kept and unchanged. `pattern` still proposed 11 fields. Gemma gave the same answers as under v1 and now has 33 proposals and 7 rejections as not stated in the quote (6 dates, 1 intake year), 7.1 s per page, same tokens. Only `extraction_runs` changed. **The check was designed after seeing these 7 pages, so M5 must not present v2 as tested on unseen data.** After it: 63 extraction tests.
 
-These are fixture expectations, not comprehensive scholarship availability or eligibility conclusions.
+Verified before the first real run: 50 offline extraction tests; PostgreSQL integration suite, migration upgrade/downgrade/upgrade and `alembic check` on a temporary in-memory database; `run` and `review` there on the two fictional fixture pages, with local `gemma4:e4b`. Gemini has never been called.
 
-## 8. Current catalogue and research limits
+Known limits:
 
-There are four schemes and five published entries. The JSON carries the earlier research snapshot dated 17 November 2026; building the importer on 18 November did not reverify scholarship facts. Verify time-sensitive facts from official sources before updating them.
+- The quote check proves a quote is on the page, not that it supports the value. On the hostile fixture Gemma proposed a funding category from a planted sentence. On the real pages, none of the quotes for Gemma's 6 dates under v1 stated the date; v2 rejects them. A stated date can still be the wrong one (`docs/EXTRACTION.md`).
+- Only 7 records had page text on 29 November; M5 needs about 15-20 verified records.
 
-| Stable source_key | Entry and stored meaning |
-| --- | --- |
-| erasmus-mundus:ediss:2027-2029 | EDISS; cycle 2027–2029, intake 2027, destinations FI/SE/IT/ES, master, ai/data-science/software-engineering, full funding, call unknown |
-| chevening:thailand:2027-2028 | UK master's, intake 2027, full funding, closed status in the snapshot, fields unrecorded |
-| fulbright:thai-graduate:overview | US master's or PhD, partial support, intake/call unknown, fields unrecorded |
-| thai-government:regional-pre-study:fy2570 | OCSC regional pre-study appointment master's overview, fiscal FY2570, destination/field/intake/funding unknown, open in the snapshot |
-| erasmus-mundus:emai:funding-overview | EMAI programme/funding overview, ES/IT/NL/SI, master, ai/data-science/robotics/cybersecurity, next intake/funding/call unknown |
+## 29 November 2026 - Data sprint: setup and candidates
 
-Official source URLs stored or used earlier:
+Branch `data/catalogue-sprint-1`, based on `feat/personal-scholarship-tracker` after PR #5. Brief: `docs/briefs/DATA_SPRINT.md`. Not pushed.
 
-- EDISS: https://www.master-ediss.eu/scholarship/
-- Chevening: https://www.chevening.org/scholarship/thailand/ and https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/
-- Fulbright: https://www.fulbrightthai.org/tgs
-- OCSC: https://www.ocsc.go.th/scholarships/degree-scholarships/ and https://scholar.ocsc.go.th/
-- EMAI: https://www.upf.edu/web/emai, /faqs, /academic-information and /about-this-master.
+Owner decisions on the plan (29 November):
 
-Important decisions: Fulbright TGS was marked partial because its official FAQ says support is usually partial; do not assume Fulbright means all costs funded. OCSC fiscal year is not an intake year; specific award codes determine destinations, subjects, coverage and obligations. It is an overview, not an individual award. EMAI's older FAQ referred to funding in the first four editions, so later intake funding was deliberately left unknown. EDISS was retained from the earlier seed and not rechecked during importer development.
+- Existing records: the owner writes a value, `keep` or `unknown`. A blank changes nothing, and `last_checked` moves only when every field that has a value is answered. New records: blank means unknown.
+- The 5 records without a snapshot also get sheets, without extractor hints. OCSC's sheet is one of the first: its call may close on 29 December 2026.
+- `seed.py` has no preview: show the code change and the missing schemes, then run after approval.
+- No extraction code or rule changes during the sprint, so the new pages stay unseen by `v2-date-support`.
 
-## 9. JSON importer behavior
+Tests no longer depend on real data (`17c48d5`): the PostgreSQL integration test and the importer adoption test load fictional records from `backend/tests/fixtures/`. The shipped data and sources files are checked for format only, not counts or listed keys. Verified: 28 importer, 61 pipeline and 63 extraction tests, and the integration test on a temporary in-memory PostgreSQL 17 container.
 
-File shape: an object with exactly schema_version:1 and scholarships:[...]. Required per record: source_key, scheme_slug, title, cycle; cycle may be null. Other properties are optional. New records default draft with unknown funding/call and nullable metadata. Existing rows preserve omitted properties; explicit null clears nullable values. Removing an entry from JSON does not delete it; use archived to hide intentionally.
+Candidate screening (step 1) is done and **waits for the owner's approval**. No scheme, record or source was added, and the database was not written to. Screening dates are not recorded here on purpose; they are not catalogue values. M5 should mention that the owner saw them in chat before verifying.
 
-Accepted record properties: source_key, scheme_slug, title, cycle, description, funding_notes, official_url, countries, degree_levels, fields_of_study, intake_year, funding_category, call_status, review_state, last_checked. Unknown properties, duplicate JSON properties, duplicate source keys and duplicate scheme/title/cycle identities are rejected.
+| No. | Candidate | Page |
+| --- | --- | --- |
+| 1 | Hong Kong PhD Fellowship | https://cerg1.ugc.edu.hk/hkpfs/apply.html |
+| 2 | Thai government science and technology scholarship, 2570 | https://stscholar.nstda.or.th/ |
+| 3 | Gates Cambridge | https://www.gatescambridge.org/apply/timeline |
+| 4 | KAUST | https://admissions.kaust.edu.sa/how-to-apply/admission-timelines |
+| 5 | CYBERSURE | https://cybersure-master.eu/ |
+| 6 | DEAI | https://deai.ulb.be/home/students/admission/ |
+| 7 | IPCVai | https://ipcv.eu/ |
+| 8 | VISTEC | https://www.vistec.ac.th/ |
+| 9 | JEMARO | https://jemaro.ec-nantes.fr/english-version/admission/deadlines |
+| 10 | TaiwanICDF | https://www.icdf.org.tw/wSite/np?ctNode=31566&mp=2 |
+| 11 | CYBERUS | https://master-cyberus.eu/admission/schedule-and-selection-process |
+| 12 | Manaaki New Zealand | https://www.nzscholarships.govt.nz/international-tertiary-students/ |
+| 13 | GIST | https://www.gist.ac.kr/iadm/html/sub02/020101.html |
+| 14 | IFRoS | https://ifrosmaster.org/ifros-applicants |
+| 15 | MAIA | https://maiamaster.org/admission/fees-grants/ |
+| 16 | Türkiye Scholarships | https://www.turkiyeburslari.gov.tr/calendar |
+| 17 | ADB-Japan Scholarship Program | https://www.adb.org/work-with-us/careers/japan-scholarship-program/institutions |
+| 18 | Stipendium Hungaricum | https://stipendiumhungaricum.hu/apply/ |
 
-Validation includes field lengths, lowercase stable-key/tag patterns, assigned uppercase ISO country codes, enum values, actual ISO dates, nonfuture last_checked, absolute HTTPS URLs without credentials, UTF-8/BOM support, maximum 5 MiB file and 2000 records. Scheme slugs must already exist. Publication requires official_url and last_checked after merging with existing data. That is a mechanical gate, not source verification. Drafts remain hidden.
+Recommended: 2 to 14. Second page found for EDISS: https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/
 
-Identity algorithm: find source_key first. If absent, look for exact scheme ID + title + cycle. A unique unkeyed row is adopted, preserving ID. Multiple legacy matches, a different key already owning that natural identity, scheme reassignment, or two inputs targeting one row abort. A stable-key title correction updates the same row if it creates no identity conflict. New cycles should receive new keys; do not reuse a key to overwrite historical rounds.
+Could not be read while screening: Swedish Institute (HTTP 403), campuschina.org (412), Embassy of Japan in Thailand (403), AIT (403), A*STAR SINGA (old address 404, no current page found), KAIST subpages (connection refused), CyberMACS (525), Australian RTP (timeout). The page reader retried si.se once after the 403 and also requested its front page, against the sprint rule; do not request that site again. UPF, OCSC, Oxford and NUS were not requested.
 
-Plan actions: INSERT, ADOPT, UPDATE, UNCHANGED. Array order is ignored for comparisons. Incoming older last_checked dates cannot overwrite newer database research. Preview prints changes without mutating or flushing rows; --validate-only avoids the database entirely. Apply validates/plans the full batch and writes in one transaction. PostgreSQL apply takes advisory transaction lock 724139802 (shared with the old importer) plus a SHARE ROW EXCLUSIVE table lock on scholarships for adoption consistency. It preserves existing IDs/created_at and does not delete records.
+### Owner decisions after screening (29 November)
 
-Older seed.py creates schemes idempotently. seed_scholarships.py adds EDISS if its original identity is absent. import_catalogue.py is the previous four-entry fixed-snapshot importer (insert/skip only). Prefer import_catalogue_json.py going forward and avoid running older seed/import scripts after renaming identities; their title-based logic could reintroduce legacy duplicates.
+- Candidates 1 to 14 approved; 15 to 18 skipped. The owner checks TaiwanICDF's Thai eligibility when filling its sheet.
+- NL Scholarship keeps its overview record and key. The EDISS application rounds page is added as an extra source.
+- **Incident:** during screening the general web page reader retried si.se after an HTTP 403 and also requested its front page, although it had been told not to. Nothing was obtained or used.
+- **Rule from now on:** do not use the general web page reader on any site that has refused once or is manual-only. Use only the pipeline's fetcher, which obeys refusals, or links from search results.
+- Added a test: every `manual_only` entry has a reason and a `source_key` that exists in the data files.
 
-## 10. Commands that work
+### Step 2 started (29 November) - waiting for approval to run `seed.py`
 
-Run Docker from root:
+Prepared, not applied: 7 new schemes in `seed.py`, 14 identity-only drafts in `backend/data/scholarships_sprint1.json`, and the EDISS rounds page in `data/sources.json`. Backup before any write: `scholarship_tracker_before_sprint1_20261129_155400.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored). The database has not been written to.
 
-```powershell
-cd C:\Users\s6601\work\scholarship-tracker
-docker desktop start
-docker info --format '{{.ServerVersion}}'
-docker compose up -d db --wait
-docker compose ps
-docker compose exec -T db psql -P pager=off -U scholarship -d scholarship_tracker -c "SELECT current_database();"
-```
+Identity details were read with the pipeline's fetcher, without saving to the database. JEMARO and IFRoS call themselves Erasmus Mundus Joint Masters on their front pages; their application pages do not say so for 2027.
 
-Run backend in its own terminal:
+The pipeline could not read 4 of the 14, so their titles and cycles rest on screening alone:
 
-```powershell
-cd C:\Users\s6601\work\scholarship-tracker\backend
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
-```
+- GIST: a `robots.txt` rule disallows the page. This is a refusal; the screening web reader had read it before this was known. Owner to decide: manual-only or drop.
+- DEAI and TaiwanICDF: `robots.txt` could not be read (`SSLCertVerificationError`). Certificate checks stay on.
+- KAUST: "Compressed responses are not supported."
 
-Frontend in another terminal:
+### Seeded; import preview waiting for approval (29 November)
 
-```powershell
-cd C:\Users\s6601\work\scholarship-tracker\frontend
-npm run build
-npm run dev
-```
+- Owner approved `seed.py`; it was run (18 schemes, was 11). That is the only database write so far: 12 scholarships, all published, unchanged.
+- Import preview of `scholarships_sprint1.json`: 14 insert, 0 adopt, 0 update, 0 unchanged, all drafts. **Not applied.**
+- GIST is manual-only (added to `data/sources.json` before the source sync, so it never becomes a source).
+- KAUST, DEAI and TaiwanICDF stay active sources so the pipeline records each failure. Certificate errors are never bypassed.
+- **Candidate improvement for M6:** safe gzip/deflate support in the pipeline fetcher, with a cap on the decompressed size, so KAUST can be read. No fetcher change during the sprint.
+- **Extra rows for every review sheet (step 3), asked for by the owner:**
+  - "Open to Thai nationals": yes / no / not stated, with the quote or page section.
+  - "English requirement": test and minimum score as stated, or not stated.
+  - "Better official page (optional)": the owner can suggest a more specific page, for example for VISTEC and the Thai government science scholarship.
+- The catalogue has no column for Thai eligibility or English requirement (`eligibility` and `english` exist only on private applications), so step 4 will not import those two rows. They stay in the sheets unless the owner asks for a schema change.
 
-Do not start a second Vite instance if 5173 is already occupied by this app. Reload the browser after file changes. Stop a foreground server using Ctrl+C only when restarting that service.
+### Import applied; source sync preview waiting for approval (29 November)
 
-Importer/migrations/tests from backend:
+- Owner approved the keys and schemes and asked for consistent cycle labels first. Changed: HKPFS and Gates to `2027-2028`; VISTEC, TaiwanICDF and Manaaki to `2027 intake`. Keys unchanged. Existing records were not edited (DAAD still reads `Winter term 2027/2028`).
+- Import applied: 14 inserted, all drafts; the 12 published records are unchanged. A second preview shows 14 unchanged, and the three earlier data files preview with no changes.
+- Checks: 28 importer tests and 62 pipeline tests passed; `alembic check` found no new operations; pipeline report ran (its one failing source is the earlier Australian RTP timeout).
+- Source sync **preview only**: 14 add (13 new primaries and the EDISS rounds page), 8 unchanged, 0 deactivate; GIST listed as manual-only.
+- Owner decision: Thai eligibility and English requirement stay in the sheets for now. Catalogue fields and filters for them are planned as milestone **U1**, after the sprint.
 
-```powershell
-.\.venv\Scripts\python.exe -m alembic current
-.\.venv\Scripts\python.exe import_catalogue_json.py data/scholarships.json --validate-only
-.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_import_catalogue_json.py -v
-.\.venv\Scripts\python.exe import_catalogue_json.py data/scholarships.json
-# Next write, after confirming the key-only adoption plan:
-.\.venv\Scripts\python.exe import_catalogue_json.py data/scholarships.json --apply
-# Must then show five unchanged:
-.\.venv\Scripts\python.exe import_catalogue_json.py data/scholarships.json
-```
+### Sources fetched; waiting for Ollama (29 November)
 
-## 11. Troubleshooting history
+- Source sync applied (owner approved): 14 added, 22 active sources, 0 deactivated.
+- Fetched only the 14 new sources, one at a time through one shared polite fetcher: 11 baselines, 3 failures as expected (KAUST compressed response; DEAI and TaiwanICDF certificate error while reading `robots.txt`). 0 records flagged.
+- Pipeline report: 4 failing sources (those 3 and Australian RTP), 5 manual-only.
+- Titles and cycles checked against the saved text: **no corrections**. Notes:
+  - CYBERUS: name and intake year are not in the saved page; both were confirmed on its front page, read with the pipeline fetcher and not stored.
+  - JEMARO and IFRoS: the full name is not in the saved page; confirmed earlier on their front pages.
+  - Gates: the saved page says "Gates Cambridge" without the word "Scholarship". Title kept.
+  - DEAI, TaiwanICDF, KAUST and GIST have no saved text, so their titles and cycles are unchecked until the owner checks them.
+- For the sheets: the Thai science page mixes FY2569 and FY2570 content; CYBERUS's front page and schedule page appear to disagree on whether applications are open yet.
+- Next: once the owner has Ollama ready (model `gemma4:e4b`), run `extraction.run` with `pattern` and `ollama` on sources 13, 14, 15, 17, 19, 20, 21, 23, 24, 25 and 26, with `v2-date-support` unchanged. Then step 3 sheets.
 
-- empty compose file: the initial compose.yaml was empty; populated later. It is now working. Do not overwrite it merely because an old log mentions this.
-- Docker API pipe missing: error included npipe:////./pipe/dockerDesktopLinuxEngine and The system cannot find the file specified. Docker Desktop's Linux engine was stopped. Starting Docker Desktop, waiting for Engine running and rerunning compose solved it. This recurred after restarting the PC.
-- Vite ECONNREFUSED 127.0.0.1:8000: FastAPI was not running. Start it in a separate terminal; old proxy messages are not new failures.
-- API 500 after FastAPI started: PostgreSQL was unavailable while Docker was stopped. Check /health/db after starting db, rather than changing frontend code.
-- Terminal showed (END): psql pager. Use -P pager=off and exec -T for scripted checks.
-- src refspec HEAD does not match any: no first Git commit existed. Commit staged source before pushing.
-- nothing to commit / Everything up-to-date: no saved file changes; git commands do not write a README. The user then chose to defer the README.
-- Unnamed constraint warning from Alembic: fixed by naming both create and drop as uq_scholarships_source_key before applying; current head is confirmed.
-- Checkbox could not be unchecked: disabled while Any field was selected. Choosing AI enabled it and the user successfully got the two strict matches.
+### Extraction run and empty review sheets (29 November) - waiting for the owner to fill sheets
 
-## 12. Validation evidence and outstanding checks
+- Both extractors ran on the 11 new pages with `v2-date-support` unchanged: all 22 runs succeeded. Proposals that passed the checks: 15 pattern, 64 Ollama (`gemma4:e4b`; 15 more rejected: 11 quotes not found, 4 values not stated in the quote). These are hints, not facts, and nothing was imported from them.
+- The 7 existing records use their stored `v2-date-support` runs on the current saved pages.
+- `docs/review/sprint1/`: README and 26 empty sheets (17 with a saved copy and hints, 9 without). File names are the `source_key` with `:` replaced by `__`. OCSC and HKPFS are first in the README.
+- Hints sit in their own section below the fields to be verified, so the owner can read the page before them. The README records the bias M5 must mention.
+- Filling rules are written in each sheet. Sheet-only rows (Thai nationals, English requirement, better official page) are not imported.
+- **Next (step 4):** when the owner names filled sheets, read only Verified value, Checked on and the decision; preview, show exact changes, apply after approval. Nothing has been pushed.
 
-Confirmed on the user's PC through command output/screenshots: Docker db healthy; /health and /health/db; migrations at head; four schemes; five-entry catalogue; multiple country/degree/funding filter checks; friendly filter update; strict AI results; JSON validation and five-adoption live preview.
+## 29 November 2026 - U1: applicant features
 
-Performed in the separate preparation environment: strict TS compilation and frontend bundling; DOM interaction checks with a mock API for country/field labels, queries, reset, exact/possible notices and error retry; API checks with SQLite emulation for PostgreSQL arrays and PostgreSQL SQL compilation; 17 importer unittests using disposable SQLite with JSON substitutions for ARRAY columns. Local importer tests cover validation, draft defaults, preservation/null clearing, stable-key rename, legacy adoption, ambiguous/conflicting identities, stale dates, no-op repeats and transaction rollback on an injected failure. These tests are shipped in backend/tests/test_import_catalogue_json.py.
+Data sprint part 1 was pushed and merged as PR #6, so the "Not pushed" notes above are out of date. U1 is on branch `feat/applicant-fields`, from `feat/personal-scholarship-tracker` after that merge. Brief: `docs/briefs/U1_APPLICANT_FEATURES.md`.
 
-Preparation environment had no live PostgreSQL service and a visual Chromium launch was blocked. Do not claim its SQLite tests validated PostgreSQL locking or visual layout. The user has now validated the read-only PostgreSQL preview; apply/locking and a complete fresh-database migration/import path still need live verification.
+- New Alembic head `d4f8a1c6e2b7` (after `c9a1f4e7b2d8`): nullable `scholarships.open_to_thai`, `eligibility_note`, `english_requirement`, with no default. Applied to the local database on 29 November with the owner's approval. The backup taken just before is `scholarship_tracker_before_d4f8a1c6e2b7_20261129_211029.dump` in `C:\Users\s6601\work\backups\` (listed with `pg_restore --list`, not test-restored). Every data table had the same row count and content before and after. All new values are empty.
+- Importer: the three fields are optional; omission preserves, `null` clears, the boolean is strict, limits are 2000 and 500 characters. Recording rules are in `docs/REVIEW_CHECKLIST.md`.
+- API: list and detail return the fields and `eligibility_match`. `open_to_thai=true` keeps recorded yes values; `include_unstated_eligibility=true` adds unrecorded ones as unverified; recorded no values never appear under the filter. `open_to_thai=false` means no filter. Relevance order: keyword rank, field match, confirmed eligibility, id.
+- `GET /api/scholarships/{id}/deadline.ics` (`backend/deadline_ics.py`, no new dependency). One all-day event; UID from `source_key`. CI runs its new offline tests.
+- UI: filter checkboxes, eligibility labels, "Eligibility" section, calendar and Google Calendar links, new intro text (headline unchanged). Long card titles now wrap; they made narrow screens scroll sideways.
+- No scholarship facts or `last_checked` values changed. Tracker code is unchanged, and "Add to my tracker" does not copy the new fields.
 
-## 13. GitHub workflow and handoff continuity
+Owner decisions (29 November):
 
-Inspect first from root:
+- Intro wording as approved, which does not claim every record has been checked in this sprint.
+- Records marked not open are labelled on cards and on the detail page.
+- "Include ... not stated yet" is ticked by default.
+- Calendar links are hidden for past deadlines; the `.ics` route still serves any recorded deadline.
+- Google Calendar link included.
+- "International students" counts as yes only when the page restricts no nationalities; otherwise check, and leave unknown if unsure.
+- Review sheets are not changed in U1.
 
-```powershell
-git status --short --branch
-git branch --show-current
-git remote -v
-git log -5 --oneline
-git diff --stat
-```
+Verified: one head, local database current, `alembic check` clean; migration up, down and up on a temporary PostgreSQL 17 database; 33 importer, 62 pipeline, 63 extraction and 10 calendar tests; PostgreSQL integration and API suite on a temporary database; all four data files preview as unchanged (26 records); frontend build and lint; a scripted headless Edge click-through (38 checks) against a temporary database with fake `[TEST]` records. The script was temporary and is not in the repository.
 
-The intended branch feat/json-catalogue-import was instructed but branch creation was not shown. If currently on main, create the feature branch while preserving current work. If it exists, inspect before switching; do not discard changes or reset branches. Existing origin is already configured: do not add it again.
+Open items:
 
-When checks pass, stage only related model/migration/importer/data/tests plus the new handoff files. Exclude .env, backend/.venv, __pycache__, frontend/node_modules, frontend/dist and temporary output. Review git diff --cached and git status; never blindly stage all unrelated user changes.
+- The owner did a browser walkthrough on 29 November and reported that the filter, labels and eligibility section work.
+- Not reported as tried: opening a downloaded `.ics` in a real calendar app, and the Google Calendar link in a signed-in browser. No published record had a deadline, so the catalogue showed no calendar links.
+- The extractors do not propose the three new fields.
+- Every record is unknown for them until the sprint 2 import, so the filter without "not stated" returns nothing for now.
+- The browser tab title is still "frontend".
 
-Suggested feature commit: feat: import scholarship catalogue from JSON. Push the feature branch, e.g. git push -u origin feat/json-catalogue-import, then review it through a GitHub pull request into main. Do not merge automatically. A push records code/files, not the user's PostgreSQL data or running environment. CI checks have not been added yet. No PR is confirmed to exist.
+Next: after U1 is merged, `data/catalogue-sprint-2`. The owner fills copies of the sheets in `C:\Users\s6601\work\my-sheets\` (not the repository copies) and will point to them. Map the Thai row `yes` / `no` / `not stated` to `true` / `false` / omitted, and import the English requirement; then update the "sheet only" wording in `docs/review/sprint1/`.
 
-Keep AGENTS.md for durable conventions and this document for dated state. Before ending a milestone, update completed/pending status and the next step. In a new Codex session, start by reading both. This prevents dependence on the original ChatGPT conversation.
+## 29 November 2026 - Data sprint 2: assistant-checked values (not imported yet)
 
-## 14. Scope not implemented; next milestones
+U1 was merged as PR #7. Branch `data/catalogue-sprint-2`, not pushed.
 
-Not implemented: worldwide crawling, scheduled ingestion, programme-title text search, source parsing adapters, admin review UI, authentication, personal saved lists in the real backend, application tracking, document uploads, eligibility scoring, deadline/reminder system, CI or real application deployment. A separate static prototype existed earlier; it is not the working React/FastAPI/PostgreSQL deployment and should not be mistaken for current production infrastructure.
+Owner decision: the owner will not fill review sheets. Claude fills them; records are marked `checked_by`. This replaces the earlier plan to fill copies outside the repository.
 
-The importer adoption and verification described above are complete. Check Git status and remote state before deciding the next task.
+Owner decisions on the plan:
 
-After that, choose one manageable milestone: add PostgreSQL-backed CI tests/fresh-database migration verification, or prepare a small set of newly verified records through the draft/review workflow. Source-specific automated imports come after that foundation. Do not add a large set of unsourced or fictional awards to inflate coverage.
+- Extra pages on the same official sites may be read with the pipeline fetcher only; stop on a refusal. They are not monitored yet (follow-up: add them to `data/sources.json`).
+- A published record is updated only if every value it already has is confirmed or corrected; otherwise it is left unchanged.
+- `last_checked` is the day the page was fetched.
+- A new `last_checked` on an assistant-checked record is rejected unless `checked_by` is given.
+- Spot check before the import. M5 reports agreement with AI-assistant labels, not accuracy.
 
-The long-term product remains scholarship discovery useful to Arsu, with honest source provenance and uncertainty, and portfolio-quality engineering he can explain.
+Built: head `e1b5c9d3a7f4` (nullable `scholarships.checked_by`, `owner` or `assistant`; NULL means owner), importer rules, API field, and the notice on cards and detail pages. **Not applied to the local database**, which is at `d4f8a1c6e2b7`, so this branch's backend, importer and pipeline do not work against it until it is migrated.
+
+Prepared: 26 sheets and the four data files. 18 records filled (11 new, 7 published), all pages fetched on 29 November; 297 quotes confirmed present in the page text. 8 records unread: 5 manual-only, plus Australian RTP (`robots.txt` timeout), DEAI and TaiwanICDF (certificate errors). No new refusal occurred.
+
+Checked: migration up, down and up on a temporary database; 37 importer, 62 pipeline, 63 extraction and 10 calendar tests; PostgreSQL integration suite; build and lint; headless Edge click-through (40 checks, without the tracker button, on spare ports because the owner's dev servers were running). On a temporary copy of the catalogue tables the preview showed 18 updates and nothing else, and a second preview after applying to the copy showed no changes. The copy would have 23 published records (18 assistant, 5 unchanged) and 3 drafts; v1.0 asks for 25.
+
+Open items:
+
+- HKPFS: the recorded deadline is 1 December 2026.
+- Pages that disagree: CYBERUS (whether applications are open), EDISS (round labelled intake 6 on one page; self-funded closing 14 or 15 April).
+- Judgement calls to check: Thai eligibility yes from "non-EEA" (NL) and from "from wherever you are" (IFRoS, CYBERUS says "anywhere in the world"); KAUST dates are marked tentative by KAUST.
+- `docs/review/sprint1/SPOT_CHECK.md` waits for the owner's answers.
+
+Next: after the owner's approval, back up, apply `e1b5c9d3a7f4`, preview, import, and record the spot-check answers.
+
+### Applied and imported (29 November)
+
+- The owner's spot check: 12 values answered, 11 supported, 1 not (DAAD open to Thai nationals). Line B (Global Korea, 3 values) was left as a blank template, so it is not checked. Details are in `docs/review/sprint1/SPOT_CHECK.md`.
+- The miss: only the first 95 of 156 lines of the DAAD page were read, and its country drop-down is removed by the pipeline's text extraction. Corrected to yes. A re-check of Thai eligibility changed nothing else.
+- `e1b5c9d3a7f4` applied. Backup: `scholarship_tracker_before_e1b5c9d3a7f4_20261129_223652.dump` in `C:\Users\s6601\work\backups\` (listed, not test-restored). The migration changed no row.
+- Imported 17 records (11 newly published, 6 updated). Only the `scholarships` table changed. Now 23 published (17 assistant, 6 owner) and 3 drafts. Source sync preview: no changes. No record is flagged as changed.
+- **Global Korea was held back**, and skipped by the owner on 30 November (see the audit section below).
+
+Follow-ups found:
+
+- DAAD says "Currently you cannot apply for this programme" near the end of the page. `call_status` is still unknown; the owner decides whether to record `closed`.
+- Several long pages were searched by keyword instead of read in full (Global Korea, EDISS, CYBERSURE admission, IFRoS FAQ, Manaaki criteria, KAUST FAQ, Gates FAQ and how-to-apply). Other fields could have misses like the DAAD one.
+- Pipeline text drops drop-down lists, so neither the extractors nor change detection see lists kept in them.
+- The extra pages behind these values are not monitored.
+- M5: the spot check found 1 error in 12 answered values, in a small sample that included only one newly published record.
+
+### Read-completeness audit (29 November; four corrections applied 30 November)
+
+- When the sheets were filled, only 7 of the 17 imported records had all their pages read in full. Not in full: Gates, CYBERSURE, IPCVai, IFRoS, Manaaki, KAUST, Thai science (an old-cycle page not used for values), EDISS, DAAD, and CYBERUS in its page footer (not in the saved text). All unread text has now been read.
+- The pipeline's text extraction removes footers, navigation and drop-downs. That hid the CYBERUS admission schedule and the DAAD country list.
+- Unknown fields were searched in page text and raw HTML. Not covered: PDFs (including the Thai science announcement), linked pages never fetched, KAUST's entry requirements and one raw KAUST page, and content held only in scripts for the check of already-recorded values.
+- No recorded value was found to be wrong. **Applied on 30 November after the owner approved four corrections** (preview, import, preview again unchanged; only these four rows changed):
+  1. CYBERSURE eligibility note: applicants outside the EU/EEA must submit final degree documents by the application deadline.
+  2. CYBERUS: `application_opens` 2026-12-01, `call_status` upcoming, new deadline note. From 1 December `call_status` upcoming is out of date and needs a new check.
+  3. DAAD: `call_status` closed.
+  4. KAUST eligibility note: minimum GPA 3.0.
+  - Backup before the import: `scholarship_tracker_before_audit_corrections_20261130_002804.dump` in the backups folder outside the repository (listed, not test-restored).
+- **Applied later on 30 November**, after a second approval: CYBERSURE tuition-only partial scholarships; EDISS other scholarship types and graduation before August 2027; IPCVai Cambridge CAE/CPE (B or C).
+- Global Korea: **skipped by the owner on 30 November.** Not imported; its record in `data/reviewed_global_2026-11-18.json` is back to the base branch's version, so that file matches the database again. The sheet keeps the unconfirmed proposals, marked as such.
+
+### To do
+
+- **Re-check CYBERUS `call_status` after 1 December 2026.** It was recorded as `upcoming` from the 29 November pages; the schedule starts the campaign on 1 December. Check the official page before changing it or `last_checked`.
+
+## 30 November 2026 - M6: deployment code (nothing pushed or hosted yet)
+
+PR #8 was merged. Branch `feat/deploy`, from `feat/personal-scholarship-tracker` after that merge. Brief: `docs/briefs/M6_DEPLOY.md`. How it works and the go-live steps: `docs/DEPLOY.md`. No migration; the head is still `e1b5c9d3a7f4`.
+
+Owner decisions on the plan:
+
+- A frontend setting `VITE_APP_MODE=public` beside `VITE_API_BASE`.
+- Neon, Render and Vercel. If one asks for a card or a paid plan, stop.
+- Render's health check uses `/health` only.
+- GIST is the only draft loaded online.
+- Four small additions: "server is waking up" message, real tab title, lint in CI, no database name in the public `/health/db`.
+- Actions logs are public: the workflow and scripts must never print the connection string, host, user or password, even on errors, with a test for it.
+- The CYBERUS re-check is its own small task during go-live, after 1 December.
+
+Built:
+
+- `APP_MODE` (`settings.py`): public mode never imports the tracker routes, GET-only CORS for `FRONTEND_ORIGIN`, `DATABASE_URL` with SSL. Local mode refuses a database on another computer. `backend/Dockerfile`.
+- Public frontend: "Save to my list" and "My list" in localStorage (source_key, title, status, note), strict export and import. The tracker code is not in the public bundle.
+- Pipeline: snapshot text stored only when the hash changes; gzip and deflate with the 5 MB cap after decompression.
+- `deploy/safe_run.py` (keeps the address out of output), `deploy/load_catalogue.py`, `deploy/roles.sql`, `scripts/online_catalogue.ps1`, `.github/workflows/page-checks.yml`. `run_import` can now create missing schemes in the same transaction.
+
+Open items and go-live tasks:
+
+- Go-live, in order: PR into the base branch; Neon (migrate, roles, load, GitHub secret); PR into `main`; Render; Vercel; run the workflow by hand; check the live site; docs PR with the live addresses. Ask before every push and every hosted step.
+- **CYBERUS:** re-check `call_status` after 1 December on the official page, as its own task, then import and load it online.
+- HKPFS closes on 1 December 2026.
+- v1.0 asks for 25 published records; there are 23.
+- Free-tier points not confirmed on the pages read are listed in `docs/DEPLOY.md`.
+- GitHub's runners have not been tried: sites may refuse them, and IPv4 fallback is still untested there.
+- A public build made without `VITE_APP_MODE` outside Vercel would show the local screens (their API calls would fail).
+- **Follow-up, not fixed (owner decision, 30 November): possible tracker timing bug.** In the headless local click-through, ticking or unticking "Show archived" right after "Restore", before the request had finished, left the restored application out of the list shown. It passed once the script waited. Likely cause, from reading `Tracker.tsx` and not reproduced on its own: `updateArchive` reloads with the filter values from when the button was clicked, so that late reload can replace the newer view. `Tracker.tsx` is unchanged on `feat/deploy`.

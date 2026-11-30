@@ -21,13 +21,20 @@
         "software-engineering"
       ],
       "funding_category": "full",
-      "funding_notes": "Erasmus Mundus route: participation-cost waiver, insurance and EUR 1,400/month for up to 24 months. Competitive selection.",
-      "call_status": "unknown",
+      "funding_notes": "Erasmus Mundus route: participation-cost waiver, insurance and EUR 1,400/month for up to 24 months. Competitive selection. Also listed: EDISS scholarships (participation-cost waiver, insurance, EUR 800/month in year 1 and EUR 310/month in year 2) and tuition-waiver scholarships (participation-cost waiver and insurance).",
+      "call_status": "open",
       "review_state": "published",
       "official_url": "https://www.master-ediss.eu/scholarship/",
       "source_key": "erasmus-mundus:ediss:2027-2029",
       "scheme_slug": "erasmus-mundus",
-      "last_checked": "2026-11-17"
+      "last_checked": "2026-11-29",
+      "application_opens": "2026-11-16",
+      "application_deadline": "2027-01-12",
+      "deadline_note": "Round 1, for Erasmus Mundus and EDISS scholarships, closes 12 January 2027 at 15:00 Helsinki time. Tuition fee waiver round: 25 February to 11 March 2027. Self-funded round opens 6 April 2027; its closing date is given as 14 or 15 April on different official pages.",
+      "open_to_thai": true,
+      "eligibility_note": "Students of all nationalities can apply for the scholarships. Needs a bachelor's or equivalent degree; computer science, software engineering or applied mathematics study is expected. You must graduate before the academic year starts on 1 August 2027, with proof arriving by the last Friday in July; graduating in September 2027 is too late.",
+      "english_requirement": "TOEFL iBT 93 (test before 21 January 2026) or 4.5 with no band below 4 (from that date); or IELTS Academic 6.5 with no score below 6. Online and Home Edition tests are not accepted.",
+      "checked_by": "assistant"
     },
     {
       "scheme_slug": "chevening",
@@ -48,7 +55,11 @@
       "official_url": "https://www.chevening.org/scholarship/thailand/",
       "source_key": "chevening:thailand:2027-2028",
       "review_state": "published",
-      "last_checked": "2026-11-17"
+      "last_checked": "2026-11-29",
+      "deadline_note": "The 2027-2028 round is closed. The timeline says applications closed in October 2026; no full date was read.",
+      "open_to_thai": true,
+      "eligibility_note": "Citizens of Chevening-eligible countries; Thailand has its own Chevening page. Needs an undergraduate degree finished at least two years before the deadline, at least two years' (2,800 hours) work experience, and a two-year return commitment.",
+      "checked_by": "assistant"
     },
     {
       "scheme_slug": "fulbright",
@@ -70,7 +81,12 @@
       "official_url": "https://www.fulbrightthai.org/tgs",
       "source_key": "fulbright:thai-graduate:overview",
       "review_state": "published",
-      "last_checked": "2026-11-17"
+      "last_checked": "2026-11-29",
+      "deadline_note": "The application period is January to April; no full dates. Grants begin the following year.",
+      "open_to_thai": true,
+      "eligibility_note": "Thai citizens with a bachelor's degree from a Thai university. Minimum GPA 3.0 from the bachelor's for master's study, or 3.5 from the master's for doctoral study.",
+      "english_requirement": "Master's: TOEFL iBT 80, IELTS Academic 6.5 or Duolingo 120. Doctoral: TOEFL iBT 100, IELTS Academic 7.5 or Duolingo 140. Duolingo counts at the application stage only.",
+      "checked_by": "assistant"
     },
     {
       "scheme_slug": "thai-government",

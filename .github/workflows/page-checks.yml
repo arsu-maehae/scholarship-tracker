@@ -1,0 +1,41 @@
+name: Official page checks
+
+# Fetches the official pages once a day and reports. It never extracts or imports.
+# These logs are public: database commands run only through deploy.safe_run.
+on:
+  schedule:
+    - cron: '23 1 * * *' # 08:23 in Bangkok; GitHub may start it late
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: page-checks
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - name: Fetch official pages
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_WRITER }}
+        run: python -m deploy.safe_run pipeline.run
+      - name: Report
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_WRITER }}
+        run: |
+          set -o pipefail
+          python -m deploy.safe_run pipeline.report | tee "$RUNNER_TEMP/report.txt"
+          sed 's/^/    /' "$RUNNER_TEMP/report.txt" >> "$GITHUB_STEP_SUMMARY"

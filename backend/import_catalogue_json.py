@@ -15,11 +15,16 @@ from sqlalchemy import inspect, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from local_time import bangkok_date
 from models import Scholarship, ScholarshipScheme
+
+# Serialises catalogue writers: this importer and the source pipeline.
+CATALOGUE_LOCK = 724139802
 
 FUNDING = {"full", "tuition_only", "partial", "unknown"}
 CALL_STATUS = {"open", "upcoming", "closed", "unknown"}
 REVIEW_STATES = {"draft", "needs_review", "published", "archived"}
+CHECKED_BY = {"owner", "assistant"}
 DEGREES = {"bachelor", "master", "phd", "master_phd"}
 KEY_PATTERN = re.compile(r"[a-z0-9][a-z0-9._:/-]{0,199}\Z")
 TAG_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -29,22 +34,39 @@ REQUIRED = {"source_key", "scheme_slug", "title", "cycle"}
 TEXT_LIMITS = {
     "source_key": 200, "scheme_slug": 100, "title": 250, "cycle": 100,
     "description": 20000, "funding_notes": 20000, "official_url": 2048,
+    "deadline_note": 2000, "eligibility_note": 2000, "english_requirement": 500,
 }
 ARRAY_FIELDS = {"countries", "degree_levels", "fields_of_study"}
-ALLOWED = set(TEXT_LIMITS) | ARRAY_FIELDS | {
+# Past dates are valid here: a closed round keeps its recorded deadline.
+APPLICATION_DATE_FIELDS = ("application_opens", "application_deadline")
+ALLOWED = set(TEXT_LIMITS) | ARRAY_FIELDS | set(APPLICATION_DATE_FIELDS) | {
     "intake_year", "funding_category", "call_status", "review_state", "last_checked",
+    "open_to_thai", "checked_by",
 }
 DEFAULTS = {
     "intake_year": None, "description": None, "countries": None,
     "degree_levels": None, "fields_of_study": None,
     "funding_category": "unknown", "funding_notes": None,
     "call_status": "unknown", "review_state": "draft",
-    "official_url": None, "last_checked": None,
+    "official_url": None, "last_checked": None, "checked_by": None,
+    "application_opens": None, "application_deadline": None, "deadline_note": None,
+    "open_to_thai": None, "eligibility_note": None, "english_requirement": None,
 }
 
 
 class CatalogueError(ValueError):
     """User-actionable validation or identity conflict."""
+
+
+def parse_date(value):
+    """Return a date for a real YYYY-MM-DD string; raise ValueError otherwise."""
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        raise ValueError("not YYYY-MM-DD")
+    return date.fromisoformat(value)
+
+
+def opens_after_deadline(opens, deadline):
+    return opens is not None and deadline is not None and opens > deadline
 
 
 def no_duplicate_keys(pairs):
@@ -112,6 +134,12 @@ def validate_document(document, today=None):
             year = record["intake_year"]
             if type(year) is not int or not 1900 <= year <= 2200:
                 fail("intake_year must be an integer between 1900 and 2200, or null")
+        who = record.get("checked_by")
+        if who is not None and (not isinstance(who, str) or who not in CHECKED_BY):
+            fail(f"checked_by must be {' or '.join(sorted(CHECKED_BY))}, or null (the owner)")
+        # Strict: "yes", "false", 0 and 1 are mistakes, not answers.
+        if record.get("open_to_thai") is not None and type(record["open_to_thai"]) is not bool:
+            fail("open_to_thai must be true, false or null")
         for field, allowed in [("funding_category", FUNDING), ("call_status", CALL_STATUS), ("review_state", REVIEW_STATES)]:
             if field in record and (not isinstance(record[field], str) or record[field] not in allowed):
                 fail(f"invalid {field}; choose from {', '.join(sorted(allowed))}")
@@ -136,6 +164,14 @@ def validate_document(document, today=None):
             if checked > today:
                 fail("last_checked must not be in the future")
             record["last_checked"] = checked
+        for field in APPLICATION_DATE_FIELDS:
+            if record.get(field) is not None:
+                try:
+                    record[field] = parse_date(record[field])
+                except ValueError:
+                    fail(f"{field} must be a real date as YYYY-MM-DD, or null")
+        if opens_after_deadline(record.get("application_opens"), record.get("application_deadline")):
+            fail("application_opens must not be later than application_deadline")
         key = record["source_key"]
         identity = (record["scheme_slug"], record["title"], record["cycle"])
         if key in keys:
@@ -163,6 +199,17 @@ def equivalent(field, old, new):
     if field in ARRAY_FIELDS and old is not None and new is not None:
         return sorted(old) == sorted(new)
     return old == new
+
+
+def check_clears_change(row, checked):
+    """Does this check answer the source change recorded on the row?
+
+    It must be newer than the stored check and made on or after the day the change
+    was detected; an earlier check cannot have seen the changed page.
+    """
+    return (row.source_changed_at is not None and checked is not None
+            and (row.last_checked is None or checked > row.last_checked)
+            and checked >= bangkok_date(row.source_changed_at))
 
 
 @dataclass
@@ -219,6 +266,21 @@ def make_plan(session, records):
         checked = values.get("last_checked", row.last_checked if row is not None else None)
         if effective_review == "published" and (not url or not checked):
             raise CatalogueError(f"{key}: publishing requires official_url and last_checked; use draft or needs_review until checked")
+        who = values.get("checked_by", row.checked_by if row is not None else None)
+        if who == "assistant" and not checked:
+            raise CatalogueError(f"{key}: checked_by 'assistant' needs the last_checked date of that check")
+        # A new check date must not silently keep the "checked by assistant" mark.
+        if (row is not None and row.checked_by == "assistant" and "checked_by" not in supplied
+                and "last_checked" in supplied and supplied["last_checked"] != row.last_checked):
+            raise CatalogueError(f"{key}: this record is marked as checked by the assistant; "
+                                 "a new last_checked must also say checked_by")
+        # An update may supply only one of the two dates, so compare the merged result.
+        opens, deadline = (values.get(name, getattr(row, name) if row is not None else None)
+                           for name in APPLICATION_DATE_FIELDS)
+        if opens_after_deadline(opens, deadline):
+            raise CatalogueError(f"{key}: application_opens ({opens}) would be later than application_deadline ({deadline})")
+        if row is not None and check_clears_change(row, values.get("last_checked")):
+            values["source_changed_at"] = None
         if row is None:
             changes = {name: (None, value) for name, value in values.items()}
             action = "INSERT"
@@ -230,19 +292,31 @@ def make_plan(session, records):
     return plan
 
 
-def run_import(engine, records, apply=False, output=print):
+def add_missing_schemes(session, schemes, output):
+    existing = set(session.scalars(select(ScholarshipScheme.slug)))
+    for scheme in schemes:
+        if scheme["slug"] not in existing:
+            session.add(ScholarshipScheme(name=scheme["name"], slug=scheme["slug"]))
+            output(f"NEW SCHEME: {scheme['slug']}")
+    session.flush()
+
+
+def run_import(engine, records, apply=False, output=print, schemes=()):
+    """schemes: {name, slug} entries to create if missing, saved only with the records."""
     if not hasattr(Scholarship, "source_key"):
         raise CatalogueError("models.py needs the Scholarship.source_key column")
     columns = {column["name"] for column in inspect(engine).get_columns("scholarships")}
     if "source_key" not in columns:
         raise CatalogueError("Database is missing source_key. Run: python -m alembic upgrade head")
     counts = {action: 0 for action in ("INSERT", "ADOPT", "UPDATE", "UNCHANGED")}
-    with Session(engine) as session, session.begin():
+    # Leaving the session without a commit rolls back, so a preview saves nothing.
+    with Session(engine) as session:
         if apply and engine.dialect.name == "postgresql":
             # Keep the old importer and this importer serialized during transition.
-            session.execute(text("SELECT pg_advisory_xact_lock(724139802)"))
+            session.execute(text(f"SELECT pg_advisory_xact_lock({CATALOGUE_LOCK})"))
             # Protect adoption/identity checks from concurrent legacy inserts or edits.
             session.execute(text("LOCK TABLE scholarships IN SHARE ROW EXCLUSIVE MODE"))
+        add_missing_schemes(session, schemes, output)
         plan = make_plan(session, records)
         for item in plan:
             counts[item.action] += 1
@@ -256,7 +330,7 @@ def run_import(engine, records, apply=False, output=print):
                 elif item.action != "UNCHANGED":
                     for name in item.changed:
                         setattr(item.row, name, item.values[name])
-            session.flush()
+            session.commit()
     output(("SAVED" if apply else "PREVIEW ONLY; nothing saved") + ": " + ", ".join(f"{n} {a.lower()}" for a, n in counts.items()))
     return counts
 
