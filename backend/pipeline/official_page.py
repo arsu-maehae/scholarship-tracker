@@ -14,6 +14,7 @@ import ssl
 import threading
 import time
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
+import zlib
 
 USER_AGENT = "ScholarshipTracker/1.0 (+https://github.com/arsu-maehae/scholarship-tracker)"
 MAX_BYTES = 5 * 1024 * 1024  # hard cap on any response
@@ -141,9 +142,40 @@ class PinnedHTTPS(http.client.HTTPSConnection):
         raise failure
 
 
+def _inflate(data, window_bits):
+    """Decompress one whole stream, never producing more than the size limit."""
+    decoder = zlib.decompressobj(window_bits)
+    body = decoder.decompress(data, MAX_BYTES + 1)
+    if len(body) > MAX_BYTES:
+        raise FetchError(TOO_LARGE)
+    # A cut-off stream, or anything after its end, is not a whole page.
+    if not decoder.eof or decoder.unused_data:
+        raise zlib.error("incomplete or trailing data")
+    return body
+
+
+def decompress(data, encoding):
+    """Undo gzip or deflate. The limit applies to the result as well as the download."""
+    if encoding in ("", "identity"):
+        return data
+    try:
+        if encoding in ("gzip", "x-gzip"):
+            return _inflate(data, 16 + zlib.MAX_WBITS)
+        if encoding == "deflate":
+            try:
+                return _inflate(data, zlib.MAX_WBITS)
+            except zlib.error:
+                return _inflate(data, -zlib.MAX_WBITS)  # some servers leave the zlib wrapper out
+    except zlib.error:
+        raise FetchError("The compressed response is damaged or incomplete.") from None
+    raise FetchError("Unsupported content encoding.")
+
+
 def _read_body(response, connection, deadline, read_timeout):
-    if response.headers.get("Content-Encoding", "identity").lower() != "identity":
-        raise FetchError("Compressed responses are not supported.")
+    # Identity is what we ask for; some servers compress anyway.
+    encoding = ", ".join(response.headers.get_all("Content-Encoding", [])).strip().lower()
+    if encoding not in ("", "identity", "gzip", "x-gzip", "deflate"):
+        raise FetchError("Unsupported content encoding.")
     content_length = response.headers.get("Content-Length")
     try:
         if content_length and int(content_length) > MAX_BYTES:
@@ -167,7 +199,7 @@ def _read_body(response, connection, deadline, read_timeout):
     # A cut-off page must not be stored, or it would look like a page that changed.
     if getattr(response, "length", None):
         raise FetchError("The connection closed before the whole page arrived.")
-    return b"".join(chunks)
+    return decompress(b"".join(chunks), encoding)
 
 
 def fetch(url, *, accept=("text/html",), gate=lambda _: nullcontext(), timeout=None):

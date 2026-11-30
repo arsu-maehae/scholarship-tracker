@@ -136,7 +136,10 @@ class CatalogueSource(Base):
 
 
 class SourceSnapshot(Base):
-    """One fetch attempt. content_hash and text are empty when it failed."""
+    """One fetch attempt. content_hash and text are empty when it failed.
+
+    text is also empty when the hash equals the previous successful snapshot's.
+    """
     __tablename__ = 'source_snapshots'
     __table_args__ = (Index('ix_source_snapshots_source_fetched', 'source_id', 'fetched_at'),)
     id: Mapped[int] = mapped_column(primary_key=True)

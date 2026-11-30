@@ -1,6 +1,6 @@
 # Official source pipeline
 
-The pipeline fetches each scholarship's official pages, keeps a text snapshot of every attempt, and marks a record whose page changed after it was last checked. It never edits scholarship facts, never changes `review_state` and never advances `last_checked`.
+The pipeline fetches each scholarship's official pages, keeps a snapshot of every attempt, and marks a record whose page changed after it was last checked. It never edits scholarship facts, never changes `review_state` and never advances `last_checked`.
 
 Run every command from `backend`, with the database up and at the current Alembic head. The stored snapshot text is what `docs/EXTRACTION.md` reads.
 
@@ -59,6 +59,7 @@ The URL must be the record's official URL or one of its extra pages. Its source 
 - A source's first successful snapshot is a baseline. So is the first one after a newer `last_checked`, if the earlier snapshot was taken before that day. Days are counted in Asia/Bangkok, and a snapshot from the day of the check is comparable.
 - A different hash sets `scholarships.source_changed_at`. The record stays published, and its card and detail page say "Official page changed after our last check — confirm details on the official website". A record that was never checked is not marked.
 - Failed attempts are stored with their error and are skipped when comparing.
+- Every successful snapshot keeps its hash. The page text is stored only when the hash differs from the source's previous successful snapshot, so the newest stored text is the page as it is now. Extraction reads that text; the date `extraction.review` shows is when this version was first seen. Snapshots saved before M6 keep their text.
 
 ## Clearing a change
 
@@ -70,7 +71,8 @@ Check the official page, correct the record if needed, and import it with a new 
 - A host is refused if any of its addresses is not public: loopback, private, link-local (including cloud metadata), shared, multicast or reserved. The connection goes to a checked address, and every redirect is checked again.
 - Each address is tried in turn, IPv4 first.
 - At most 3 redirects, a hard cap of 5 MB per response and about 15 seconds per page, not counting politeness waits.
-- HTML only. Anything else is recorded as an unsupported content type. Compressed and cut-off responses are refused.
+- HTML only. Anything else is recorded as an unsupported content type. Cut-off responses are refused.
+- The request asks for no compression. gzip and deflate are still accepted, with the same 5 MB cap on the download and on the decompressed page; damaged or other encodings are refused.
 - `robots.txt` is obeyed on every host, redirects included, and downloaded with the same safe fetcher, with its own 15-second limit. 401 or 403 means keep out; other 4xx means no rules; if it cannot be read (timeout, 429, server or network error) the host is skipped for that run.
 - At least 5 seconds between requests to a host, or the site's `Crawl-delay` if longer. A site asking for more than 60 seconds is skipped.
 - The User-Agent names the project and links to its GitHub repository.
