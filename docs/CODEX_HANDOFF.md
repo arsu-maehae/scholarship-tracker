@@ -394,3 +394,14 @@ Open items and go-live tasks:
 - GitHub's runners have not been tried: sites may refuse them, and IPv4 fallback is still untested there.
 - A public build made without `VITE_APP_MODE` outside Vercel would show the local screens (their API calls would fail).
 - **Follow-up, not fixed (owner decision, 30 November): possible tracker timing bug.** In the headless local click-through, ticking or unticking "Show archived" right after "Restore", before the request had finished, left the restored application out of the list shown. It passed once the script waited. Likely cause, from reading `Tracker.tsx` and not reproduced on its own: `updateArchive` reloads with the filter values from when the button was clicked, so that late reload can replace the newer view. `Tracker.tsx` is unchanged on `feat/deploy`.
+
+### Go-live so far (30 November)
+
+This replaces "nothing pushed or hosted yet" above.
+
+- PR #9 (into the base branch), PR #10 (base into `main`) and PR #11 (output filter fix, into `main`) are merged by the owner. The base branch does not have PR #11 yet; bring it up to date with the final docs PR.
+- Neon (Singapore) is migrated to `e1b5c9d3a7f4`, with the two roles created by the owner and checked (no administrator powers). Loaded: 24 records (23 published and the GIST draft), 20 sources, no tracker data.
+- GitHub secret `DATABASE_URL_WRITER` is set. The first hand-run failed because the secret was not a usable address; nothing was written and the log held no connection details.
+- Second hand-run (30 November, run 46449881773): 19 baseline, 0 changed, 1 failed (Australian RTP, `robots.txt` timeout), 0 records flagged. A scan of its log found no connection details.
+- Still to do: Render, Vercel (then correct `FRONTEND_ORIGIN`), check the live site, final docs PR with the live addresses. CYBERUS re-check from 1 December as its own task, then load it online with `-Step load`.
+- On the owner's PC use `powershell.exe`: an empty file `C:\Windows\System32\powershell` shadows the bare name.
