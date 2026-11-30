@@ -14,8 +14,8 @@ from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
 from fastapi.testclient import TestClient
-from sqlalchemy import inspect, select, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import create_engine, inspect, select, text
+from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm import Session
 
 if os.environ.get("POSTGRES_DB") != "scholarship_tracker_test":
@@ -126,6 +126,71 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.check_blank_cycle_duplicate()
         self.check_source_pipeline()
         self.check_extraction()
+        self.check_database_roles()
+
+    def check_database_roles(self):
+        """deploy/roles.sql: the API role only reads the catalogue; the writer imports
+        and checks pages; neither reaches the tracker or changes the schema."""
+        sql = (Path(__file__).resolve().parent.parent / "deploy" / "roles.sql").read_text(encoding="utf-8")
+        passwords = {"catalogue_reader": ("CHANGE_1", "Reader-test-password-7381"),
+                     "catalogue_writer": ("CHANGE_2", "Writer-test-password-9264")}
+        for placeholder, password in passwords.values():
+            sql = sql.replace(f"'{placeholder}'", f"'{password}'")
+        with engine.begin() as connection:
+            connection.exec_driver_sql(sql, execution_options={"no_parameters": True})
+        reader, writer = (create_engine(engine.url.set(username=name, password=password))
+                          for name, (_, password) in passwords.items())
+        self.addCleanup(reader.dispose)
+        self.addCleanup(writer.dispose)
+        quiet = lambda _: None
+
+        def denied(role, statement):
+            with self.subTest(role=role.url.username, statement=statement):
+                with self.assertRaisesRegex(ProgrammingError, "permission denied|must be owner"):
+                    with role.begin() as connection:
+                        connection.execute(text(statement))
+
+        # Every public route works with the reading role.
+        with patch.object(catalogue, "engine", reader):
+            client = TestClient(api_app, base_url="http://127.0.0.1:8000")
+            for path in ("/api/scholarships?q=quokka", "/api/schemes", "/api/filter-options"):
+                self.assertEqual(client.get(path).status_code, 200, path)
+            first = client.get("/api/scholarships").json()["items"][0]["id"]
+            self.assertEqual(client.get(f"/api/scholarships/{first}").status_code, 200)
+
+        # The writing role loads the catalogue, syncs sources, checks pages and reports.
+        loaded = validate_document({"schema_version": 1, "scholarships": [
+            {"source_key": "test:role", "scheme_slug": "role-test", "title": "Role award", "cycle": "2030",
+             "review_state": "published", "last_checked": "2026-01-01", "official_url": "https://example.org/role"}]})
+        schemes = [{"name": "Role [TEST]", "slug": "role-test"}]
+        self.assertEqual(run_import(writer, loaded, output=quiet, schemes=schemes)["INSERT"], 1)
+        self.assertEqual(run_import(writer, loaded, apply=True, output=quiet, schemes=schemes)["INSERT"], 1)
+        updated = [loaded[0] | {"funding_notes": "Updated [TEST]."}]
+        self.assertEqual(run_import(writer, updated, apply=True, output=quiet)["UPDATE"], 1)
+        self.assertGreater(sync(writer, [], apply=True, output=quiet)["ADD"], 0)
+
+        def page(address):
+            return Page(200, address, "text/html", "utf-8", b"<p>" + b"Role check text. " * 20 + b"</p>")
+
+        for day, outcome in ((20, "baseline"), (21, "unchanged")):
+            counts = run(writer, page, output=quiet, now=lambda: datetime(2031, 1, day, tzinfo=timezone.utc))
+            self.assertGreater(counts["baseline"] + counts["unchanged"] + counts["changed"], 0, outcome)
+        with Session(writer) as session:
+            build_report(session, date(2031, 1, 22))
+        with writer.begin() as connection:
+            connection.execute(text("UPDATE scholarships SET source_changed_at = now() WHERE source_key = 'test:role'"))
+
+        for statement in ("SELECT * FROM applications", "SELECT * FROM catalogue_sources",
+                          "SELECT * FROM source_snapshots", "UPDATE scholarships SET title = 'x'",
+                          "INSERT INTO scholarship_schemes (name, slug) VALUES ('x', 'x')",
+                          "DELETE FROM scholarships", "CREATE TABLE intruder (id int)"):
+            denied(reader, statement)
+        for table in ("applications", "application_deadlines", "application_tasks", "application_sources",
+                      "extraction_runs"):
+            denied(writer, f"SELECT * FROM {table}")
+        for statement in ("DELETE FROM scholarships", "DELETE FROM source_snapshots", "TRUNCATE scholarships",
+                          "DROP TABLE scholarships", "CREATE TABLE intruder (id int)"):
+            denied(writer, statement)
 
     def check_extraction(self):
         """Runs, JSONB storage, cache and review on PostgreSQL, with a fake model."""
