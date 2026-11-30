@@ -393,3 +393,4 @@ Open items and go-live tasks:
 - Free-tier points not confirmed on the pages read are listed in `docs/DEPLOY.md`.
 - GitHub's runners have not been tried: sites may refuse them, and IPv4 fallback is still untested there.
 - A public build made without `VITE_APP_MODE` outside Vercel would show the local screens (their API calls would fail).
+- **Follow-up, not fixed (owner decision, 30 November): possible tracker timing bug.** In the headless local click-through, ticking or unticking "Show archived" right after "Restore", before the request had finished, left the restored application out of the list shown. It passed once the script waited. Likely cause, from reading `Tracker.tsx` and not reproduced on its own: `updateArchive` reloads with the filter values from when the button was clicked, so that late reload can replace the newer view. `Tracker.tsx` is unchanged on `feat/deploy`.
