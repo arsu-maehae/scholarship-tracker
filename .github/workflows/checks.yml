@@ -45,6 +45,7 @@ jobs:
       - run: python -m unittest discover -s tests -p "test_pipeline*.py" -v
       - run: python -m unittest discover -s tests -p "test_extraction*.py" -v
       - run: python -m unittest discover -s tests -p test_deadline_ics.py -v
+      - run: python -m unittest discover -s tests -p "test_deploy*.py" -v
       - run: python -m unittest discover -s tests -p test_postgresql_integration.py -v
   frontend:
     runs-on: ubuntu-latest
@@ -59,4 +60,12 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npm run lint
       - run: npm run build
+      - name: Public build leaves the tracker out
+        env:
+          VITE_APP_MODE: public
+          VITE_API_BASE: https://api.example.org
+        run: |
+          npm run build
+          ! grep -r "api/applications" dist

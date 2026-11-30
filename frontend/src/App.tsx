@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import Catalogue from './Catalogue'
 import type { CatalogueHandle } from './Catalogue'
+import { isPublic } from './config'
+import MyList from './MyList'
 import Tracker from './Tracker'
 import type { TrackerHandle } from './Tracker'
 
+// 'tracker' is the private PostgreSQL tracker locally, and the browser list on the public site.
 type View = 'catalogue' | 'tracker'
-const views: [View, string][] = [['catalogue', 'Find scholarships'], ['tracker', 'My applications']]
+const views: [View, string][] = [['catalogue', 'Find scholarships'], ['tracker', isPublic ? 'My list' : 'My applications']]
 
 export default function App() {
   const [view, setView] = useState<View>('catalogue')
@@ -34,10 +37,12 @@ export default function App() {
       <nav className="view-switch" aria-label="Main">
         {views.map(([key, name]) => <button type="button" key={key} aria-current={view === key ? 'page' : undefined} onClick={() => choose(key)}>{name}</button>)}
       </nav>
-      <span className="local-label">{view === 'tracker' ? 'Your private workspace' : 'Early catalogue'}</span>
+      <span className="local-label">{view === 'catalogue' ? 'Early catalogue' : isPublic ? 'Saved only in this browser' : 'Your private workspace'}</span>
     </header>
     {/* Both views stay mounted, so switching never discards an unsaved edit or a search. */}
     <div hidden={view !== 'catalogue'}><Catalogue ref={catalogue} onShowTracker={showTracker} /></div>
-    <div hidden={view !== 'tracker'}><Tracker ref={tracker} active={view === 'tracker'} /></div>
+    <div hidden={view !== 'tracker'}>{isPublic
+      ? <MyList active={view === 'tracker'} onOpen={() => setView('catalogue')} />
+      : <Tracker ref={tracker} active={view === 'tracker'} />}</div>
   </>
 }
