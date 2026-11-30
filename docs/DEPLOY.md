@@ -80,6 +80,20 @@ What the code does with these:
 
 The integration suite runs `roles.sql` and checks these limits.
 
+### Future catalogue tables need grants for the two roles
+
+A migration that adds a catalogue table gives **neither role any access to it**. Until the grants are run, an API route that reads the table fails, and an import or daily check that uses it reports a failed database operation. A new column on an existing table needs nothing.
+
+After running the migration, run what the new table needs as the owner role (Neon SQL editor), replacing `new_table`:
+
+```sql
+GRANT SELECT ON new_table TO catalogue_reader;                  -- only if the public API reads it
+GRANT SELECT, INSERT, UPDATE ON new_table TO catalogue_writer;  -- only if imports or the daily check use it
+GRANT USAGE ON SEQUENCE new_table_id_seq TO catalogue_writer;   -- if the writer adds rows with an automatic id
+```
+
+In the same change, add those lines to `backend/deploy/roles.sql`, so a rebuilt database gets them, and extend the role checks in `tests/test_postgresql_integration.py`. Tracker and other private tables get no grants.
+
 ## Updating the online catalogue after an import
 
 Do the usual local steps first (preview, apply, commit the data file), so the repository files are the newest version. Then, from the project root:
@@ -99,7 +113,7 @@ The importer rules apply online too: an older `last_checked` than the stored one
 ## Redeploying
 
 - Render and Vercel redeploy when `main` changes (if automatic deploys are on). Both dashboards can also redeploy by hand.
-- A change with a migration: run `-Step migrate` with the owner string first, then merge. A new table also needs `GRANT` statements for the two roles.
+- A change with a migration: run `-Step migrate` with the owner string first, then merge. A new catalogue table also needs grants (see "Future catalogue tables need grants").
 - Neon's free restore window is short (6 hours). The catalogue can be rebuilt from the repository with `migrate` and `load`; snapshot history cannot.
 
 ## Daily page checks
