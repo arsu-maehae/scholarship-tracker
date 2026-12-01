@@ -28,14 +28,14 @@ Filled by an AI assistant (Claude), not by the owner.
 | `intake_year` | (empty) | 2027 |
 | `application_opens` | (empty) | 2026-12-01 |
 | `application_deadline` | (empty) | 2027-03-31 |
-| `deadline_note` | (empty) | Closes 31 March 2027, 23:59 CET. The admission schedule at the foot of the official pages starts the campaign on 1 December 2026; on 29 November the front-page banner already said applications were open. |
-| `call_status` | (empty) | upcoming |
+| `deadline_note` | (empty) | Closes 31 March 2027, 23:59 CET. The admission schedule on the official pages starts the campaign on 1 December 2026; on that day the site said applications were open. |
+| `call_status` | (empty) | open |
 | `description` | (empty) | Erasmus Mundus Joint Master in cybersecurity, studied in France, Estonia and Luxembourg or Belgium, with an international internship. |
 | `open_to_thai` | (empty) | true |
-| `eligibility_note` | (empty) | Students from anywhere in the world. Needs a bachelor's (at least 180 ECTS) or master's degree with a major in computer science or computer engineering, or the exceptional experience route. |
+| `eligibility_note` | (empty) | Students from anywhere in the world. Needs a bachelor's (at least 180 ECTS) or master's degree with a major in computer science or computer engineering, or the exceptional experience route. Students who have not finished their degree can apply; any offer, including a scholarship, stays conditional until the final result. Anyone who has already had an Erasmus Mundus Joint Master scholarship cannot get a CYBERUS scholarship. |
 | `english_requirement` | (empty) | Shown after the interview: IELTS Academic 5.5, TOEFL iBT 72 (paper 570, computer 230) or Cambridge FCE. Studies completed in listed English-speaking countries are exempt. |
 
-**Checked on (YYYY-MM-DD):** 2026-11-29
+**Checked on (YYYY-MM-DD):** 2026-12-01
 
 **URL verified from:** https://master-cyberus.eu/admission/schedule-and-selection-process
 
@@ -87,6 +87,17 @@ Filled by an AI assistant (Claude), not by the owner.
 - `deadline_note`
   - "1 December 2026 Start of campaign 31 March 2027 Submission deadline" (https://master-cyberus.eu/admission/schedule-and-selection-process, footer, in the page HTML but not in the saved text 2026-11-29)
   - "Applications are now open." (https://master-cyberus.eu/, fetched for review 2026-11-29)
+
+**Re-checked on 2026-12-01 (owner approved the changes).** All six pages above were fetched again with the pipeline's fetcher at 04:45 Central European time and read in full, header and footer included. The 24 quotes above were still on their pages. The application platform itself was not checked. One older line on the front page still says applications "will start early December 2026".
+
+- `call_status`
+  - "Applications are now open." (https://master-cyberus.eu/, fetched for review 2026-12-01)
+  - "The 2027 call for applications is open until Wednesday 31 March 2027, 23:59 CET." (https://master-cyberus.eu/faq/what-is-the-deadline-to-apply-, fetched for review 2026-12-01)
+  - "1 December 2026 Start of campaign" (https://master-cyberus.eu/admission/schedule-and-selection-process, footer, fetched for review 2026-12-01)
+- `eligibility_note`
+  - "Students who have not yet completed their degree at the time of application can apply but must provide academic transcripts to date." (https://master-cyberus.eu/admission/intake-conditions, fetched for review 2026-12-01)
+  - "any offer of a scholarship will also be conditional until the final degree result is confirmed." (https://master-cyberus.eu/admission/intake-conditions, fetched for review 2026-12-01)
+  - "Students who have already benefited from an Erasmus Mundus Joint Master (EMJM) scholarship are not eligible for a CYBERUS scholarship." (https://master-cyberus.eu/admission/intake-conditions, fetched for review 2026-12-01)
 
 ## How to write values
 

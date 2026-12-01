@@ -257,15 +257,15 @@
       "funding_notes": "Five consortium scholarships equivalent to a fee waiver, for up to 20 students, at most two per country. The annual fee is €4,500. Travel, food and lodging are not covered. The support page values the scholarships at 9,000 €.",
       "intake_year": 2027,
       "application_deadline": "2027-03-31",
-      "deadline_note": "Closes 31 March 2027, 23:59 CET. The admission schedule at the foot of the official pages starts the campaign on 1 December 2026; on 29 November the front-page banner already said applications were open.",
+      "deadline_note": "Closes 31 March 2027, 23:59 CET. The admission schedule on the official pages starts the campaign on 1 December 2026; on that day the site said applications were open.",
       "description": "Erasmus Mundus Joint Master in cybersecurity, studied in France, Estonia and Luxembourg or Belgium, with an international internship.",
       "open_to_thai": true,
-      "eligibility_note": "Students from anywhere in the world. Needs a bachelor's (at least 180 ECTS) or master's degree with a major in computer science or computer engineering, or the exceptional experience route.",
+      "eligibility_note": "Students from anywhere in the world. Needs a bachelor's (at least 180 ECTS) or master's degree with a major in computer science or computer engineering, or the exceptional experience route. Students who have not finished their degree can apply; any offer, including a scholarship, stays conditional until the final result. Anyone who has already had an Erasmus Mundus Joint Master scholarship cannot get a CYBERUS scholarship.",
       "english_requirement": "Shown after the interview: IELTS Academic 5.5, TOEFL iBT 72 (paper 570, computer 230) or Cambridge FCE. Studies completed in listed English-speaking countries are exempt.",
-      "last_checked": "2026-11-29",
+      "last_checked": "2026-12-01",
       "checked_by": "assistant",
       "application_opens": "2026-12-01",
-      "call_status": "upcoming"
+      "call_status": "open"
     },
     {
       "source_key": "manaaki:tertiary:2027",
