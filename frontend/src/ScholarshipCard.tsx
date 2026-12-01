@@ -6,17 +6,19 @@ import type { Scholarship } from './catalogueData'
 import { CardChips } from './Chips'
 import { detailHash } from './detailRoute'
 
-type Props = { item: Scholarship; onOpen: () => void; action?: ReactNode; children?: ReactNode }
+// Without an item (My list, while loading or after a record is withdrawn) the card
+// shows the saved title. It stays the same element, so a note being typed keeps focus.
+type Props = { item: Scholarship | undefined; fallbackTitle?: string; onOpen: () => void; action?: ReactNode; children?: ReactNode }
 
-export default function ScholarshipCard({ item, onOpen, action, children }: Props) {
-  const scheme = schemeLine(item)
+export default function ScholarshipCard({ item, fallbackTitle, onOpen, action, children }: Props) {
+  const scheme = item && schemeLine(item)
   return <article className="result-card">
     <div className="result-title">
-      <h3><a className="result-link" href={detailHash(item.id)} onClick={onOpen}>{item.title}</a></h3>
+      <h3>{item ? <a className="result-link" href={detailHash(item.id)} onClick={onOpen}>{item.title}</a> : fallbackTitle}</h3>
       {scheme && <p className="result-scheme">{scheme}</p>}
     </div>
     {action}
-    <CardChips item={item} />
+    {item && <CardChips item={item} />}
     {children}
   </article>
 }

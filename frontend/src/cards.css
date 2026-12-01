@@ -9,7 +9,7 @@
 .catalogue .result-link:focus-visible::after{outline:3px solid #bd8e2c;outline-offset:2px}
 .catalogue .result-scheme{font-size:12px;line-height:1.4;color:#5c6a5f;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Above the stretched link, so the star stays its own control. */
-.catalogue .star{grid-column:2;grid-row:1;position:relative;z-index:1;align-self:start;width:40px;height:40px;margin:-6px -8px 0 0;border-radius:8px;background:transparent;color:#5c6a5f;font-size:22px;line-height:1}
+.catalogue .star{grid-column:2;grid-row:1;position:relative;z-index:1;align-self:start;width:40px;height:40px;margin:-8px -8px -14px 0;border-radius:8px;background:transparent;color:#5c6a5f;font-size:22px;line-height:1}
 .catalogue .star:hover{background:#edf1e6}
 .catalogue .star[aria-pressed=true],.catalogue .star.star-saved{color:#8a6410}
 .catalogue .chips{grid-column:1/-1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;list-style:none;margin:8px 0 0;padding:0}

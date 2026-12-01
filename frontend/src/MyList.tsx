@@ -7,7 +7,6 @@ import { MAX_FILE_BYTES, MAX_NOTE, parseList, removeEntry, replaceList, serializ
 import type { Entry, Status } from './savedList'
 import ScholarshipCard from './ScholarshipCard'
 import WakingNotice from './WakingNotice'
-import './cards.css'
 import './catalogue.css'
 import './mylist.css'
 
@@ -47,12 +46,10 @@ function SavedItem({ entry, record, missing, onOpen }: { entry: Entry; record: S
     </label>
     <button type="button" className="text-button" onClick={remove}>Remove<span className="sr-only">: {title}</span></button>
   </div>
-  if (record) return <ScholarshipCard item={record} onOpen={onOpen}>{fields}</ScholarshipCard>
-  return <article className="result-card">
-    <div className="result-title"><h3>{title}</h3></div>
+  return <ScholarshipCard item={record} fallbackTitle={title} onOpen={onOpen}>
     {missing && <p className="card-message">This scholarship is no longer in the public catalogue. Check the official website before relying on it.</p>}
     {fields}
-  </article>
+  </ScholarshipCard>
 }
 
 export default function MyList({ active, onOpen }: { active: boolean; onOpen: () => void }) {
