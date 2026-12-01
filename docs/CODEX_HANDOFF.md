@@ -361,7 +361,7 @@ Follow-ups found:
 
 ### To do
 
-- **Re-check CYBERUS `call_status` after 1 December 2026.** It was recorded as `upcoming` from the 29 November pages; the schedule starts the campaign on 1 December. Check the official page before changing it or `last_checked`.
+- Done on 1 December: the CYBERUS `call_status` re-check (see the last section of this file).
 
 ## 30 November 2026 - M6: deployment code (nothing pushed or hosted yet)
 
@@ -416,3 +416,11 @@ Branch `feat/vercel-api`, from `main`, which also carries the docs commits from 
 - On Vercel (`VERCEL` set) the code uses no local connection pool and no prepared statements, for Neon's pooled address. Local and Docker connections are unchanged.
 - CI runs the backend tests on 3.11 and 3.12. The wake-up messages no longer promise "about a minute".
 - Not proven until the first deploy: that Vercel finds `app` in `main.py` (it is built by `create_app`), and that the `functions` and `git` settings behave as the docs suggest.
+
+## 1 December 2026 - CYBERUS re-check
+
+Branch `data/cyberus-recheck`, from `main`. All six official pages behind the record were fetched with the pipeline's fetcher at 04:45 Central European time and read in full, including header and footer. The 24 earlier quotes were still on their pages. The application platform was not checked.
+
+Owner approved, and applied to the local database: `call_status` `open`, `last_checked` 2026-12-01 (`checked_by` assistant), a new deadline note, and two additions to the eligibility note (unfinished degrees are conditional; former Erasmus Mundus Joint Master scholarship holders cannot get one). Backup before the import: `scholarship_tracker_before_cyberus_recheck_20261201_151145.dump` in the backups folder outside the repository (listed, not test-restored). Only that row changed, and all four data files then previewed as unchanged.
+
+**Not yet loaded into the online database.** Run `-Step load` with the writer string; expected: 1 update, 23 unchanged.
