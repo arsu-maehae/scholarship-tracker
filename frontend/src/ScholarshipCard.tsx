@@ -5,7 +5,6 @@ import { schemeLine } from './catalogueData'
 import type { Scholarship } from './catalogueData'
 import { CardChips } from './Chips'
 import { detailHash } from './detailRoute'
-import './cards.css'
 
 type Props = { item: Scholarship; onOpen: () => void; action?: ReactNode; children?: ReactNode }
 

@@ -1,6 +1,7 @@
 // The short facts shown as chips on cards and at the top of the detail page.
 import { bangkokToday, label, statusOf } from './catalogueData'
 import type { Scholarship } from './catalogueData'
+import './cards.css'
 
 export function StatusChips({ item }: { item: Scholarship }) {
   const status = statusOf(item, bangkokToday())
