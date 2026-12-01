@@ -1,19 +1,15 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent, Ref } from 'react'
-import AddToTracker from './AddToTracker'
-import AssistantCheckNotice from './AssistantCheckNotice'
-import CalendarLinks from './CalendarLinks'
+import { TrackerStar } from './AddToTracker'
 import type { TrackerState, TrackerStates } from './AddToTracker'
-import CardBadges from './CardBadges'
 import { countryCodes } from './countries'
-import { countryName, cycleLine, formatDate, label, officialLink, schemeLine } from './catalogueData'
+import { countryName, label } from './catalogueData'
 import type { Scholarship } from './catalogueData'
 import { apiFetch, isPublic, serverHint } from './config'
-import { detailHash, resultsHash, useDetailId } from './detailRoute'
-import SaveToList from './SaveToList'
+import { resultsHash, useDetailId } from './detailRoute'
+import { SaveStar } from './SaveToList'
+import ScholarshipCard from './ScholarshipCard'
 import ScholarshipDetail from './ScholarshipDetail'
-import SourceChangeNotice from './SourceChangeNotice'
-import ThaiLabel from './ThaiLabel'
 import WakingNotice from './WakingNotice'
 import './catalogue.css'
 import './filters.css'
@@ -178,30 +174,10 @@ export default function Catalogue({ ref, onShowTracker }: Props) {
           {loading && <div className="state-card" role="status">Loading opportunities…<WakingNotice /></div>}
           {!loading && results.status === 'error' && <div className="state-card" role="alert"><h3>We couldn’t load the catalogue</h3><p>{results.message}</p><button className="primary-button" onClick={() => { setResults({ status: 'loading' }); setRetry(value => value + 1) }}>Try again</button></div>}
           {page?.items.length === 0 && <div className="state-card"><div className="empty-symbol" aria-hidden="true">⌕</div><h3>No matching scholarships yet</h3><p>Try fewer filters. A zero result means no matching entry in this database; other scholarships may exist.</p>{applied.has('open_to_thai') && !applied.has('include_unstated_eligibility') && <p>Thai eligibility may not be recorded yet. Tick “Include scholarships where this isn't stated yet” and search again.</p>}{applied.has('q') && <p>Try more specific words; very common words such as 'the' are ignored.</p>}<button className="primary-button" onClick={reset}>Clear filters</button></div>}
-          {page && page.items.map(item => {
-            const url = officialLink(item.official_url)
-            return <article className="scholarship-card" key={item.id}>
-              <div className="card-top"><p className="scheme-name">{schemeLine(item)}</p><CardBadges item={item} /></div>
-              <h3><a className="card-title-link" href={detailHash(item.id)} onClick={rememberResults}>{item.title}</a></h3><p className="cycle">{cycleLine(item)}</p>
-              <SourceChangeNotice changed={item.source_changed_since_check} />
-              <AssistantCheckNotice item={item} />
-              {item.field_match === 'exact' && <p className="field-match-note">Selected field is recorded. Check course and personal eligibility.</p>}
-              {item.field_match === 'unverified' && <p className="field-match-note field-unverified">Possible match — fields unrecorded. Check whether your subject is supported.</p>}
-              <div className="tags"><span className="funding-tag">{label(item.funding_category)}</span>{item.degree_levels?.map(degree => <span key={degree}>{label(degree)}</span>)}<ThaiLabel item={item} /></div>
-              <dl className="card-facts card-dates">
-                {item.application_opens && <div><dt>Applications open</dt><dd>{formatDate(item.application_opens)}</dd></div>}
-                <div><dt>Deadline</dt><dd>{item.application_deadline ? formatDate(item.application_deadline) : 'Deadline not confirmed — check the official website'}</dd></div>
-              </dl>
-              {item.deadline_note && <p className="deadline-note">{item.deadline_note}</p>}
-              <CalendarLinks item={item} />
-              <dl className="card-facts"><div><dt>Study destinations</dt><dd>{item.countries?.length ? item.countries.map(countryName).join(' · ') : 'Not recorded'}</dd></div><div><dt>Fields of study</dt><dd>{item.fields_of_study?.length ? item.fields_of_study.map(label).join(' · ') : 'Not recorded'}</dd></div></dl>
-              <details><summary>Funding and source details</summary><p>{item.funding_notes ?? 'Funding details have not been recorded.'}</p><p className="source-note">Last checked: {item.last_checked ?? 'Not recorded'}. Confirm current eligibility, coverage and dates on the official website.</p></details>
-              <div className="card-footer"><a className="details-link" href={detailHash(item.id)} onClick={rememberResults}>View details<span className="sr-only">: {item.title}</span></a><span>Check official requirements</span>{url ? <a className="official-link" href={url} target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a> : <span>Official link not recorded</span>}</div>
-              {isPublic
-                ? <SaveToList item={item} onShowList={() => onShowTracker()} />
-                : <AddToTracker item={item} place="card" state={trackerStates[item.id]} onState={setTrackerState} onShowTracker={onShowTracker} />}
-            </article>
-          })}
+          {page && <div className="result-grid">{page.items.map(item => <ScholarshipCard key={item.id} item={item} onOpen={rememberResults}
+            action={isPublic
+              ? <SaveStar item={item} />
+              : <TrackerStar item={item} state={trackerStates[item.id]} onState={setTrackerState} onShowTracker={onShowTracker} />} />)}</div>}
           {page && page.total > page.limit && <nav className="pagination" aria-label="Result pages"><button disabled={page.offset === 0} onClick={() => paginate(Math.max(0, page.offset - page.limit))}>Previous</button><span>{page.offset + 1}–{Math.min(page.offset + page.limit, page.total)} of {page.total}</span><button disabled={page.offset + page.limit >= page.total} onClick={() => paginate(page.offset + page.limit)}>Next</button></nav>}
         </section>
       </div>

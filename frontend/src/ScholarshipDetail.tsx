@@ -94,7 +94,7 @@ export default function ScholarshipDetail({ id, onBack, trackerStates, onTracker
       <p className="source-note">Last checked: {item.last_checked ?? 'Not recorded'}. Confirm current eligibility, coverage and dates on the official website.</p>
       {isPublic
         ? <SaveToList item={item} onShowList={() => onShowTracker()} />
-        : <AddToTracker item={item} place="detail" state={trackerStates[item.id]} onState={onTrackerState} onShowTracker={onShowTracker} />}
+        : <AddToTracker item={item} state={trackerStates[item.id]} onState={onTrackerState} onShowTracker={onShowTracker} />}
     </article>}
   </section>
 }
