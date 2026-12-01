@@ -437,7 +437,7 @@ Merged by the owner: PR #12 (API on Vercel) and PR #13 (CYBERUS). `docs/DEPLOY.m
 Open:
 
 - **M6 is not done until a scheduled page check succeeds.** None had started by 18:30 Bangkok on 1 December (due 08:23). Check on 2 December.
-- **CYBERUS:** load online with `-Step load` and the writer string (expected: 1 update, 23 unchanged).
+- Done: the owner loaded the CYBERUS change into the online database on 1 December (`SAVED: 0 insert, 0 adopt, 1 update, 23 unchanged`).
 - **HKPFS:** the recorded note puts the Initial Application at noon Hong Kong time on 1 December, yet the record still says `call_status` open. Re-check the official page, as its own small task.
 - The base branch `feat/personal-scholarship-tracker` is behind `main` (PRs #11 to #13).
 - Render was connected to the repository on GitHub and holds no service; the owner can remove its access.
