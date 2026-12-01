@@ -445,7 +445,7 @@ Open:
 
 ## 1 December 2026 - Easy catalogue (UX)
 
-Branch `feat/easy-catalogue`, from `main`, which also carries the two docs commits of `docs/m6-live`. Brief: `docs/briefs/UX_EASY.md`. Not pushed: the owner reviews screenshots first. Frontend only; no backend, data or migration change.
+Branch `feat/easy-catalogue`, from `main`, which also carries the two docs commits of `docs/m6-live`. Brief: `docs/briefs/UX_EASY.md`. The owner reviewed the screenshots on 1 December and approved the push and a PR into `main`; merging is the owner's step. Frontend only; no backend, data or migration change.
 
 Built:
 
