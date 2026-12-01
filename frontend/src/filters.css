@@ -1,1 +1,26 @@
-.filter-panel label.unknown-field-choice{display:flex;align-items:flex-start;gap:9px;font-weight:500;line-height:1.5;margin-top:15px}.filter-panel .unknown-field-choice input{width:16px;height:16px;min-height:16px;flex:0 0 16px;margin:2px 0 0;accent-color:#294e3b}.filter-panel select:disabled{opacity:.6}.field-search-note{font-size:12px;line-height:1.6;color:#647164;margin:-8px 0 20px}.field-match-note{font-size:12px;line-height:1.6;color:#47643d;border-left:3px solid #a3b78b;padding:7px 11px;margin:0 0 16px;background:#f2f6ed}.field-unverified{color:#795e25;border-left-color:#d2b76c;background:#faf5e9}
+.catalogue .filter-bar{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.catalogue .filter-bar input:not([type=checkbox]),.catalogue .filter-bar select{border:1px solid #bcc6b6;border-radius:8px;background:#fff;padding:8px 10px;color:#203c32;font-size:14px;font-weight:400;min-height:40px;width:100%}
+.catalogue .quick-filters{display:flex;flex-wrap:wrap;gap:7px}
+.catalogue .toggle-chip{min-height:36px;border:1px solid #8a9a83;border-radius:18px;background:#fff;color:#294e3b;padding:6px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+.catalogue .toggle-chip[aria-pressed=true]{background:#294e3b;border-color:#294e3b;color:#fff}
+/* A mark as well as a colour, so a pressed chip does not rely on colour alone. */
+.catalogue .toggle-chip[aria-pressed=true]::before{content:'✓ ' / ''}
+.catalogue .filter-row{display:flex;gap:8px;align-items:center}
+.catalogue .filter-bar .filter-row select{max-width:280px}
+.catalogue .more-toggle{min-height:40px;border:1px solid #bcc6b6;border-radius:8px;background:#fff;color:#294e3b;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.catalogue .more-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 16px;background:#fff;border:1px solid #dbe2d6;border-radius:10px;padding:14px}
+.catalogue .more-filters[hidden]{display:none}
+.catalogue .more-filters label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;min-width:0}
+.catalogue .filter-checks{grid-column:1/-1;display:flex;flex-direction:column;gap:9px}
+.catalogue .filter-checks label{flex-direction:row;align-items:flex-start;gap:9px;font-weight:500;line-height:1.5}
+.catalogue .filter-checks input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;accent-color:#294e3b}
+.catalogue .filter-checks input:disabled+span{color:#6b776c}
+.catalogue .filter-help,.catalogue .filter-error{grid-column:1/-1;font-size:12px;line-height:1.55;color:#5c6a5f;margin:0}
+.catalogue .filter-error{color:#842a19}
+@media(max-width:760px){
+  /* All six chips stay in view, on two rows. */
+  .catalogue .filter-bar{gap:7px}
+  .catalogue .quick-filters{gap:6px}
+  .catalogue .toggle-chip{min-height:34px;padding:5px 10px;font-size:12.5px}
+  .catalogue .filter-row select{flex:1;min-width:0}
+}

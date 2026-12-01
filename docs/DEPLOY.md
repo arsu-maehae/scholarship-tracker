@@ -1,9 +1,9 @@
 # Deploying the public catalogue
 
-Written 30 November 2026 (M6), API host changed 1 December. The database and daily checks are running; **the site and API are not hosted yet.** Add the live addresses below after go-live.
+Written 30 November 2026 (M6), API host changed 1 December. **Live since 1 December 2026.** The first scheduled page check had not run by 18:30 Bangkok that day; hand-run checks work.
 
-- Site: _not yet_
-- API: _not yet_
+- Site: https://scholarship-tracker-m2mx.vercel.app (Vercel project `scholarship-tracker-m2mx`)
+- API: https://scholarship-tracker-gamma.vercel.app (Vercel project `scholarship-tracker`; project names differ from the folder names)
 
 **Render is not used.** On 30 November it asked for a payment card even with the Free instance type ($0) selected; no card was entered and no service was created. The owner then approved Vercel for the API.
 
@@ -46,7 +46,8 @@ Two Vercel projects import this repository. Set the variables for **Production**
 
 - **API project:** Root Directory `backend`. `backend/vercel.json` runs it in Singapore (`sin1`, beside Neon) and deploys `main` only. `backend/.python-version` asks for Python 3.12. The entry point is `app` in `main.py`.
 - **Site project:** Root Directory `frontend`, framework Vite (build `npm run build`, output `dist`). The app uses `#/` addresses, so no rewrite rules are needed. `frontend/vercel.json` deploys `main` only.
-- Deployment Protection must leave the **production** address public.
+- Deployment Protection must leave the **production** address public (Standard Protection).
+- The API project's Functions page shows `iad1` as its default with an "Overridden" badge. `vercel.json` wins: on 1 December every response carried `x-vercel-id: sin1::sin1::…`.
 - `/health` does not touch the database; `/health/db` does. Do not point any uptime or "keep awake" service at either.
 - If a service asks for a payment card or a paid plan, stop.
 

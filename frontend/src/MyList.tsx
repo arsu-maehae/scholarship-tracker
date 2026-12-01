@@ -1,15 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import AssistantCheckNotice from './AssistantCheckNotice'
-import CalendarLinks from './CalendarLinks'
-import CardBadges from './CardBadges'
-import { bangkokToday, formatDate, officialLink } from './catalogueData'
+import { bangkokToday, byDeadline } from './catalogueData'
 import type { Scholarship } from './catalogueData'
-import { apiFetch, serverHint } from './config'
-import { detailHash } from './detailRoute'
+import { loadScholarships } from './loadScholarships'
 import { MAX_FILE_BYTES, MAX_NOTE, parseList, removeEntry, replaceList, serializeList, statusNames, updateEntry, useMyList } from './savedList'
 import type { Entry, Status } from './savedList'
-import SourceChangeNotice from './SourceChangeNotice'
+import ScholarshipCard from './ScholarshipCard'
 import WakingNotice from './WakingNotice'
 import './catalogue.css'
 import './mylist.css'
@@ -19,16 +15,8 @@ type Catalogue = { status: 'loading' } | { status: 'error'; message: string } | 
 
 // Every published record, so saved items can show today's catalogue values.
 async function loadRecords(signal: AbortSignal): Promise<Records> {
-  const records: Records = new Map()
-  for (let offset = 0; ;) {
-    const response = await apiFetch(`/api/scholarships?limit=100&offset=${offset}`, signal)
-    if (!response.ok) throw new Error(`Request failed (${response.status}). ${serverHint}`)
-    const page = await response.json() as { total: number; items: Scholarship[] }
-    if (!Array.isArray(page.items) || typeof page.total !== 'number') throw new Error('Unexpected API response.')
-    for (const item of page.items) if (item.source_key) records.set(item.source_key, item)
-    offset += page.items.length
-    if (page.items.length === 0 || offset >= page.total) return records
-  }
+  const items = await loadScholarships('', signal)
+  return new Map(items.flatMap(item => item.source_key ? [[item.source_key, item] as const] : []))
 }
 
 const countOf = (count: number) => `${count} ${count === 1 ? 'scholarship' : 'scholarships'}`
@@ -42,40 +30,26 @@ function download(items: Entry[]) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function SavedItem({ entry, catalogue, onOpen }: { entry: Entry; catalogue: Catalogue; onOpen: () => void }) {
-  const record = catalogue.status === 'ready' ? catalogue.records.get(entry.source_key) : undefined
+function SavedItem({ entry, record, missing, onOpen }: { entry: Entry; record: Scholarship | undefined; missing: boolean; onOpen: () => void }) {
   const title = record?.title ?? entry.title
-  const url = record && officialLink(record.official_url)
   function remove() {
     if (!entry.note.trim() || window.confirm(`Remove "${title}" and its note from your list?`)) removeEntry(entry.source_key)
   }
-  return <article className="scholarship-card saved-item">
-    {record && <div className="card-top"><p className="scheme-name">{record.scheme.name}</p><CardBadges item={record} /></div>}
-    <h3>{record ? <a className="card-title-link" href={detailHash(record.id)} onClick={onOpen}>{title}</a> : title}</h3>
-    {catalogue.status === 'ready' && !record && <p className="source-changed-notice">This scholarship is no longer in the public catalogue. Check the official website before relying on it.</p>}
-    {record && <>
-      <SourceChangeNotice changed={record.source_changed_since_check} />
-      <AssistantCheckNotice item={record} />
-      <dl className="card-facts card-dates">
-        <div><dt>Deadline</dt><dd>{record.application_deadline ? formatDate(record.application_deadline) : 'Deadline not confirmed — check the official website'}</dd></div>
-        <div><dt>Last checked</dt><dd>{record.last_checked ?? 'Not recorded'}</dd></div>
-      </dl>
-      {record.deadline_note && <p className="deadline-note">{record.deadline_note}</p>}
-      <CalendarLinks item={record} />
-      {url && <p><a className="official-link" href={url} target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span><span className="sr-only">: {title} (opens in a new tab)</span></a></p>}
-    </>}
-    <div className="saved-fields">
-      <label>Status
-        <select value={entry.status} onChange={event => updateEntry(entry.source_key, { status: event.target.value as Status })}>
-          {Object.entries(statusNames).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-        </select>
-      </label>
-      <label>Note
-        <textarea rows={2} maxLength={MAX_NOTE} value={entry.note} onChange={event => updateEntry(entry.source_key, { note: event.target.value })} />
-      </label>
-    </div>
+  const fields = <div className="saved-fields">
+    <label>Status
+      <select value={entry.status} onChange={event => updateEntry(entry.source_key, { status: event.target.value as Status })}>
+        {Object.entries(statusNames).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+      </select>
+    </label>
+    <label>Note
+      <textarea rows={1} maxLength={MAX_NOTE} value={entry.note} onChange={event => updateEntry(entry.source_key, { note: event.target.value })} />
+    </label>
     <button type="button" className="text-button" onClick={remove}>Remove<span className="sr-only">: {title}</span></button>
-  </article>
+  </div>
+  return <ScholarshipCard item={record} fallbackTitle={title} onOpen={onOpen}>
+    {missing && <p className="card-message">This scholarship is no longer in the public catalogue. Check the official website before relying on it.</p>}
+    {fields}
+  </ScholarshipCard>
 }
 
 export default function MyList({ active, onOpen }: { active: boolean; onOpen: () => void }) {
@@ -84,6 +58,7 @@ export default function MyList({ active, onOpen }: { active: boolean; onOpen: ()
   const [attempt, setAttempt] = useState(0)
   const [message, setMessage] = useState('')
   const wanted = active && items.length > 0
+  const rows = byDeadline(items.map(entry => ({ entry, record: catalogue.status === 'ready' ? catalogue.records.get(entry.source_key) : undefined })), bangkokToday())
 
   // Loaded again each time the list is opened; the last values stay while it loads.
   useEffect(() => {
@@ -127,10 +102,12 @@ export default function MyList({ active, onOpen }: { active: boolean; onOpen: ()
         <label className="import-choice">Import a list (replaces this one)<input type="file" accept=".json,application/json" onChange={event => void importFile(event)} /></label>
       </div>
       <p className="list-message" role="status">{message}</p>
-      {items.length === 0 && <div className="state-card"><h3>Nothing saved yet</h3><p>Use “Save to my list” on a scholarship to keep it here.</p></div>}
+      {items.length === 0 && <div className="state-card"><h3>Nothing saved yet</h3><p>Press ☆ on a scholarship to keep it here.</p></div>}
       {wanted && catalogue.status === 'loading' && <div className="state-card" role="status">Loading current deadlines…<WakingNotice /></div>}
       {items.length > 0 && catalogue.status === 'error' && <div className="state-card" role="alert"><h3>Current deadlines can’t be loaded</h3><p>{catalogue.message}</p><button type="button" className="primary-button" onClick={() => { setCatalogue({ status: 'loading' }); setAttempt(value => value + 1) }}>Try again</button></div>}
-      {items.map(entry => <SavedItem key={entry.source_key} entry={entry} catalogue={catalogue} onOpen={onOpen} />)}
+      <div className="saved-list">
+        {rows.map(({ entry, record }) => <SavedItem key={entry.source_key} entry={entry} record={record} missing={catalogue.status === 'ready' && !record} onOpen={onOpen} />)}
+      </div>
     </section>
   </main>
 }

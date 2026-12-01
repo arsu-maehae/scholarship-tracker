@@ -424,3 +424,54 @@ Branch `data/cyberus-recheck`, from `main`. All six official pages behind the re
 Owner approved, and applied to the local database: `call_status` `open`, `last_checked` 2026-12-01 (`checked_by` assistant), a new deadline note, and two additions to the eligibility note (unfinished degrees are conditional; former Erasmus Mundus Joint Master scholarship holders cannot get one). Backup before the import: `scholarship_tracker_before_cyberus_recheck_20261201_151145.dump` in the backups folder outside the repository (listed, not test-restored). Only that row changed, and all four data files then previewed as unchanged.
 
 **Not yet loaded into the online database.** Run `-Step load` with the writer string; expected: 1 update, 23 unchanged.
+
+## 1 December 2026 - M6 live
+
+Merged by the owner: PR #12 (API on Vercel) and PR #13 (CYBERUS). `docs/DEPLOY.md` has the setup.
+
+- Site: https://scholarship-tracker-m2mx.vercel.app. API: https://scholarship-tracker-gamma.vercel.app (the owner imported both; FastAPI was detected from `main.py`).
+- API check, read-only and signed out: `/health`, `/health/db` through the pooled reader, 23 records matching the local ones (apart from CYBERUS, not yet loaded online, and list order in two records), tracker routes 404, browser access for the site's address only, every response from `sin1`.
+- Live site in headless Edge: 27 checks passed (search, filters, detail, calendar links, My list with reload, export and import, 375 px width, GET requests only, no console errors).
+- Not tried: a real phone, a calendar file in a calendar app, a first visit after a long quiet period.
+
+Open:
+
+- **M6 is not done until a scheduled page check succeeds.** None had started by 18:30 Bangkok on 1 December (due 08:23). Check on 2 December.
+- Done: the owner loaded the CYBERUS change into the online database on 1 December (`SAVED: 0 insert, 0 adopt, 1 update, 23 unchanged`).
+- **HKPFS:** the recorded note puts the Initial Application at noon Hong Kong time on 1 December, yet the record still says `call_status` open. Re-check the official page, as its own small task.
+- The base branch `feat/personal-scholarship-tracker` is behind `main` (PRs #11 to #13).
+- Render was connected to the repository on GitHub and holds no service; the owner can remove its access.
+- `README.md` is still empty (M7).
+
+## 1 December 2026 - Easy catalogue (UX)
+
+Branch `feat/easy-catalogue`, from `main`, which also carries the two docs commits of `docs/m6-live`. Brief: `docs/briefs/UX_EASY.md`. The owner reviewed the screenshots on 1 December and approved the push and a PR into `main`; merging is the owner's step. Frontend only; no backend, data or migration change.
+
+Built:
+
+- Compact result cards (title, scheme, chips, save star). The whole card opens the detail page. In local mode the star adds to the tracker, then opens that application; it never deletes.
+- Status in plain words from the recorded dates and call status (`statusOf` in `frontend/src/catalogueData.ts`). "Open" is said only when the call is recorded open, or today lies between a recorded opening date and deadline.
+- Best-first order in the browser over every matching record, because the API's `sort=deadline` does not know about call status.
+- Quick filter chips, search, field selector and a closed "More filters" panel, all applying at once and kept in the page address (`filters.ts`).
+- Detail page: status and actions first, then When, Can I apply?, Funding, Where and what, Source. My list uses the same card, sorted by deadline.
+- Fixed: repeated intake year, and a scheme name that repeats the title.
+
+Owner decisions (1 December):
+
+- Unstated Thai eligibility is included only when ticked under "More filters". This replaces the U1 decision that it was ticked by default.
+- Master's and PhD chips are one at a time (the API takes one degree).
+- The sort menu and the 30 and 90 day options are gone; keyword results use best-first order too.
+- Records with unrecorded fields stay included with a field filter, labelled "Field not confirmed".
+- "Official page changed", "Field not confirmed" and "Thai eligibility not confirmed" stay on cards.
+
+Verified: build and lint; a public build holds no tracker routes; 37 importer, 69 pipeline, 63 extraction, 10 calendar, 29 deploy tests and the PostgreSQL integration test. Scripted headless Edge click-through on a temporary database with fake `[TEST]` records: 91 checks in public mode, 17 in local mode. Layout also measured with the repository's data files loaded into the temporary database: 6 full cards at 1366x768 and 3 at 375x812 (2 at 375x667). The scripts were temporary and are not in the repository.
+
+Not tried: a real phone, a screen reader, Firefox or Safari; "Show more" above 50 records; the load-error and retry screens; a full list or blocked storage on the card star.
+
+Known limits:
+
+- The status uses dates only, so a deadline earlier in the day still reads "Closes today".
+- Every matching record is loaded at once; revisit if the catalogue grows past a few hundred.
+
+Open: the HKPFS re-check (owner: 2 December) and the first scheduled page check (M6).
+

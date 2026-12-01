@@ -2,9 +2,18 @@
 .catalogue .import-choice{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;max-width:100%}
 .catalogue .import-choice input{font-weight:400;max-width:100%}
 .catalogue .list-message{font-size:13px;line-height:1.6;min-height:1.6em;margin:0 0 14px}
-.catalogue .saved-fields{display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px;margin-bottom:12px}
-.catalogue .saved-fields label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700}
-.catalogue .saved-fields select,.catalogue .saved-fields textarea{font:inherit;font-size:13px;font-weight:400;width:100%;min-height:42px;padding:9px 10px;border:1px solid #d9dfd4;border-radius:6px;background:#fcfdf9;color:#294135}
+.catalogue #my-list-heading{font-family:Manrope,system-ui,sans-serif;font-size:26px;letter-spacing:-.8px;margin:0 0 4px}
+.catalogue .saved-list{display:flex;flex-direction:column;gap:8px}
+/* Above the card's stretched link, so these controls can be used. */
+.catalogue .saved-fields{grid-column:1/-1;position:relative;z-index:1;display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:10px}
+.catalogue .saved-fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
+.catalogue .saved-fields select,.catalogue .saved-fields textarea{font:inherit;font-size:14px;font-weight:400;width:100%;min-height:40px;padding:8px 10px;border:1px solid #bcc6b6;border-radius:6px;background:#fcfdf9;color:#203c32}
 .catalogue .saved-fields textarea{resize:vertical}
+.catalogue .saved-fields .text-button{min-height:40px}
 .catalogue .waking-notice{font-size:13px;margin:12px auto 0}
-@media(max-width:760px){.catalogue .saved-fields{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .catalogue #my-list-heading{font-size:22px}
+  /* Status and note side by side keeps a saved card short. */
+  .catalogue .saved-fields{grid-template-columns:124px minmax(0,1fr);gap:4px 8px;align-items:start;margin-top:8px}
+  .catalogue .saved-fields .text-button{grid-column:1/-1;justify-self:start;min-height:32px}
+}
