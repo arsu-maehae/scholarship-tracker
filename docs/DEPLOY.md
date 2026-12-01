@@ -48,10 +48,10 @@ What the code does with these:
 ## First setup
 
 1. **Neon:** create the project. Copy the owner connection string (the direct one, not the pooled one).
-2. **Migrate**, from the project root, in your own PowerShell window. Paste the string at the hidden prompt:
+2. **Migrate**, from the project root, in your own PowerShell window. Paste the string at the hidden prompt. Type `powershell.exe` with its extension: on the owner's PC a bare `powershell` finds an empty file in `System32` first, and Windows asks which app should open it.
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step migrate
+   powershell.exe -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step migrate
    ```
 
 3. **Roles:** open `backend/deploy/roles.sql`, paste it into the Neon SQL editor, replace `CHANGE_1` and `CHANGE_2` with two different long passwords, and run it once. This prints one suitable password, using only characters that are safe inside a connection string:
@@ -64,7 +64,7 @@ What the code does with these:
 4. **Load** the catalogue with the writer string:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step load
+   powershell.exe -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step load
    ```
 
 5. **GitHub:** add the writer string as the repository secret `DATABASE_URL_WRITER`.
@@ -80,12 +80,26 @@ What the code does with these:
 
 The integration suite runs `roles.sql` and checks these limits.
 
+### Future catalogue tables need grants for the two roles
+
+A migration that adds a catalogue table gives **neither role any access to it**. Until the grants are run, an API route that reads the table fails, and an import or daily check that uses it reports a failed database operation. A new column on an existing table needs nothing.
+
+After running the migration, run what the new table needs as the owner role (Neon SQL editor), replacing `new_table`:
+
+```sql
+GRANT SELECT ON new_table TO catalogue_reader;                  -- only if the public API reads it
+GRANT SELECT, INSERT, UPDATE ON new_table TO catalogue_writer;  -- only if imports or the daily check use it
+GRANT USAGE ON SEQUENCE new_table_id_seq TO catalogue_writer;   -- if the writer adds rows with an automatic id
+```
+
+In the same change, add those lines to `backend/deploy/roles.sql`, so a rebuilt database gets them, and extend the role checks in `tests/test_postgresql_integration.py`. Tracker and other private tables get no grants.
+
 ## Updating the online catalogue after an import
 
 Do the usual local steps first (preview, apply, commit the data file), so the repository files are the newest version. Then, from the project root:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step load
+powershell.exe -ExecutionPolicy Bypass -File scripts\online_catalogue.ps1 -Step load
 ```
 
 It previews every change and saves only after you type `apply`; then it previews the source list and asks again. No redeploy is needed. The output holds no connection details.
@@ -99,7 +113,7 @@ The importer rules apply online too: an older `last_checked` than the stored one
 ## Redeploying
 
 - Render and Vercel redeploy when `main` changes (if automatic deploys are on). Both dashboards can also redeploy by hand.
-- A change with a migration: run `-Step migrate` with the owner string first, then merge. A new table also needs `GRANT` statements for the two roles.
+- A change with a migration: run `-Step migrate` with the owner string first, then merge. A new catalogue table also needs grants (see "Future catalogue tables need grants").
 - Neon's free restore window is short (6 hours). The catalogue can be rebuilt from the repository with `migrate` and `load`; snapshot history cannot.
 
 ## Daily page checks
