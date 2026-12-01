@@ -442,3 +442,36 @@ Open:
 - The base branch `feat/personal-scholarship-tracker` is behind `main` (PRs #11 to #13).
 - Render was connected to the repository on GitHub and holds no service; the owner can remove its access.
 - `README.md` is still empty (M7).
+
+## 1 December 2026 - Easy catalogue (UX)
+
+Branch `feat/easy-catalogue`, from `main`, which also carries the two docs commits of `docs/m6-live`. Brief: `docs/briefs/UX_EASY.md`. Not pushed: the owner reviews screenshots first. Frontend only; no backend, data or migration change.
+
+Built:
+
+- Compact result cards (title, scheme, chips, save star). The whole card opens the detail page. In local mode the star adds to the tracker, then opens that application; it never deletes.
+- Status in plain words from the recorded dates and call status (`statusOf` in `frontend/src/catalogueData.ts`). "Open" is said only when the call is recorded open, or today lies between a recorded opening date and deadline.
+- Best-first order in the browser over every matching record, because the API's `sort=deadline` does not know about call status.
+- Quick filter chips, search, field selector and a closed "More filters" panel, all applying at once and kept in the page address (`filters.ts`).
+- Detail page: status and actions first, then When, Can I apply?, Funding, Where and what, Source. My list uses the same card, sorted by deadline.
+- Fixed: repeated intake year, and a scheme name that repeats the title.
+
+Owner decisions (1 December):
+
+- Unstated Thai eligibility is included only when ticked under "More filters". This replaces the U1 decision that it was ticked by default.
+- Master's and PhD chips are one at a time (the API takes one degree).
+- The sort menu and the 30 and 90 day options are gone; keyword results use best-first order too.
+- Records with unrecorded fields stay included with a field filter, labelled "Field not confirmed".
+- "Official page changed", "Field not confirmed" and "Thai eligibility not confirmed" stay on cards.
+
+Verified: build and lint; a public build holds no tracker routes; 37 importer, 69 pipeline, 63 extraction, 10 calendar, 29 deploy tests and the PostgreSQL integration test. Scripted headless Edge click-through on a temporary database with fake `[TEST]` records: 91 checks in public mode, 17 in local mode. Layout also measured with the repository's data files loaded into the temporary database: 6 full cards at 1366x768 and 3 at 375x812 (2 at 375x667). The scripts were temporary and are not in the repository.
+
+Not tried: a real phone, a screen reader, Firefox or Safari; "Show more" above 50 records; the load-error and retry screens; a full list or blocked storage on the card star.
+
+Known limits:
+
+- The status uses dates only, so a deadline earlier in the day still reads "Closes today".
+- Every matching record is loaded at once; revisit if the catalogue grows past a few hundred.
+
+Open: the HKPFS re-check (owner: 2 December) and the first scheduled page check (M6).
+
