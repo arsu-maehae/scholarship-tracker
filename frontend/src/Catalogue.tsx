@@ -6,7 +6,7 @@ import CalendarLinks from './CalendarLinks'
 import type { TrackerState, TrackerStates } from './AddToTracker'
 import CardBadges from './CardBadges'
 import { countryCodes } from './countries'
-import { countryName, formatDate, label, officialLink } from './catalogueData'
+import { countryName, cycleLine, formatDate, label, officialLink, schemeLine } from './catalogueData'
 import type { Scholarship } from './catalogueData'
 import { apiFetch, isPublic, serverHint } from './config'
 import { detailHash, resultsHash, useDetailId } from './detailRoute'
@@ -171,7 +171,7 @@ export default function Catalogue({ ref, onShowTracker }: Props) {
         </aside>
         <section className="results-panel" aria-labelledby="results-heading" aria-busy={loading}>
           <div className="results-heading"><div><p className="eyebrow">EXPLORE OPPORTUNITIES</p><h2 id="results-heading" tabIndex={-1}>Scholarships</h2></div><span className="result-count" role="status">{loading ? 'Searching…' : page ? `${page.total} ${page.total === 1 ? 'result' : 'results'}` : 'Unavailable'}</span></div>
-          <p className="coverage-note">Results come from the scholarships currently in our database. Coverage is growing; this is not a complete worldwide catalogue. An unverified call status does not confirm applications are open.</p>
+          <p className="coverage-note">Results come from the scholarships currently in our database. Coverage is growing; this is not a complete worldwide catalogue. “Dates not confirmed” does not mean applications are open.</p>
           {applied.has('field') && <p className="field-search-note">{applied.get('include_unknown_fields') !== 'true' ? 'Showing recorded field matches only. Opportunities with unrecorded fields are excluded.' : resultOrder ? `Showing recorded field matches and possible matches whose fields are unrecorded, ${resultOrder}. Possible matches do not confirm eligibility.` : 'Showing recorded field matches first, then possible matches whose fields are unrecorded. Possible matches do not confirm eligibility.'}</p>}
           {applied.has('open_to_thai') && <p className="field-search-note">{applied.has('include_unstated_eligibility') ? 'Showing scholarships recorded as open to Thai nationals, and those where this is not recorded yet. “Not confirmed” does not mean you are eligible. Scholarships recorded as not open are left out.' : 'Showing only scholarships recorded as open to Thai nationals. Scholarships where this is not recorded yet are not listed.'}</p>}
           {applied.has('closing_within_days') && <p className="field-search-note">Showing confirmed deadlines in the next {applied.get('closing_within_days')} days. Scholarships without a confirmed deadline are not listed.</p>}
@@ -181,8 +181,8 @@ export default function Catalogue({ ref, onShowTracker }: Props) {
           {page && page.items.map(item => {
             const url = officialLink(item.official_url)
             return <article className="scholarship-card" key={item.id}>
-              <div className="card-top"><p className="scheme-name">{item.scheme.name}</p><CardBadges item={item} /></div>
-              <h3><a className="card-title-link" href={detailHash(item.id)} onClick={rememberResults}>{item.title}</a></h3><p className="cycle">{item.cycle ?? 'Cycle not recorded'}{item.intake_year ? ` · ${item.intake_year} intake` : ''}</p>
+              <div className="card-top"><p className="scheme-name">{schemeLine(item)}</p><CardBadges item={item} /></div>
+              <h3><a className="card-title-link" href={detailHash(item.id)} onClick={rememberResults}>{item.title}</a></h3><p className="cycle">{cycleLine(item)}</p>
               <SourceChangeNotice changed={item.source_changed_since_check} />
               <AssistantCheckNotice item={item} />
               {item.field_match === 'exact' && <p className="field-match-note">Selected field is recorded. Check course and personal eligibility.</p>}

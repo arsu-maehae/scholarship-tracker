@@ -5,7 +5,7 @@ import AssistantCheckNotice from './AssistantCheckNotice'
 import CalendarLinks from './CalendarLinks'
 import type { TrackerState, TrackerStates } from './AddToTracker'
 import CardBadges from './CardBadges'
-import { callStatus, countryName, formatDate, label, officialLink } from './catalogueData'
+import { countryName, cycleLine, datesVary, formatDate, label, officialLink, schemeLine } from './catalogueData'
 import type { ScholarshipDetails } from './catalogueData'
 import { apiFetch, isPublic, serverHint } from './config'
 import { resultsHash } from './detailRoute'
@@ -54,9 +54,9 @@ export default function ScholarshipDetail({ id, onBack, trackerStates, onTracker
     {state.status === 'missing' && <div className="state-card" role="alert"><h3>This scholarship is not in the public catalogue</h3><p><a className="official-link" href={resultsHash} onClick={onBack}>Back to the search results</a></p></div>}
     {state.status === 'error' && <div className="state-card" role="alert"><h3>We couldn’t load this scholarship</h3><p>{state.message}</p><button type="button" className="primary-button" onClick={() => { setState({ status: 'loading' }); setAttempt(value => value + 1) }}>Try again</button></div>}
     {item && <article className="scholarship-card scholarship-detail">
-      <div className="card-top"><p className="scheme-name">{item.scheme.name}</p><CardBadges item={item} /></div>
+      <div className="card-top"><p className="scheme-name">{schemeLine(item)}</p><CardBadges item={item} /></div>
       <h1 ref={heading} tabIndex={-1}>{item.title}</h1>
-      <p className="cycle">{item.cycle ?? 'Cycle not recorded'}{item.intake_year ? ` · ${item.intake_year} intake` : ''}</p>
+      <p className="cycle">{cycleLine(item) ?? datesVary(item.cycle) ?? 'Cycle not recorded'}</p>
       <SourceChangeNotice changed={item.source_changed_since_check} />
       <AssistantCheckNotice item={item} />
 
@@ -87,7 +87,6 @@ export default function ScholarshipDetail({ id, onBack, trackerStates, onTracker
         <div><dt>Study destinations</dt><dd>{list(item.countries, countryName)}</dd></div>
         <div><dt>Degree levels</dt><dd>{list(item.degree_levels, label)}</dd></div>
         <div><dt>Fields of study</dt><dd>{list(item.fields_of_study, label)}</dd></div>
-        <div><dt>Call status</dt><dd>{callStatus(item.call_status).text}</dd></div>
       </dl>
 
       <h2>Official source</h2>

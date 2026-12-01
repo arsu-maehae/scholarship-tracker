@@ -25,14 +25,9 @@ export function officialLink(value: string | null) {
   try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.href : null } catch { return null }
 }
 
-const calls: Record<string, string> = { open: 'Call open', upcoming: 'Upcoming call', closed: 'Call closed' }
-export const callStatus = (value: string) => value in calls
-  ? { tone: value, text: calls[value] }
-  : { tone: 'unknown', text: 'Call unverified' }
-
 const labels: Record<string, string> = {
   bachelor: "Bachelor's", master: "Master's", phd: 'PhD', master_phd: 'Combined master’s / PhD',
-  full: 'Full funding', tuition_only: 'Tuition only', partial: 'Partial funding', unknown: 'Unverified',
+  full: 'Full funding', tuition_only: 'Tuition only', partial: 'Partial funding', unknown: 'Not recorded',
   ai: 'Artificial intelligence', 'data-science': 'Data science', 'software-engineering': 'Software engineering',
   robotics: 'Robotics', cybersecurity: 'Cybersecurity',
 }
@@ -70,11 +65,53 @@ export function calendarLinks(item: Scholarship, today: string) {
   return { file: apiUrl(`/api/scholarships/${item.id}/deadline.ics`), google: full.length > 6000 ? google(null) : full }
 }
 
-export function closingBadge(deadline: string | null, today: string) {
-  if (!deadline) return null
+// What a visitor needs to know, in plain words, from the recorded dates and call
+// status. The first matching rule wins. "Open" is only said when the record says
+// the call is open, or today lies between a recorded opening date and deadline.
+export type StatusGroup = 'open' | 'upcoming' | 'unconfirmed' | 'ended'
+export type Status = { group: StatusGroup; text: string; countdown: string | null }
+type Dated = Pick<Scholarship, 'application_opens' | 'application_deadline' | 'call_status'>
+
+export function statusOf(item: Dated, today: string): Status {
+  const { application_opens: opens, application_deadline: deadline, call_status: call } = item
+  const status = (group: StatusGroup, text: string, countdown: string | null = null) => ({ group, text, countdown })
+  const closes = deadline ? ` · closes ${formatDate(deadline)}` : ''
+  if (deadline && deadline < today) return status('ended', 'Deadline passed')
+  if (call === 'closed') return status('ended', 'Closed')
+  if (opens && opens > today) return status('upcoming', `Opens ${formatDate(opens)}`)
+  if (call === 'upcoming' && !opens) return status('upcoming', `Opens soon${closes}`)
+  if (call === 'open' || (opens && deadline)) {
+    return deadline ? status('open', `Open${closes}`, countdown(deadline, today)) : status('open', 'Applications open')
+  }
+  return status('unconfirmed', deadline ? `Closes ${formatDate(deadline)}` : 'Dates not confirmed')
+}
+
+// Shown only in the last 30 days.
+function countdown(deadline: string, today: string) {
   const days = Math.round((Date.parse(deadline) - Date.parse(today)) / 86_400_000)
-  if (days < 0) return { text: 'Deadline passed', past: true }
   if (days > 30) return null
-  if (days === 0) return { text: 'Closes today', past: false }
-  return { text: `Closes in ${days} ${days === 1 ? 'day' : 'days'}`, past: false }
+  if (days === 0) return 'Closes today'
+  return `Closes in ${days} ${days === 1 ? 'day' : 'days'}`
+}
+
+// "Programme overview - …" is our own bookkeeping, not a cycle a reader can use.
+const overview = /^programme overview\s*[-–—]\s*/i
+
+/** The cycle and intake year, without saying the same year twice. */
+export function cycleLine(item: Pick<Scholarship, 'cycle' | 'intake_year'>) {
+  const cycle = item.cycle && !overview.test(item.cycle) ? item.cycle : null
+  const year = item.intake_year === null ? null : String(item.intake_year)
+  return [cycle, year && !cycle?.includes(year) ? `${year} intake` : null].filter(Boolean).join(' · ') || null
+}
+
+/** The useful part of an overview label, such as "University calls vary". */
+export function datesVary(cycle: string | null) {
+  if (!cycle || !overview.test(cycle) || !/vary/i.test(cycle)) return null
+  const rest = cycle.replace(overview, '')
+  return rest.charAt(0).toUpperCase() + rest.slice(1)
+}
+
+/** The scheme name, or null when it only repeats the title. */
+export function schemeLine(item: Pick<Scholarship, 'title' | 'scheme'>) {
+  return item.scheme.name.trim().toLowerCase() === item.title.trim().toLowerCase() ? null : item.scheme.name
 }
