@@ -135,3 +135,16 @@ export function bestFirst<T extends Dated & { id: number }>(items: T[], today: s
     return within || a.id - b.id
   })
 }
+
+/** My list: coming deadlines first (soonest first), then none recorded, then
+ *  closed or passed (most recent first), then records no longer in the catalogue. */
+export function byDeadline<T extends { record?: Dated }>(rows: T[], today: string) {
+  const rank = ({ record }: T) => !record ? 3 : statusOf(record, today).group === 'ended' ? 2 : record.application_deadline ? 0 : 1
+  return [...rows].sort((a, b) => {
+    const difference = rank(a) - rank(b)
+    if (difference) return difference
+    const [x, y] = [a.record?.application_deadline ?? null, b.record?.application_deadline ?? null]
+    if (rank(a) === 0) return byDate(x, y)
+    return x && y ? byDate(y, x) : byDate(x, y)
+  })
+}
