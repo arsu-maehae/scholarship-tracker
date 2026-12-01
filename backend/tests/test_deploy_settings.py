@@ -3,15 +3,19 @@
 No database is contacted. Run from backend:
 python -m unittest discover -s tests -p "test_deploy*.py" -v
 """
+import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import unittest
 
-from settings import SettingsError, app_mode, database_url, frontend_origin
+from sqlalchemy.pool import NullPool
+
+from settings import SettingsError, app_mode, database_url, engine_options, frontend_origin
 
 BACKEND = Path(__file__).resolve().parent.parent
+ROOT = BACKEND.parent
 LOCAL = {"POSTGRES_USER": "u", "POSTGRES_PASSWORD": "p", "POSTGRES_DB": "d"}
 SECRET = "s3cretpass_zz"
 HOSTED = f"postgresql://secretuser_zz:{SECRET}@secret-host-zz.invalid/secretdb_zz"
@@ -65,6 +69,14 @@ class SettingsTests(unittest.TestCase):
                     self.assertNotIn(secret, message)
                 self.assertIsNone(caught.exception.__cause__)
 
+    def test_connection_options(self):
+        self.assertEqual(engine_options({}), {"pool_pre_ping": True, "connect_args": {"connect_timeout": 5}})
+        self.assertEqual(engine_options({"APP_MODE": "public"}),
+                         {"pool_pre_ping": True, "connect_args": {"connect_timeout": 15}})
+        # On Vercel the database's pooler keeps the connections.
+        self.assertEqual(engine_options({"APP_MODE": "public", "VERCEL": "1"}),
+                         {"poolclass": NullPool, "connect_args": {"connect_timeout": 15, "prepare_threshold": None}})
+
     def test_frontend_origin(self):
         for value, expected in ((ORIGIN, ORIGIN), (ORIGIN + "/", ORIGIN),
                                 ("http://127.0.0.1:4173", "http://127.0.0.1:4173")):
@@ -117,7 +129,6 @@ TRACKER = "/api/applications"
 
 class ApplicationModeTests(unittest.TestCase):
     def inspect(self, settings, method="GET"):
-        import json
         result = start(settings, method)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
@@ -142,6 +153,16 @@ class ApplicationModeTests(unittest.TestCase):
         self.assertTrue(seen["tracker_imported"])
         self.assertEqual(seen["allowed"][:2], [200, None])
 
+    def test_vercel_uses_no_local_pool_and_cannot_mount_the_tracker_remotely(self):
+        code = "import database, main; print(type(database.engine.pool).__name__)"
+        for settings, pool in ((PUBLIC | {"VERCEL": "1"}, "NullPool"), (PUBLIC, "QueuePool")):
+            result = start(settings, code=code)
+            self.assertEqual((result.returncode, result.stdout.strip()), (0, pool), result.stderr)
+        # A forgotten APP_MODE on a host stops startup instead of serving the tracker.
+        forgotten = start({"VERCEL": "1", "DATABASE_URL": HOSTED}, code="import main")
+        self.assertNotEqual(forgotten.returncode, 0)
+        self.assertIn("this computer", forgotten.stderr)
+
     def test_wrong_settings_stop_startup_without_showing_the_address(self):
         for settings in (PUBLIC | {"APP_MODE": "pubic"}, PUBLIC | {"APP_MODE": ""},
                          PUBLIC | {"FRONTEND_ORIGIN": "*"}, PUBLIC | {"FRONTEND_ORIGIN": ""},
@@ -152,6 +173,26 @@ class ApplicationModeTests(unittest.TestCase):
                 self.assertIn("SettingsError", result.stderr)
                 for secret in (SECRET, "secretuser_zz", "secret-host-zz", "secretdb_zz"):
                     self.assertNotIn(secret, result.stdout + result.stderr)
+
+
+class VercelFileTests(unittest.TestCase):
+    def read(self, path):
+        return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+    def test_only_main_is_deployed(self):
+        # "**" rather than "*": branch names here contain a slash.
+        for path in ("backend/vercel.json", "frontend/vercel.json"):
+            self.assertEqual(self.read(path)["git"]["deploymentEnabled"], {"**": False, "main": True}, path)
+
+    def test_api_runs_beside_the_database_without_its_tests(self):
+        config = self.read("backend/vercel.json")
+        self.assertEqual(config["regions"], ["sin1"])
+        self.assertEqual(config["functions"], {"main.py": {"excludeFiles": "tests/**"}})
+
+    def test_ci_covers_the_hosted_python_version(self):
+        version = (BACKEND / ".python-version").read_text(encoding="utf-8").strip()
+        workflow = (ROOT / ".github" / "workflows" / "checks.yml").read_text(encoding="utf-8")
+        self.assertIn(f"'{version}'", workflow)
 
 
 if __name__ == "__main__":

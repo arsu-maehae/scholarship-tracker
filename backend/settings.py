@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from sqlalchemy import URL
 from sqlalchemy.engine import make_url
+from sqlalchemy.pool import NullPool
 
 MODES = ("local", "public")
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
@@ -62,6 +63,16 @@ def database_url(env):
         raise SettingsError("In local mode DATABASE_URL must point to this computer. "
                             "A hosted database needs APP_MODE=public")
     return url
+
+
+def engine_options(env):
+    """How to connect. A hosted database that has gone to sleep needs longer to answer."""
+    connect = {"connect_timeout": 15 if app_mode(env) == "public" else 5}
+    if env.get("VERCEL"):
+        # Function instances come and go, so Neon's pooled address (a "-pooler" host)
+        # keeps the connections. Prepared statements are left off behind that pooler.
+        return {"poolclass": NullPool, "connect_args": connect | {"prepare_threshold": None}}
+    return {"pool_pre_ping": True, "connect_args": connect}
 
 
 def frontend_origin(env):
