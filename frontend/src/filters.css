@@ -1,5 +1,5 @@
 .catalogue .filter-bar{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
-.catalogue .filter-bar input:not([type=checkbox]),.catalogue .filter-bar select{border:1px solid #bcc6b6;border-radius:8px;background:#fff;padding:8px 10px;color:#203c32;font-size:14px;min-height:40px;width:100%}
+.catalogue .filter-bar input:not([type=checkbox]),.catalogue .filter-bar select{border:1px solid #bcc6b6;border-radius:8px;background:#fff;padding:8px 10px;color:#203c32;font-size:14px;font-weight:400;min-height:40px;width:100%}
 .catalogue .quick-filters{display:flex;flex-wrap:wrap;gap:7px}
 .catalogue .toggle-chip{min-height:36px;border:1px solid #8a9a83;border-radius:18px;background:#fff;color:#294e3b;padding:6px 13px;font-size:13px;font-weight:600;white-space:nowrap}
 .catalogue .toggle-chip[aria-pressed=true]{background:#294e3b;border-color:#294e3b;color:#fff}
@@ -18,7 +18,9 @@
 .catalogue .filter-help,.catalogue .filter-error{grid-column:1/-1;font-size:12px;line-height:1.55;color:#5c6a5f;margin:0}
 .catalogue .filter-error{color:#842a19}
 @media(max-width:760px){
-  /* One swipeable row keeps the results near the top of a phone screen. */
-  .catalogue .quick-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-4px -16px;padding:4px 16px;scroll-padding:16px}
+  /* All six chips stay in view, on two rows. */
+  .catalogue .filter-bar{gap:7px}
+  .catalogue .quick-filters{gap:6px}
+  .catalogue .toggle-chip{min-height:34px;padding:5px 10px;font-size:12.5px}
   .catalogue .filter-row select{flex:1;min-width:0}
 }

@@ -20,8 +20,9 @@ export function readFilters(search: string): Filters {
   const text = (key: string, limit: number) => (params.get(key) ?? '').replaceAll('\0', '').slice(0, limit)
   const oneOf = (key: string, allowed: string[]) => allowed.includes(text(key, 20)) ? text(key, 20) : ''
   const on = (key: string) => params.get(key) === '1'
-  const country = text('country', 2).toUpperCase()
-  const year = text('year', 4)
+  // Read in full: cutting a wrong value short could turn it into a valid one.
+  const country = text('country', 20).toUpperCase()
+  const year = text('year', 20)
   return {
     q: text('q', 200), degree: oneOf('degree', degreeValues), funding: oneOf('funding', fundingValues),
     field: text('field', 100).trim().toLowerCase(), country: /^[A-Z]{2}$/.test(country) ? country : '',
