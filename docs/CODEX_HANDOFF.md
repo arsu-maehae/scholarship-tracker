@@ -424,3 +424,21 @@ Branch `data/cyberus-recheck`, from `main`. All six official pages behind the re
 Owner approved, and applied to the local database: `call_status` `open`, `last_checked` 2026-12-01 (`checked_by` assistant), a new deadline note, and two additions to the eligibility note (unfinished degrees are conditional; former Erasmus Mundus Joint Master scholarship holders cannot get one). Backup before the import: `scholarship_tracker_before_cyberus_recheck_20261201_151145.dump` in the backups folder outside the repository (listed, not test-restored). Only that row changed, and all four data files then previewed as unchanged.
 
 **Not yet loaded into the online database.** Run `-Step load` with the writer string; expected: 1 update, 23 unchanged.
+
+## 1 December 2026 - M6 live
+
+Merged by the owner: PR #12 (API on Vercel) and PR #13 (CYBERUS). `docs/DEPLOY.md` has the setup.
+
+- Site: https://scholarship-tracker-m2mx.vercel.app. API: https://scholarship-tracker-gamma.vercel.app (the owner imported both; FastAPI was detected from `main.py`).
+- API check, read-only and signed out: `/health`, `/health/db` through the pooled reader, 23 records matching the local ones (apart from CYBERUS, not yet loaded online, and list order in two records), tracker routes 404, browser access for the site's address only, every response from `sin1`.
+- Live site in headless Edge: 27 checks passed (search, filters, detail, calendar links, My list with reload, export and import, 375 px width, GET requests only, no console errors).
+- Not tried: a real phone, a calendar file in a calendar app, a first visit after a long quiet period.
+
+Open:
+
+- **M6 is not done until a scheduled page check succeeds.** None had started by 18:30 Bangkok on 1 December (due 08:23). Check on 2 December.
+- Done: the owner loaded the CYBERUS change into the online database on 1 December (`SAVED: 0 insert, 0 adopt, 1 update, 23 unchanged`).
+- **HKPFS:** the recorded note puts the Initial Application at noon Hong Kong time on 1 December, yet the record still says `call_status` open. Re-check the official page, as its own small task.
+- The base branch `feat/personal-scholarship-tracker` is behind `main` (PRs #11 to #13).
+- Render was connected to the repository on GitHub and holds no service; the owner can remove its access.
+- `README.md` is still empty (M7).
