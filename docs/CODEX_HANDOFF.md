@@ -405,3 +405,14 @@ This replaces "nothing pushed or hosted yet" above.
 - Second hand-run (30 November, run 46449881773): 19 baseline, 0 changed, 1 failed (Australian RTP, `robots.txt` timeout), 0 records flagged. A scan of its log found no connection details.
 - Still to do: Render, Vercel (then correct `FRONTEND_ORIGIN`), check the live site, final docs PR with the live addresses. CYBERUS re-check from 1 December as its own task, then load it online with `-Step load`.
 - On the owner's PC use `powershell.exe`: an empty file `C:\Windows\System32\powershell` shadows the bare name.
+
+## 1 December 2026 - API host changed to Vercel
+
+Render asked for a card even on its Free instance, so nothing was created there. Options were checked on official pages (Hugging Face Docker Spaces need a paid plan and block port 5432). The owner approved Vercel for the API; they already have a Hobby account opened without a card.
+
+Branch `feat/vercel-api`, from `main`, which also carries the docs commits from `docs/deploy-golive`:
+
+- `backend/vercel.json` (Singapore, `main` only, tests excluded), `frontend/vercel.json` (`main` only), `backend/.python-version` 3.12.
+- On Vercel (`VERCEL` set) the code uses no local connection pool and no prepared statements, for Neon's pooled address. Local and Docker connections are unchanged.
+- CI runs the backend tests on 3.11 and 3.12. The wake-up messages no longer promise "about a minute".
+- Not proven until the first deploy: that Vercel finds `app` in `main.py` (it is built by `create_app`), and that the `functions` and `git` settings behave as the docs suggest.
