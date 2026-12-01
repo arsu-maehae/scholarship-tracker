@@ -11,7 +11,7 @@ function checkSettings(env: Record<string, string>) {
   const base = (env.VITE_API_BASE ?? '').replace(/\/$/, '')
   // http is accepted for this computer only, to try a public build locally.
   if (!/^(https:\/\/[a-z0-9.-]+|http:\/\/(127\.0\.0\.1|localhost))(:\d+)?$/.test(base)) {
-    throw new Error('A public build needs VITE_API_BASE, such as https://your-api.onrender.com (no path)')
+    throw new Error('A public build needs VITE_API_BASE, such as https://your-api.vercel.app (no path)')
   }
 }
 

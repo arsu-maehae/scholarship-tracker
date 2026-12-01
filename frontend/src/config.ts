@@ -6,7 +6,7 @@ const apiBase = (import.meta.env.VITE_API_BASE ?? '').replace(/\/+$/, '')
 export const apiUrl = (path: string) => apiBase + path
 
 export const serverHint = isPublic
-  ? 'The server may be waking up after a quiet period. Wait a minute and try again.'
+  ? 'The server may be waking up after a quiet period. Wait a few seconds and try again.'
   : 'Check that the backend is running and try again.'
 
 /** A catalogue request. A network failure gets a readable message; an abort stays an abort. */

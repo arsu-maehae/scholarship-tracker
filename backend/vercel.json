@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "functions": { "main.py": { "excludeFiles": "tests/**" } },
+  "git": { "deploymentEnabled": { "**": false, "main": true } }
+}
