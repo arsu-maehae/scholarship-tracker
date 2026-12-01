@@ -115,3 +115,23 @@ export function datesVary(cycle: string | null) {
 export function schemeLine(item: Pick<Scholarship, 'title' | 'scheme'>) {
   return item.scheme.name.trim().toLowerCase() === item.title.trim().toLowerCase() ? null : item.scheme.name
 }
+
+const groupOrder: Record<StatusGroup, number> = { open: 0, upcoming: 1, unconfirmed: 2, ended: 3 }
+// Earlier dates first; a missing date goes after every date.
+const byDate = (a: string | null, b: string | null) => a === b ? 0 : a === null ? 1 : b === null ? -1 : a < b ? -1 : 1
+
+/** Open now (soonest deadline first), then upcoming (soonest opening first), then
+ *  dates not confirmed, then closed or passed (most recent first). The API's
+ *  deadline order does not know about call status, so this is done here. */
+export function bestFirst<T extends Dated & { id: number }>(items: T[], today: string) {
+  const group = (item: T) => statusOf(item, today).group
+  return [...items].sort((a, b) => {
+    const rank = groupOrder[group(a)] - groupOrder[group(b)]
+    if (rank) return rank
+    const [x, y] = [a.application_deadline, b.application_deadline]
+    const within = group(a) === 'upcoming' ? byDate(a.application_opens, b.application_opens) || byDate(x, y)
+      : group(a) === 'ended' ? (x && y ? byDate(y, x) : byDate(x, y))
+        : byDate(x, y)
+    return within || a.id - b.id
+  })
+}

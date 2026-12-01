@@ -48,3 +48,4 @@ textarea:focus-visible{outline:3px solid #bd8e2c;outline-offset:3px}
 .view-switch button[aria-current=page]{color:#fff;background:#294e3b}
 .app-shell{padding-top:0}
 @media(max-width:800px){.top-bar{padding:16px 20px}.app-shell{padding-top:0}}
+@media(max-width:600px){.top-bar{padding:10px 16px;gap:8px}.top-bar .brand{font-size:16px}.top-bar .local-label{display:none}.view-switch button{padding:8px 10px}}
