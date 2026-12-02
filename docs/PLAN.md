@@ -63,7 +63,7 @@ Goal date: **Saturday 5 December 2026**. A milestone starts when what it needs i
 | U1 Applicant features | Data sprint part 1 | `docs/briefs/U1_APPLICANT_FEATURES.md` | Done |
 | M5 Evaluation | M4 and about 15–20 verified records | `docs/briefs/M5_EVALUATION.md` | Done: `docs/EVALUATION.md`, approved by the owner on 2 December |
 | M6 Deploy, merge to `main`, scheduled runs | M3 | `docs/briefs/M6_DEPLOY.md` | Done. Live: https://scholarship-tracker-m2mx.vercel.app. First successful scheduled page check on 2 December |
-| M7 README, demo, release | M1–M6 | Not written yet | Not started |
+| M7 README, demo, release | M1–M6 | Not written yet | README written (2 December); demo, CV bullets and release not started |
 
 What each one delivers:
 
