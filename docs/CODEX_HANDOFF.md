@@ -501,5 +501,5 @@ Branch `data/dec2-recheck`, from `main`. Owner approved the HKPFS change and the
 - KAUST: the four pages behind the record were read in full with the pipeline's fetcher; all 17 quotes are still there and no value changed. Only `last_checked` becomes 2026-12-02, which also clears the online "page changed" mark on load. What changed on the page is not known: the earlier copy is only in the online database.
 - DAAD: added to `manual_only` (`robots.txt` answered 403 to the scheduled run). Do not request or read this site.
 - Backup before any write: `scholarship_tracker_before_dec2_recheck_20261202_062829.dump` in `C:\Users\s6601\work\backups\` (listed, not test-restored; the time in the name is UTC).
-- Preview: 2 updates, every other record unchanged; 1 source to deactivate. **Not applied locally or online yet.** Expected from `-Step load` online: 2 updates, 22 unchanged, then 1 source deactivated.
+- Preview: 2 updates, every other record unchanged; 1 source to deactivate. **Applied to the local database on 2 December** after the owner's "apply": only those two scholarship rows and DAAD's source row changed, and every preview is then clean. **Not loaded online yet:** the owner runs `-Step load` after merging. Expected from `-Step load` online: 2 updates, 22 unchanged, then 1 source deactivated.
 
