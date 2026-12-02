@@ -492,3 +492,14 @@ HKPFS re-check (read-only so far):
 
 - `apply.html`, `index.html` and `news.html` on cerg1.ugc.edu.hk were fetched with the pipeline's fetcher on 2 December at 14:16-14:17 Hong Kong time and read in full. They still give 1 December 2026 for both steps (noon, then 11:59pm Hong Kong time) and show no extension. No page says in words that the call is closed. The application system, the guidance PDF, the institutions page and the universities' own pages were not read.
 - Proposed, **waiting for the owner's approval and not applied**: `call_status` `closed`, `last_checked` 2026-12-02, and a sentence in `deadline_note` that both dates have passed.
+
+## 2 December 2026 - Re-checks after the first scheduled run
+
+Branch `data/dec2-recheck`, from `main`. Owner approved the HKPFS change and the DAAD listing, and asked for a KAUST re-check.
+
+- HKPFS: `call_status` closed, `last_checked` 2026-12-02, a sentence in `deadline_note`. "Closed" follows from the stated times; no page says it.
+- KAUST: the four pages behind the record were read in full with the pipeline's fetcher; all 17 quotes are still there and no value changed. Only `last_checked` becomes 2026-12-02, which also clears the online "page changed" mark on load. What changed on the page is not known: the earlier copy is only in the online database.
+- DAAD: added to `manual_only` (`robots.txt` answered 403 to the scheduled run). Do not request or read this site.
+- Backup before any write: `scholarship_tracker_before_dec2_recheck_20261202_062829.dump` in `C:\Users\s6601\work\backups\` (listed, not test-restored; the time in the name is UTC).
+- Preview: 2 updates, every other record unchanged; 1 source to deactivate. **Not applied locally or online yet.** Expected from `-Step load` online: 2 updates, 22 unchanged, then 1 source deactivated.
+
