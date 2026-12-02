@@ -557,3 +557,11 @@ Branch `docs/readme`. The owner asked for a resume-ready README, approved it wit
 - The README's numbers are dated: records (23), test count (200+), evaluation figures. Update them when they change.
 - v3 (PR #18) and the importer's Thai-year fix (PR #19) are merged; `4850403` is on `main`.
 - M7 still open: demo video, CV bullets, `v1.0.0` tag.
+
+## 2 December 2026 - README diagram on GitHub
+
+Branch `docs/fix-readme-diagram`. The owner saw "Unable to render rich display" on GitHub. Labelled edges now use the pipe syntax and chained edges are one per line.
+
+- The new diagram renders on mermaid.live, and so did the old one, so the cause is not established. GitHub served an error page once during the check (its status page reported no incident).
+- Not verified on GitHub: its diagram frame does not draw in headless Edge. The owner checks the branch's README. If it still fails, ask for the error text; a fallback is to commit the diagram as an image.
+
