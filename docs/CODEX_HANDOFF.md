@@ -493,6 +493,16 @@ HKPFS re-check (read-only so far):
 - `apply.html`, `index.html` and `news.html` on cerg1.ugc.edu.hk were fetched with the pipeline's fetcher on 2 December at 14:16-14:17 Hong Kong time and read in full. They still give 1 December 2026 for both steps (noon, then 11:59pm Hong Kong time) and show no extension. No page says in words that the call is closed. The application system, the guidance PDF, the institutions page and the universities' own pages were not read.
 - Proposed, **waiting for the owner's approval and not applied**: `call_status` `closed`, `last_checked` 2026-12-02, and a sentence in `deadline_note` that both dates have passed.
 
+## 2 December 2026 - Re-checks after the first scheduled run
+
+Branch `data/dec2-recheck`, from `main`. Owner approved the HKPFS change and the DAAD listing, and asked for a KAUST re-check.
+
+- HKPFS: `call_status` closed, `last_checked` 2026-12-02, a sentence in `deadline_note`. "Closed" follows from the stated times; no page says it.
+- KAUST: the four pages behind the record were read in full with the pipeline's fetcher; all 17 quotes are still there and no value changed. Only `last_checked` becomes 2026-12-02, which also clears the online "page changed" mark on load. What changed on the page is not known: the earlier copy is only in the online database.
+- DAAD: added to `manual_only` (`robots.txt` answered 403 to the scheduled run). Do not request or read this site.
+- Backup before any write: `scholarship_tracker_before_dec2_recheck_20261202_062829.dump` in `C:\Users\s6601\work\backups\` (listed, not test-restored; the time in the name is UTC).
+- Preview: 2 updates, every other record unchanged; 1 source to deactivate. **Applied to the local database on 2 December** after the owner's "apply": only those two scholarship rows and DAAD's source row changed, and every preview is then clean. PR #16 is merged and the owner ran `-Step load` the same day; the owner reports both previews as expected (2 updates and 22 unchanged, then 1 deactivation). Checked afterwards on the public API: HKPFS closed, no record flagged as changed, and all 23 records match the data files (EDISS countries in another order). The source list is not visible there; the next scheduled run should list DAAD as manual-only.
+
 ## 2 December 2026 - M5 evaluation
 
 Branch `feat/evaluation`, from `main`. Brief: `docs/briefs/M5_EVALUATION.md`. Report: `docs/EVALUATION.md`, approved by the owner on 2 December. No migration, no model call, no catalogue change.
@@ -513,4 +523,4 @@ Corrections to the brief, found while building: the spot check has 12 answered v
 
 Verified: 37 importer, 69 pipeline, 63 extraction, 10 calendar, 29 deploy and 13 evaluation tests, the PostgreSQL integration test on a temporary database, frontend lint and build.
 
-Next, only if the owner wants it, as a separate small step after this report's PR: propose a v3 date check that accepts forms such as "November 16th. 2026" and still refuses ambiguous ones such as 12.01.2027. Freeze it with tests **before data batch 2**, add to `docs/EVALUATION.md` that v3 will be measured on batch 2's new pages as an unseen test, and **do not re-score the current 18 pages with v3**.
+Next, only if the owner wants it, as a separate small step after this report's PR: propose a v3 date check that accepts forms such as "November 16th. 2026" and Thai Buddhist-era years (B.E. 2570 = 2027; owner decision), and still refuses ambiguous ones such as 12.01.2027. Freeze it with tests **before data batch 2**, add to `docs/EVALUATION.md` that v3 will be measured on batch 2's new pages as an unseen test, and **do not re-score the current 18 pages with v3**.
