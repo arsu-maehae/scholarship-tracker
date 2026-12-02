@@ -1,6 +1,6 @@
 # Deploying the public catalogue
 
-Written 30 November 2026 (M6), API host changed 1 December. **Live since 1 December 2026.** The first scheduled page check had not run by 18:30 Bangkok that day; hand-run checks work.
+Written 30 November 2026 (M6), API host changed 1 December. **Live since 1 December 2026.** The first scheduled page check succeeded on 2 December (it started about 16 hours late).
 
 - Site: https://scholarship-tracker-m2mx.vercel.app (Vercel project `scholarship-tracker-m2mx`)
 - API: https://scholarship-tracker-gamma.vercel.app (Vercel project `scholarship-tracker`; project names differ from the folder names)

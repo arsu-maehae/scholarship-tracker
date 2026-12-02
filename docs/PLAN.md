@@ -62,7 +62,7 @@ Goal date: **Saturday 5 December 2026**. A milestone starts when what it needs i
 | Data sprint | M4 | `docs/briefs/DATA_SPRINT.md` | Imported 17 assistant-checked records; Global Korea skipped by the owner (unchanged) |
 | U1 Applicant features | Data sprint part 1 | `docs/briefs/U1_APPLICANT_FEATURES.md` | Done |
 | M5 Evaluation | M4 and about 15–20 verified records | Not written yet | Not started |
-| M6 Deploy, merge to `main`, scheduled runs | M3 | `docs/briefs/M6_DEPLOY.md` | Live: https://scholarship-tracker-m2mx.vercel.app. Waiting for the first successful scheduled page check |
+| M6 Deploy, merge to `main`, scheduled runs | M3 | `docs/briefs/M6_DEPLOY.md` | Done. Live: https://scholarship-tracker-m2mx.vercel.app. First successful scheduled page check on 2 December |
 | M7 README, demo, release | M1–M6 | Not written yet | Not started |
 
 What each one delivers:
