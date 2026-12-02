@@ -23,7 +23,7 @@ After trying the first live version I redesigned it, from 1–2 scholarships per
 A scheduled GitHub Actions job fetches official pages politely (it obeys `robots.txt` and refusals), keeps a snapshot when the text changes, and flags the affected record without hiding it. Data changes are validated, previewed and applied in one transaction. → [How the pipeline works](docs/PIPELINE.md)
 
 ### AI Engineer
-**Local Gemma 4 on an RTX 4060 (free, ~7 s per page) drafts facts as JSON with quote and date guardrails; caught hallucinated dates that still passed the quote check.**
+**Local Gemma 4 on an RTX 4060 (free, 6–7 s per page) drafts facts as JSON with quote and date guardrails; caught hallucinated dates that still passed the quote check.**
 
 It runs through Ollama beside a rule-based baseline, with no paid API. Model output is only ever a draft: nothing is published without review. → [Guardrails](docs/EXTRACTION.md)
 

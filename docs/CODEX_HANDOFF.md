@@ -536,6 +536,17 @@ Branch `feat/date-check-v3`, from `main` after PR #17. Owner approved the propos
 - No page of data batch 2 had been opened when it was frozen. **Do not change `support_v3.py` before batch 2 is measured.** For batch 2 run `extraction.run --source-id N` per new source.
 - Verified: 37 importer, 69 pipeline, 87 extraction, 10 calendar, 29 deploy and 13 evaluation tests, and the PostgreSQL integration test on a temporary database.
 
+## 2 December 2026 - Importer refuses Thai-era years
+
+Branch `fix/importer-buddhist-years`, from `main` after PR #17. Owner approved as a small separate fix.
+
+- `application_opens` and `application_deadline` now need a year from 1900 to 2200, as `intake_year` already did. Before this, `2569-07-07` was accepted.
+- For 2500 to 2699 the message says it looks like a Thai Buddhist-era year and gives the Gregorian year. `last_checked` was already refused as a future date.
+- Not changed: the private tracker's own date inputs.
+- The same validation runs inside extraction, so a model's unconverted Thai date is now refused as an invalid value. v3 (PR #18) is merged; merge this before data batch 2 is extracted.
+- Verified: 39 importer, 69 pipeline, 63 extraction, 10 calendar, 29 deploy and 13 evaluation tests, the PostgreSQL integration test on a temporary database, and all four data files preview as unchanged. No database write.
+- After merging `main` with v3: 39 importer, 69 pipeline, 87 extraction, 10 calendar, 29 deploy and 13 evaluation tests and the integration test pass.
+
 ## 2 December 2026 - README
 
 Branch `docs/readme`. The owner asked for a resume-ready README, approved it with new Software Engineer and AI Engineer headlines, and confirmed the sentences on how it was built and the 1–2 cards per screen.
@@ -544,5 +555,5 @@ Branch `docs/readme`. The owner asked for a resume-ready README, approved it wit
 - GitHub description, topics and website set to the live site.
 - Windows paths in the docs are left as they are, by owner decision.
 - The README's numbers are dated: records (23), test count (200+), evaluation figures. Update them when they change.
-- v3 (PR #18) is merged; `4850403` is on `main`.
+- v3 (PR #18) and the importer's Thai-year fix (PR #19) are merged; `4850403` is on `main`.
 - M7 still open: demo video, CV bullets, `v1.0.0` tag.
