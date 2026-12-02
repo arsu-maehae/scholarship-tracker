@@ -74,6 +74,28 @@ class ValidationTests(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(CatalogueError):
                 validate_document(document(record(**changes)))
 
+    def test_thai_buddhist_years_are_refused_with_the_year_to_write(self):
+        # 2569 B.E. is 2026. A copied Thai year must not become a date 543 years ahead.
+        for field in ("application_opens", "application_deadline"):
+            with self.subTest(field=field), self.assertRaisesRegex(
+                    CatalogueError, f"{field}: 2569 looks like a Thai Buddhist-era year.*2026"):
+                validate_document(document(record(**{field: "2569-07-07"})))
+        with self.assertRaisesRegex(CatalogueError, "intake_year: 2570 looks like a Thai Buddhist-era year.*2027"):
+            validate_document(document(record(intake_year=2570)))
+        # A last_checked in a Thai year is already in the future; keep it refused.
+        with self.assertRaisesRegex(CatalogueError, "last_checked"):
+            validate_document(document(record(last_checked="2569-07-07")))
+
+    def test_years_outside_1900_to_2200_are_refused_everywhere(self):
+        for changes in (dict(application_opens="1899-12-31"), dict(application_deadline="2201-01-01"),
+                        dict(application_deadline="9999-12-31"), dict(intake_year=1899), dict(intake_year=2201)):
+            with self.subTest(changes=changes), self.assertRaisesRegex(CatalogueError, "between 1900 and 2200"):
+                validate_document(document(record(**changes)))
+        cleaned = validate_document(document(record(
+            application_opens="1900-01-01", application_deadline="2200-12-31", intake_year=2200)))[0]
+        self.assertEqual((cleaned["application_opens"].year, cleaned["application_deadline"].year,
+                          cleaned["intake_year"]), (1900, 2200, 2200))
+
     def test_valid_applicant_fields(self):
         for value in (True, False, None):
             with self.subTest(open_to_thai=value):

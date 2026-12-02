@@ -524,3 +524,14 @@ Corrections to the brief, found while building: the spot check has 12 answered v
 Verified: 37 importer, 69 pipeline, 63 extraction, 10 calendar, 29 deploy and 13 evaluation tests, the PostgreSQL integration test on a temporary database, frontend lint and build.
 
 Next, only if the owner wants it, as a separate small step after this report's PR: propose a v3 date check that accepts forms such as "November 16th. 2026" and Thai Buddhist-era years (B.E. 2570 = 2027; owner decision), and still refuses ambiguous ones such as 12.01.2027. Freeze it with tests **before data batch 2**, add to `docs/EVALUATION.md` that v3 will be measured on batch 2's new pages as an unseen test, and **do not re-score the current 18 pages with v3**.
+
+## 2 December 2026 - Importer refuses Thai-era years
+
+Branch `fix/importer-buddhist-years`, from `main` after PR #17. Owner approved as a small separate fix.
+
+- `application_opens` and `application_deadline` now need a year from 1900 to 2200, as `intake_year` already did. Before this, `2569-07-07` was accepted.
+- For 2500 to 2699 the message says it looks like a Thai Buddhist-era year and gives the Gregorian year. `last_checked` was already refused as a future date.
+- Not changed: the private tracker's own date inputs.
+- The same validation runs inside extraction, so a model's unconverted Thai date is now refused as an invalid value. Merge before data batch 2 is extracted, with `feat/date-check-v3`.
+- Verified: 39 importer, 69 pipeline, 63 extraction, 10 calendar, 29 deploy and 13 evaluation tests, the PostgreSQL integration test on a temporary database, and all four data files preview as unchanged. No database write.
+

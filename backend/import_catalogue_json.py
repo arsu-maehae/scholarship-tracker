@@ -37,6 +37,8 @@ TEXT_LIMITS = {
     "deadline_note": 2000, "eligibility_note": 2000, "english_requirement": 500,
 }
 ARRAY_FIELDS = {"countries", "degree_levels", "fields_of_study"}
+YEARS = range(1900, 2201)  # accepted for intake_year and the application dates
+BUDDHIST_YEARS = range(2500, 2700)  # Thai Buddhist era = Gregorian year + 543
 # Past dates are valid here: a closed round keeps its recorded deadline.
 APPLICATION_DATE_FIELDS = ("application_opens", "application_deadline")
 ALLOWED = set(TEXT_LIMITS) | ARRAY_FIELDS | set(APPLICATION_DATE_FIELDS) | {
@@ -67,6 +69,13 @@ def parse_date(value):
 
 def opens_after_deadline(opens, deadline):
     return opens is not None and deadline is not None and opens > deadline
+
+
+def year_problem(year):
+    """Why a year outside YEARS is refused, in words that say what to write."""
+    if year in BUDDHIST_YEARS:
+        return f"{year} looks like a Thai Buddhist-era year; use the Gregorian year ({year - 543})"
+    return f"the year must be between {YEARS[0]} and {YEARS[-1]}"
 
 
 def no_duplicate_keys(pairs):
@@ -132,8 +141,10 @@ def validate_document(document, today=None):
             record[field] = sorted(values)
         if "intake_year" in record and record["intake_year"] is not None:
             year = record["intake_year"]
-            if type(year) is not int or not 1900 <= year <= 2200:
+            if type(year) is not int:
                 fail("intake_year must be an integer between 1900 and 2200, or null")
+            if year not in YEARS:
+                fail(f"intake_year: {year_problem(year)}")
         who = record.get("checked_by")
         if who is not None and (not isinstance(who, str) or who not in CHECKED_BY):
             fail(f"checked_by must be {' or '.join(sorted(CHECKED_BY))}, or null (the owner)")
@@ -170,6 +181,8 @@ def validate_document(document, today=None):
                     record[field] = parse_date(record[field])
                 except ValueError:
                     fail(f"{field} must be a real date as YYYY-MM-DD, or null")
+                if record[field].year not in YEARS:
+                    fail(f"{field}: {year_problem(record[field].year)}")
         if opens_after_deadline(record.get("application_opens"), record.get("application_deadline")):
             fail("application_opens must not be later than application_deadline")
         key = record["source_key"]
