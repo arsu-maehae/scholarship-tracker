@@ -192,7 +192,7 @@ class CheckTests(unittest.TestCase):
 
 
 class DateSupportTests(unittest.TestCase):
-    """v2-date-support: the quote must state the date or year proposed from it."""
+    """The quote must state the date or year proposed from it (since v2; v3 reads more forms)."""
 
     def date_result(self, quote, value="2030-03-03", page=None, field="application_deadline"):
         proposed, rejected = check({field: proposal(value, quote)}, page=quote if page is None else page)
@@ -710,7 +710,7 @@ class DatabaseTests(unittest.TestCase):
         totals = self.run_with(Fake(Reply(answer)))
         self.assertEqual((totals.ok, totals.reused, totals.proposed, totals.support_rejected,
                           totals.quotes_verified), (1, 0, 0, 1, 1))
-        self.assertEqual([row.prompt_version for row in self.runs()], ["v1-title-scheme", "v2-date-support"])
+        self.assertEqual([row.prompt_version for row in self.runs()], ["v1-title-scheme", PROMPT_VERSION])
         self.assertIn("not stated in quote: 1", "\n".join(self.output))
         lines = []
         review(self.engine, output=lines.append)

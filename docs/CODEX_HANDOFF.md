@@ -524,3 +524,15 @@ Corrections to the brief, found while building: the spot check has 12 answered v
 Verified: 37 importer, 69 pipeline, 63 extraction, 10 calendar, 29 deploy and 13 evaluation tests, the PostgreSQL integration test on a temporary database, frontend lint and build.
 
 Next, only if the owner wants it, as a separate small step after this report's PR: propose a v3 date check that accepts forms such as "November 16th. 2026" and Thai Buddhist-era years (B.E. 2570 = 2027; owner decision), and still refuses ambiguous ones such as 12.01.2027. Freeze it with tests **before data batch 2**, add to `docs/EVALUATION.md` that v3 will be measured on batch 2's new pages as an unseen test, and **do not re-score the current 18 pages with v3**.
+
+## 2 December 2026 - v3 date check, frozen
+
+Branch `feat/date-check-v3`, from `main` after PR #17. Owner approved the proposal, including Thai month names, abbreviations and digits. Details: `docs/EXTRACTION.md`.
+
+- Tests were written and committed first (`b5173be`), then the check (**freeze commit `4850403`**). Merge with a merge commit, not a squash, so these hashes stay.
+- New `extraction/support_v3.py` (in use), `PROMPT_VERSION` `v3-date-formats`. `extraction/support.py` is v2, unchanged. `extraction/compare.py` gives what v2 would have kept from a stored v3 run.
+- Prompt, input and pattern rules unchanged. No model call, no extraction run, no database write, no migration.
+- `docs/EVALUATION.md` gained a note (through `run_eval.py`); its numbers are unchanged. v3 was **not** run on the 18 scored pages and must not be.
+- No page of data batch 2 had been opened when it was frozen. **Do not change `support_v3.py` before batch 2 is measured.** For batch 2 run `extraction.run --source-id N` per new source.
+- Verified: 37 importer, 69 pipeline, 87 extraction, 10 calendar, 29 deploy and 13 evaluation tests, and the PostgreSQL integration test on a temporary database.
+
