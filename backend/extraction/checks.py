@@ -12,11 +12,12 @@ and the intake year. Neither shows that the quote is about the right thing.
 import unicodedata
 
 from extraction import FIELDS
-from extraction.support import states_date, states_year
+from extraction.support_v3 import states_date, states_year
 from import_catalogue_json import CatalogueError, opens_after_deadline, parse_date, validate_document
 
 DATE_FIELDS = ("application_opens", "application_deadline")
 IDENTITY = ("source_key", "scheme_slug", "title", "cycle")
+WRONG_ORDER = "application_opens is later than application_deadline"
 MIN_QUOTE = 3
 MAX_KEPT_CHARS = 2000  # how much of a rejected value or quote is stored
 MAX_UNKNOWN_FIELDS = 20
@@ -126,8 +127,7 @@ def check_proposals(answer, snapshot_text, identity):
     if all(dates) and opens_after_deadline(*(parse_date(item["value"]) for item in dates)):
         for name in DATE_FIELDS:
             item = proposed.pop(name)
-            reject(name, item["value"], item["quote"], "value",
-                   "application_opens is later than application_deadline")
+            reject(name, item["value"], item["quote"], "value", WRONG_ORDER)
 
     # The accepted values together must also be a record the importer would take.
     validated(identity, {name: item["value"] for name, item in proposed.items()})
