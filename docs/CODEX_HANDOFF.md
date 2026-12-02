@@ -492,3 +492,25 @@ HKPFS re-check (read-only so far):
 
 - `apply.html`, `index.html` and `news.html` on cerg1.ugc.edu.hk were fetched with the pipeline's fetcher on 2 December at 14:16-14:17 Hong Kong time and read in full. They still give 1 December 2026 for both steps (noon, then 11:59pm Hong Kong time) and show no extension. No page says in words that the call is closed. The application system, the guidance PDF, the institutions page and the universities' own pages were not read.
 - Proposed, **waiting for the owner's approval and not applied**: `call_status` `closed`, `last_checked` 2026-12-02, and a sentence in `deadline_note` that both dates have passed.
+
+## 2 December 2026 - M5 evaluation
+
+Branch `feat/evaluation`, from `main`. Brief: `docs/briefs/M5_EVALUATION.md`. Report: `docs/EVALUATION.md`, approved by the owner on 2 December. No migration, no model call, no catalogue change.
+
+Owner decisions on the plan:
+
+- Reference values and the labeller's quotes are frozen from commit `0f6fb17` (30 November) in `backend/evaluation/reference.json`.
+- Lists must match exactly, as sets.
+- v1 on the 11 later pages is rebuilt from what the v2 date check refused; checked against the stored v1 runs on the first 7 pages (identical in 14 of 14).
+- An extra coverage figure counts only values whose quote was in the extractor's input.
+- The report says that one assistant wrote the labels, the date check and the evaluation.
+
+Built: `backend/evaluation/` (`freeze_reference`, `run_eval`), 13 offline tests with a CI step, charts drawn as SVG without a plotting library. `run_eval` reads the database in a read-only transaction and ignores runs started from 1 December on, so new runs do not move this report. Its catalogue section follows the records on the day it is run.
+
+Headline (16 assistant-labelled records, 84 recorded values): Gemma matched 54, the pattern rules 19; precision 54/79 and 19/23. On the 11 later pages the date check removed 4 Gemma values, 3 of which matched. These are agreement with an AI reference, not accuracy.
+
+Corrections to the brief, found while building: the spot check has 12 answered values with 1 wrong (not 15), and only one owner-checked record (Global Korea) has a saved page.
+
+Verified: 37 importer, 69 pipeline, 63 extraction, 10 calendar, 29 deploy and 13 evaluation tests, the PostgreSQL integration test on a temporary database, frontend lint and build.
+
+Next, only if the owner wants it, as a separate small step after this report's PR: propose a v3 date check that accepts forms such as "November 16th. 2026" and still refuses ambiguous ones such as 12.01.2027. Freeze it with tests **before data batch 2**, add to `docs/EVALUATION.md` that v3 will be measured on batch 2's new pages as an unseen test, and **do not re-score the current 18 pages with v3**.
