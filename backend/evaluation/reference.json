@@ -1,0 +1,760 @@
+{
+ "commit": "0f6fb17",
+ "as_of": "2026-11-30",
+ "spot_check": {
+  "records": 4,
+  "values": 15,
+  "answered": 12,
+  "wrong": 1,
+  "scored_answered": 8,
+  "scored_wrong": 0
+ },
+ "records": {
+  "australian-rtp:research-degrees:overview": {
+   "checked_by": "owner",
+   "last_checked": "2026-11-18",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "unknown",
+    "degree_levels": [
+     "master",
+     "phd"
+    ],
+    "countries": [
+     "AU"
+    ],
+    "intake_year": null,
+    "call_status": "unknown"
+   },
+   "quotes": {}
+  },
+  "chevening:thailand:2027-2028": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "full",
+    "degree_levels": [
+     "master"
+    ],
+    "countries": [
+     "GB"
+    ],
+    "intake_year": 2027,
+    "call_status": "closed"
+   },
+   "quotes": {
+    "countries": [
+     "Learn in the UK, lead at home, shape the world."
+    ],
+    "degree_levels": [
+     "Look for eligible one-year taught master's courses in the UK."
+    ],
+    "funding_category": [
+     "Payment of tuition fees",
+     "A monthly personal living allowance (stipend) to cover accommodation and living expenses."
+    ],
+    "intake_year": [
+     "2027-28 Chevening scholars commence their studies in the UK"
+    ],
+    "call_status": [
+     "Applications for 2027-2028 Chevening Scholarships are now closed."
+    ]
+   }
+  },
+  "clarendon:full-time-graduate:overview": {
+   "checked_by": "owner",
+   "last_checked": "2026-11-18",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "full",
+    "degree_levels": [
+     "master",
+     "phd"
+    ],
+    "countries": [
+     "GB"
+    ],
+    "intake_year": null,
+    "call_status": "unknown"
+   },
+   "quotes": {}
+  },
+  "daad:stem-masters:2027-2028": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "partial",
+    "degree_levels": [
+     "master"
+    ],
+    "countries": [
+     "DE"
+    ],
+    "intake_year": 2027,
+    "call_status": "closed"
+   },
+   "quotes": {
+    "countries": [
+     "with a Master’s degree in mathematics, computer science, natural sciences and engineering.",
+     "career in innovation-driving STEM fields in Germany"
+    ],
+    "degree_levels": [
+     "Funding is available for a complete Master's degree (full-time, on-campus)"
+    ],
+    "funding_category": [
+     "monthly scholarship payments of 992 euros",
+     "the DAAD does not cover tuition fees"
+    ],
+    "intake_year": [
+     "Funding must begin in 2027."
+    ],
+    "call_status": [
+     "Currently you cannot apply for this programme."
+    ]
+   }
+  },
+  "erasmus-mundus:cybersure:2027": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": "2026-11-16",
+    "application_deadline": "2027-01-04",
+    "funding_category": "full",
+    "degree_levels": [
+     "master"
+    ],
+    "countries": [
+     "AT",
+     "DK",
+     "EE",
+     "FI",
+     "FR",
+     "NO",
+     "SE"
+    ],
+    "intake_year": 2027,
+    "call_status": "open"
+   },
+   "quotes": {
+    "countries": [
+     "consortium universities across Norway, Finland, Sweden, Denmark, Estonia, France, and Austria."
+    ],
+    "degree_levels": [
+     "Master's Programme in Cybersecurity and Assurance"
+    ],
+    "funding_category": [
+     "Erasmus Mundus scholarships cover tuition fees, travel costs, and provide a monthly allowance for living expenses."
+    ],
+    "intake_year": [
+     "Application is open for intake 2027"
+    ],
+    "application_opens": [
+     "Applications open November 16th. 2026 from 09:00 AM (GMT +1)"
+    ],
+    "application_deadline": [
+     "will be closed by January 4th. 2027 23:59 PM (GMT +1)."
+    ],
+    "call_status": [
+     "Application is open for intake 2027"
+    ]
+   }
+  },
+  "erasmus-mundus:cyberus:2027": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": "2026-12-01",
+    "application_deadline": "2027-03-31",
+    "funding_category": "tuition_only",
+    "degree_levels": [
+     "master"
+    ],
+    "countries": [
+     "BE",
+     "EE",
+     "FR",
+     "LU"
+    ],
+    "intake_year": 2027,
+    "call_status": "upcoming"
+   },
+   "quotes": {
+    "countries": [
+     "You will study in France, Estonia, and Luxembourg or Belgium."
+    ],
+    "degree_levels": [
+     "Erasmus mundus joint master in cybersecurity."
+    ],
+    "funding_category": [
+     "you may be offered a scholarship equivalent to a fee waiver."
+    ],
+    "intake_year": [
+     "The 2027 call for applications is open until Wednesday 31 March 2027, 23:59 CET."
+    ],
+    "application_deadline": [
+     "open until Wednesday 31 March 2027, 23:59 CET.",
+     "Applications are invited until 31 March 2027."
+    ],
+    "application_opens": [
+     "1 December 2026 Start of campaign"
+    ],
+    "call_status": [
+     "1 December 2026 Start of campaign"
+    ]
+   }
+  },
+  "erasmus-mundus:ediss:2027-2029": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": "2026-11-16",
+    "application_deadline": "2027-01-12",
+    "funding_category": "full",
+    "degree_levels": [
+     "master"
+    ],
+    "countries": [
+     "FI",
+     "SE",
+     "IT",
+     "ES"
+    ],
+    "intake_year": 2027,
+    "call_status": "open"
+   },
+   "quotes": {
+    "countries": [
+     "Mälardalen University (Sweden), University of L'Aquila (Italy) or University of the Balearic Islands (Spain)",
+     "Åbo Akademi University (Finland)"
+    ],
+    "degree_levels": [
+     "Erasmus Mundus Joint Master Degree Programme on the Engineering of Data-intensive Intelligent Software Systems"
+    ],
+    "funding_category": [
+     "The EMJM scholarship includes a waiver of the participation costs, a monthly contribution to subsistence costs"
+    ],
+    "intake_year": [
+     "studies starting in August 2027"
+    ],
+    "application_opens": [
+     "Opening on 16.11.2026 at 8:00 am Helsinki time and closing on 12.01.2027 at 3:00 pm Helsinki time."
+    ],
+    "application_deadline": [
+     "closing on 12.01.2027 at 3:00 pm Helsinki time."
+    ],
+    "call_status": [
+     "Opening on 16.11.2026 at 8:00 am Helsinki time and closing on 12.01.2027"
+    ]
+   }
+  },
+  "erasmus-mundus:emai:funding-overview": {
+   "checked_by": "owner",
+   "last_checked": "2026-11-17",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "unknown",
+    "degree_levels": [
+     "master"
+    ],
+    "countries": [
+     "ES",
+     "IT",
+     "NL",
+     "SI"
+    ],
+    "intake_year": null,
+    "call_status": "unknown"
+   },
+   "quotes": {}
+  },
+  "erasmus-mundus:ifros:2027-2029": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": "2027-01-11",
+    "application_deadline": "2027-04-12",
+    "funding_category": null,
+    "degree_levels": [
+     "master"
+    ],
+    "countries": [
+     "ES",
+     "HR",
+     "HU"
+    ],
+    "intake_year": 2027,
+    "call_status": "upcoming"
+   },
+   "quotes": {
+    "countries": [
+     "coordinated by the Universitat de Girona (UdG, Spain) together with the University of Zagreb (UNIZG, Croatia) and the Eötvös Loránd University (ELTE, Hungary)"
+    ],
+    "degree_levels": [
+     "is a 2-year joint master degree with 120 ECTS"
+    ],
+    "intake_year": [
+     "Course Starting: September, 2027"
+    ],
+    "application_opens": [
+     "Applications open for Consortium Grants: 11th January, 2027"
+    ],
+    "application_deadline": [
+     "Application deadline for Consortium Grants: 12th April, 2027"
+    ],
+    "call_status": [
+     "Applications open for Consortium Grants: 11th January, 2027"
+    ]
+   }
+  },
+  "erasmus-mundus:ipcvai:2027-2029": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": "2026-11-01",
+    "application_deadline": "2027-02-02",
+    "funding_category": "full",
+    "degree_levels": [
+     "master"
+    ],
+    "countries": [
+     "ES",
+     "FR",
+     "HU"
+    ],
+    "intake_year": 2027,
+    "call_status": "open"
+   },
+   "quotes": {
+    "countries": [
+     "Pázmány Péter Catholic University, Budapest, Hungary (PPKE), Universidad Autónoma de Madrid, Spain (UAM) and Université de Bordeaux, France (UBx)."
+    ],
+    "degree_levels": [
+     "Erasmus Mundus Joint Master in IPCVAI"
+    ],
+    "funding_category": [
+     "The scholarships are full scholarships, providing €1,400 per month for the entire two-year duration of the programme.",
+     "the scholarship also covers the participation costs of the programme, meaning all tuition and administrative fees are fully paid"
+    ],
+    "intake_year": [
+     "NEW CALL FOR APPLICATIONS 2027 - 2029"
+    ],
+    "application_opens": [
+     "Dates: November 1, 2026 – February 2, 2027 (at noon – Paris time)"
+    ],
+    "application_deadline": [
+     "Dates: November 1, 2026 – February 2, 2027 (at noon – Paris time)"
+    ],
+    "call_status": [
+     "November 1, 2026 - February 2, 2027 Apply now"
+    ]
+   }
+  },
+  "erasmus-mundus:jemaro:2027": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": null,
+    "application_deadline": "2027-03-10",
+    "funding_category": "partial",
+    "degree_levels": [
+     "master"
+    ],
+    "countries": [
+     "FR",
+     "IT",
+     "JP",
+     "PL"
+    ],
+    "intake_year": 2027,
+    "call_status": "upcoming"
+   },
+   "quotes": {
+    "countries": [
+     "Centrale Nantes, France (coordinating institution) Keio University, Japan (coordinating institution) University of Genoa, Italy Warsaw University of Technology, Poland"
+    ],
+    "degree_levels": [
+     "Japan-Europe Master on Advanced Robotics - an Erasmus Mundus Joint Master Degree"
+    ],
+    "funding_category": [
+     "They act as partial tuition fee waiver"
+    ],
+    "intake_year": [
+     "Applications for the 2027 intake will open in the upcoming weeks"
+    ],
+    "application_deadline": [
+     "Deadline to apply: 10 March 2027 23:59 CET"
+    ],
+    "call_status": [
+     "Applications for the 2027 intake will open in the upcoming weeks"
+    ]
+   }
+  },
+  "fulbright:thai-graduate:overview": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "partial",
+    "degree_levels": [
+     "master",
+     "phd"
+    ],
+    "countries": [
+     "US"
+    ],
+    "intake_year": null,
+    "call_status": "unknown"
+   },
+   "quotes": {
+    "countries": [
+     "pursue graduate degrees in the United States"
+    ],
+    "degree_levels": [
+     "Master’s or doctoral study in the U.S."
+    ],
+    "funding_category": [
+     "In most cases, the TGS program provides partial financial support."
+    ]
+   }
+  },
+  "gates-cambridge:international:2027-2028": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": "2026-09-11",
+    "application_deadline": null,
+    "funding_category": "full",
+    "degree_levels": [
+     "master",
+     "phd"
+    ],
+    "countries": [
+     "GB"
+    ],
+    "intake_year": 2027,
+    "call_status": "open"
+   },
+   "quotes": {
+    "countries": [
+     "applicants from countries outside the UK to pursue a postgraduate degree in any subject available at the University of Cambridge."
+    ],
+    "degree_levels": [
+     "PhD (full-time or part-time*) MLitt (full-time) one-year postgraduate course (full-time), with some exceptions"
+    ],
+    "funding_category": [
+     "A Gates Cambridge Scholarship covers the full cost of studying at Cambridge.",
+     "a maintenance allowance for a single student (£23,152 for 12 months at the 2026-27 rate"
+    ],
+    "intake_year": [
+     "Applications for entry in the academic year 2027/8 are now open."
+    ],
+    "application_opens": [
+     "Applications open | 11th September 2026"
+    ],
+    "call_status": [
+     "Applications for entry in the academic year 2027/8 are now open."
+    ]
+   }
+  },
+  "global-korea:graduate:overview": {
+   "checked_by": "owner",
+   "last_checked": "2026-11-18",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "unknown",
+    "degree_levels": [
+     "master",
+     "phd"
+    ],
+    "countries": [
+     "KR"
+    ],
+    "intake_year": null,
+    "call_status": "unknown"
+   },
+   "quotes": {}
+  },
+  "hkpfs:phd:2027-2028": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": "2026-09-01",
+    "application_deadline": "2026-12-01",
+    "funding_category": null,
+    "degree_levels": [
+     "phd"
+    ],
+    "countries": [
+     "HK"
+    ],
+    "intake_year": 2027,
+    "call_status": "open"
+   },
+   "quotes": {
+    "countries": [
+     "attracting the best and brightest students in the world to pursue their PhD studies in Hong Kong's universities."
+    ],
+    "degree_levels": [
+     "to pursue their PhD studies in Hong Kong's universities."
+    ],
+    "intake_year": [
+     "400 PhD Fellowships will be awarded in the 2027/28 academic year",
+     "Universities in Hong Kong normally start their academic year in September."
+    ],
+    "application_opens": [
+     "Open for applications: 1 September 2026 at 12:00 noon Hong Kong Time"
+    ],
+    "application_deadline": [
+     "to obtain an HKPFS Reference Number by 1 December 2026 at Hong Kong Time 12:00:00 before submitting applications for PhD admission"
+    ],
+    "call_status": [
+     "Open for applications: 1 September 2026 at 12:00 noon Hong Kong Time"
+    ]
+   }
+  },
+  "kaust:graduate:fall-2027": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": "2026-09-28",
+    "application_deadline": "2027-01-03",
+    "funding_category": "full",
+    "degree_levels": [
+     "master",
+     "master_phd",
+     "phd"
+    ],
+    "countries": [
+     "SA"
+    ],
+    "intake_year": 2027,
+    "call_status": "open"
+   },
+   "quotes": {
+    "countries": [
+     "KAUST is located on the shores of the Red Sea, near Thuwal",
+     "The Kingdom of Saudi Arabia"
+    ],
+    "degree_levels": [
+     "Fall 2027 admission is open to MS, MS/PhD, and PhD applicants."
+    ],
+    "funding_category": [
+     "Full tuition and bench fee coverage",
+     "A monthly stipend"
+    ],
+    "intake_year": [
+     "Fall 2027 Admission"
+    ],
+    "application_opens": [
+     "Round 2 application open | 28 September 2026"
+    ],
+    "application_deadline": [
+     "Round 2 application deadline | 3 January 2027"
+    ],
+    "call_status": [
+     "Round 2 application open | 28 September 2026"
+    ]
+   }
+  },
+  "manaaki:tertiary:2027": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": "2027-03-01",
+    "application_deadline": "2027-03-31",
+    "funding_category": null,
+    "degree_levels": [
+     "master",
+     "phd"
+    ],
+    "countries": [
+     "NZ"
+    ],
+    "intake_year": null,
+    "call_status": "upcoming"
+   },
+   "quotes": {
+    "countries": [
+     "Scholars can study abroad in New Zealand at one of eight universities or three institutes of technology."
+    ],
+    "degree_levels": [
+     "Master’s Degree (1-2 years) PhD (3.5 years)"
+    ],
+    "application_opens": [
+     "will open on 1 March 2027 and close on 31 March 2027."
+    ],
+    "application_deadline": [
+     "will open on 1 March 2027 and close on 31 March 2027."
+    ],
+    "call_status": [
+     "will open on 1 March 2027"
+    ]
+   }
+  },
+  "mext:research-students:overview": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "full",
+    "degree_levels": [
+     "master",
+     "phd"
+    ],
+    "countries": [
+     "JP"
+    ],
+    "intake_year": null,
+    "call_status": "unknown"
+   },
+   "quotes": {
+    "countries": [
+     "Planning to Study in Japan"
+    ],
+    "degree_levels": [
+     "eligible for admission to a master's program or a doctoral program"
+    ],
+    "funding_category": [
+     "¥143,000～145,000 per month",
+     "Tuition | Exempted"
+    ]
+   }
+  },
+  "nl-scholarship:bachelor-master:overview": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "partial",
+    "degree_levels": [
+     "bachelor",
+     "master"
+    ],
+    "countries": [
+     "NL"
+    ],
+    "intake_year": null,
+    "call_status": "unknown"
+   },
+   "quotes": {
+    "countries": [
+     "who want to do their bachelor’s or master’s in the Netherlands."
+    ],
+    "degree_levels": [
+     "full-time bachelor’s or master’s programme"
+    ],
+    "funding_category": [
+     "The scholarship amounts to € 5,000.",
+     "this is not a full-tuition scholarship."
+    ]
+   }
+  },
+  "nus-research:graduate:overview": {
+   "checked_by": "owner",
+   "last_checked": "2026-11-18",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "unknown",
+    "degree_levels": [
+     "master",
+     "phd"
+    ],
+    "countries": [
+     "SG"
+    ],
+    "intake_year": null,
+    "call_status": "unknown"
+   },
+   "quotes": {}
+  },
+  "thai-government:regional-pre-study:fy2570": {
+   "checked_by": "owner",
+   "last_checked": "2026-11-17",
+   "values": {
+    "application_opens": null,
+    "application_deadline": null,
+    "funding_category": "unknown",
+    "degree_levels": [
+     "master"
+    ],
+    "countries": null,
+    "intake_year": null,
+    "call_status": "open"
+   },
+   "quotes": {}
+  },
+  "thai-government:science-technology-general-degree:fy2570": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": null,
+    "application_deadline": "2026-12-29",
+    "funding_category": null,
+    "degree_levels": [
+     "master",
+     "master_phd",
+     "phd"
+    ],
+    "countries": null,
+    "intake_year": null,
+    "call_status": "open"
+   },
+   "quotes": {
+    "degree_levels": [
+     "เป็นทุนที่สอบแข่งขันบุคคลเพื่อไปศึกษาในระดับปริญญาโท ,ปริญญาโท-เอก และปริญญาเอก"
+    ],
+    "application_deadline": [
+     "เปิดรับสมัครแล้ววันนี้ ถึง 29 ธันวาคม 2569",
+     "ทุนบุคคลทั่วไประดับปริญญา ประจำปี 2570"
+    ],
+    "call_status": [
+     "เปิดรับสมัครแล้ววันนี้ ถึง 29 ธันวาคม 2569"
+    ]
+   }
+  },
+  "vistec:graduate:2027": {
+   "checked_by": "assistant",
+   "last_checked": "2026-11-29",
+   "values": {
+    "application_opens": "2026-10-01",
+    "application_deadline": "2027-02-15",
+    "funding_category": null,
+    "degree_levels": null,
+    "countries": [
+     "TH"
+    ],
+    "intake_year": 2027,
+    "call_status": "open"
+   },
+   "quotes": {
+    "countries": [
+     "is located in Wangchan Valley, Rayong, Thailand."
+    ],
+    "intake_year": [
+     "VISTEC Student Admission 2027 is Officially OPEN"
+    ],
+    "application_opens": [
+     "Applications Open:&nbsp;October 1, 2026 &ndash; February 15,2027"
+    ],
+    "application_deadline": [
+     "October 1, 2026 &ndash; February 15,2027"
+    ],
+    "call_status": [
+     "VISTEC Student Admission 2027 is Officially OPEN"
+    ]
+   }
+  }
+ }
+}
