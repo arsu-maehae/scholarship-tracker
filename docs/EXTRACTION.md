@@ -45,7 +45,7 @@ The pattern rules receive the header too but ignore it, so they cannot tell prog
 1. **Schema.** Gemini and Ollama are given a JSON schema, `{field: {value, quote}}`, at temperature 0. Any other key is recorded as ignored.
 2. **Quote check.** After whitespace normalisation, the quote must appear in the snapshot text, with the same letters and case. No quote, a quote under 3 characters or a quote that is not there rejects the value.
 3. **Validation.** Each value goes through the importer's `validate_document()` with the record's identity fields. If the opening date is after the deadline, both are rejected.
-4. **Dates must be stated** (since `v2-date-support`). `application_opens` or `application_deadline` is kept only if its quote contains that day, month and year; `intake_year` only if its quote contains that year. Otherwise it is rejected as "quote does not state this date" (or "year"). See below.
+4. **Dates must be stated** (since `v2-date-support`; `v3-date-formats` reads more written forms, see below). `application_opens` or `application_deadline` is kept only if its quote contains that day, month and year; `intake_year` only if its quote contains that year. Otherwise it is rejected as "quote does not state this date" (or "year"). See below.
 5. **Empty answers** (`unknown`, empty list, blank) are not proposals and not rejections.
 6. **Failures** (malformed output, timeout, HTTP 429 and other errors) are stored as failed runs. There are no retries. A 429 or a refused request stops the whole command and says how many sources were tried.
 
@@ -58,6 +58,27 @@ Rejected: day and month without a year, a month or month range ("February - Marc
 The rejected value and its quote are still stored and shown by `review`, so a person can read the page and decide. The check applies to every extractor. It shows that a date was not filled in, **not that it is the right date**: a quote about a study start or an old event passes if it states the date in full. `deadline_note` and the other fields are not checked this way.
 
 **This guardrail was added after seeing the first real run on the same 7 pages.** The `v2-date-support` results below are therefore not a test on unseen data, and M5 must not present them as one. Only pages that were not part of that run could test it.
+
+### v3: more written forms (2 December 2026)
+
+`v3-date-formats` asks the same question and reads more forms. **Frozen in commit `4850403`**, with its tests written first (`backend/tests/test_extraction_dates_v3.py`), before any page of data batch 2 was opened. Prompt, input and pattern rules are unchanged.
+
+Also accepted:
+
+- A full stop after an ordinal: `November 16th. 2026`, `16th. November 2026`. Only after st, nd, rd or th.
+- Thai Buddhist-era years (2500 to 2699, minus 543) in full dates: `07/07/2569` supports 7 July 2026.
+- Thai month names and abbreviations, with or without spaces, and Thai digits.
+- For `intake_year`, a Buddhist-era year only after `พ.ศ.`, `B.E.`, `พุทธศักราช` or `ปีการศึกษา` (academic year).
+
+Still refused:
+
+- A numeric date that reads two ways (`12.01.2027`, `12/01/2570`), two-digit years and dates without a year.
+- A Thai year left unconverted: `2569` never supports the year 2569. v2 kept such a date.
+- As an intake year, a budget year (`ปีงบประมาณ`, fiscal year) or a yearly round (`ประจำปี`), because neither says when study starts.
+
+Limit, as in v2: any year that counts can come from a date that means something else, such as the year of a deadline.
+
+**How v3 will be judged.** It was written after reading what v2 refused on the 18 pages of `docs/EVALUATION.md`, so those pages cannot test it and are not re-scored. It will be measured on the new pages of data batch 2, as an unseen test. `extraction/compare.py` gives what v2 would have kept from the same stored v3 runs, so no extra model calls are needed; `support.py` is v2, unchanged. For batch 2, run `python -m extraction.run --source-id N` for each new source only: without it, v3 would also run on the old pages.
 
 ### Prompt injection
 

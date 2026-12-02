@@ -525,6 +525,17 @@ Verified: 37 importer, 69 pipeline, 63 extraction, 10 calendar, 29 deploy and 13
 
 Next, only if the owner wants it, as a separate small step after this report's PR: propose a v3 date check that accepts forms such as "November 16th. 2026" and Thai Buddhist-era years (B.E. 2570 = 2027; owner decision), and still refuses ambiguous ones such as 12.01.2027. Freeze it with tests **before data batch 2**, add to `docs/EVALUATION.md` that v3 will be measured on batch 2's new pages as an unseen test, and **do not re-score the current 18 pages with v3**.
 
+## 2 December 2026 - v3 date check, frozen
+
+Branch `feat/date-check-v3`, from `main` after PR #17. Owner approved the proposal, including Thai month names, abbreviations and digits. Details: `docs/EXTRACTION.md`.
+
+- Tests were written and committed first (`b5173be`), then the check (**freeze commit `4850403`**). Merge with a merge commit, not a squash, so these hashes stay.
+- New `extraction/support_v3.py` (in use), `PROMPT_VERSION` `v3-date-formats`. `extraction/support.py` is v2, unchanged. `extraction/compare.py` gives what v2 would have kept from a stored v3 run.
+- Prompt, input and pattern rules unchanged. No model call, no extraction run, no database write, no migration.
+- `docs/EVALUATION.md` gained a note (through `run_eval.py`); its numbers are unchanged. v3 was **not** run on the 18 scored pages and must not be.
+- No page of data batch 2 had been opened when it was frozen. **Do not change `support_v3.py` before batch 2 is measured.** For batch 2 run `extraction.run --source-id N` per new source.
+- Verified: 37 importer, 69 pipeline, 87 extraction, 10 calendar, 29 deploy and 13 evaluation tests, and the PostgreSQL integration test on a temporary database.
+
 ## 2 December 2026 - Importer refuses Thai-era years
 
 Branch `fix/importer-buddhist-years`, from `main` after PR #17. Owner approved as a small separate fix.
@@ -532,6 +543,6 @@ Branch `fix/importer-buddhist-years`, from `main` after PR #17. Owner approved a
 - `application_opens` and `application_deadline` now need a year from 1900 to 2200, as `intake_year` already did. Before this, `2569-07-07` was accepted.
 - For 2500 to 2699 the message says it looks like a Thai Buddhist-era year and gives the Gregorian year. `last_checked` was already refused as a future date.
 - Not changed: the private tracker's own date inputs.
-- The same validation runs inside extraction, so a model's unconverted Thai date is now refused as an invalid value. Merge before data batch 2 is extracted, with `feat/date-check-v3`.
+- The same validation runs inside extraction, so a model's unconverted Thai date is now refused as an invalid value. v3 (PR #18) is merged; merge this before data batch 2 is extracted.
 - Verified: 39 importer, 69 pipeline, 63 extraction, 10 calendar, 29 deploy and 13 evaluation tests, the PostgreSQL integration test on a temporary database, and all four data files preview as unchanged. No database write.
-
+- After merging `main` with v3: 39 importer, 69 pipeline, 87 extraction, 10 calendar, 29 deploy and 13 evaluation tests and the integration test pass.

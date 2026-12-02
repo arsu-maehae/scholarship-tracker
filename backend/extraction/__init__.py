@@ -7,7 +7,10 @@
 #   v1-title-scheme   first real run, 29 November 2026
 #   v2-date-support   same prompt, input and rules; dates and intake_year must be
 #                     stated in their quote (added after seeing the v1 results)
-PROMPT_VERSION = "v2-date-support"
+#   v3-date-formats   same prompt, input and rules; the date check also reads
+#                     "16th.", Thai months and digits and Buddhist-era years
+#                     (written after the M5 report; see docs/EXTRACTION.md)
+PROMPT_VERSION = "v3-date-formats"
 PROMPT_FILE = "v1.txt"  # unchanged since v1
 
 EXTRACTORS = ("pattern", "gemini", "ollama")
