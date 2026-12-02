@@ -114,6 +114,10 @@ These two tables cover the assistant-labelled records. The owner-checked record,
 
 The check was left as it is. Changing it now would tune it on the very pages that test it.
 
+### Next: v3, to be tested on pages not yet seen
+
+A later check, `v3-date-formats`, reads "16th." forms and Thai dates and years. It was frozen in commit `4850403`, after this report's results and before any page of data batch 2 was opened ([EXTRACTION.md](EXTRACTION.md)). Because it was written from the failures above, **it is not scored on these 18 pages**. It will be measured on batch 2's new pages, as an unseen test, against v2 on the same answers.
+
 Everything each guardrail refused (all fields):
 
 | Pages | Extractor | Version | Runs | Quote not on page | Invalid value | Date or year not in quote | Unknown field |
@@ -253,7 +257,7 @@ The 23 published records as they stood on 2026-12-02. This section describes a s
 
 1. A human-verified answer key for 20 records, filled without seeing the assistant's values, so that accuracy can be reported for both the extractors and the assistant.
 2. Give the extractors the same set of pages the labeller read, to separate "could not read it" from "never saw it".
-3. Write a new version of the date check ("16th. 2026", Buddhist-era years) and test it only on pages nobody has looked at.
+3. Measure the v3 date check (described above) on data batch 2's pages.
 4. Run Gemini on the same inputs (it has never been called).
 
 ## Reproduce
