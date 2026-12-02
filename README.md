@@ -55,12 +55,15 @@ flowchart TD
 
     pages --> extract
     extract --> report
-    extract -. "drafts as hints" .-> review
+    extract -.->|drafts as hints| review
     pages --> review
-    review --> files --> importer --> db
+    review --> files
+    files --> importer
+    importer --> db
     pages --> job
-    job -- "snapshots and change flags" --> db
-    db --> api --> web
+    job -->|snapshots and change flags| db
+    db --> api
+    api --> web
 ```
 
 ## Tech stack
