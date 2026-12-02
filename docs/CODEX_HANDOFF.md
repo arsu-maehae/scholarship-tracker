@@ -475,3 +475,20 @@ Known limits:
 
 Open: the HKPFS re-check (owner: 2 December) and the first scheduled page check (M6).
 
+## 2 December 2026 - M6 done
+
+Branch `docs/m6-done`, from `main`. Docs only.
+
+- **M6 is done.** The first scheduled page check succeeded: run 46704314734, started 00:32 Bangkok on 2 December, about 16 hours after its 1 December time. 20 sources: 16 unchanged, 1 baseline, 1 changed, 2 failed, 1 record flagged. A scan of its log found no connection details. The run due at 08:23 on 2 December had not started by 13:16.
+- PR #14 (easy catalogue) is merged. The live site serves the new screens; the API answered `/health` and `/health/db` and returns 23 records.
+
+Open, from that run (nothing done about them yet):
+
+- **KAUST** (`kaust:graduate:fall-2027`): the official page changed. The online record shows "Official page changed". Re-check it as its own small task.
+- **DAAD**: `robots.txt` answered HTTP 403 to GitHub's runner, so the page was not requested. Do not read this site with any other tool. Owner to decide whether it joins `manual_only`; until then the daily run asks for `robots.txt` again.
+- **Australian RTP**: `robots.txt` timed out again (2 in a row online). At 3 the report calls it dead and the owner decides.
+
+HKPFS re-check (read-only so far):
+
+- `apply.html`, `index.html` and `news.html` on cerg1.ugc.edu.hk were fetched with the pipeline's fetcher on 2 December at 14:16-14:17 Hong Kong time and read in full. They still give 1 December 2026 for both steps (noon, then 11:59pm Hong Kong time) and show no extension. No page says in words that the call is closed. The application system, the guidance PDF, the institutions page and the universities' own pages were not read.
+- Proposed, **waiting for the owner's approval and not applied**: `call_status` `closed`, `last_checked` 2026-12-02, and a sentence in `deadline_note` that both dates have passed.
