@@ -32,6 +32,11 @@
       "source_key": "gist:international-graduate:fall-2027",
       "url": "https://www.gist.ac.kr/iadm/html/sub02/020101.html",
       "reason": "A robots.txt rule disallows this page (2026-11-29)."
+    },
+    {
+      "source_key": "daad:stem-masters:2027-2028",
+      "url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=57742130",
+      "reason": "robots.txt answered HTTP 403 to the scheduled page check on 2026-12-02."
     }
   ]
 }

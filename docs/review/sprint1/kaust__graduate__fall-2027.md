@@ -80,6 +80,8 @@ Filled by an AI assistant (Claude), not by the owner.
 - `eligibility_note`
   - "90% of admitted applicants have a GPA above 3.3, and 75% have a GPA above 3.5 on a 4-point scale (or equivalent). The minimum permitted GPA is 3.0." (https://admissions.kaust.edu.sa/info-and-contact/faqs, fetched for review 2026-11-29)
 
+**Re-checked on 2026-12-02** after the scheduled check reported a change on the timeline page. The four pages quoted above were read in full with the pipeline's fetcher; all 17 quotes are still on them and no value changed. `last_checked` 2026-12-02. What changed on the page is not known: the earlier copy is only in the online database. The entry requirements page was not read.
+
 ## How to write values
 
 - This is a new draft. A blank means unknown. For title and cycle, a blank keeps what is shown.

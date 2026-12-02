@@ -18,12 +18,12 @@
       "intake_year": 2027,
       "application_opens": "2026-09-01",
       "application_deadline": "2026-12-01",
-      "deadline_note": "Two steps. First, the Initial Application to the Research Grants Council by 1 December 2026 at 12:00 noon Hong Kong time. Then a full application to the chosen university; the page lists 1 December 2026, 11:59pm Hong Kong time, for the eight universities.",
-      "call_status": "open",
+      "deadline_note": "Two steps. First, the Initial Application to the Research Grants Council by 1 December 2026 at 12:00 noon Hong Kong time. Then a full application to the chosen university; the page lists 1 December 2026, 11:59pm Hong Kong time, for the eight universities. Both times have passed, and the pages read on 2 December 2026 show no extension.",
+      "call_status": "closed",
       "description": "Fellowship from Hong Kong's Research Grants Council for new full-time PhD students at eight Hong Kong universities. Each university sets its own admission requirements.",
       "open_to_thai": true,
       "eligibility_note": "New full-time PhD applicants to the eight participating universities, regardless of country of origin, work experience or ethnic background.",
-      "last_checked": "2026-11-29",
+      "last_checked": "2026-12-02",
       "checked_by": "assistant"
     },
     {
@@ -96,7 +96,7 @@
       "call_status": "open",
       "description": "Graduate admission at KAUST in Saudi Arabia. Admitted students normally receive the KAUST Fellowship.",
       "english_requirement": "An official English test score is required before enrolment, except for degrees from accredited institutions in the US, Canada, UK, Ireland, Australia or New Zealand, or from KAUST. Minimum scores not read.",
-      "last_checked": "2026-11-29",
+      "last_checked": "2026-12-02",
       "checked_by": "assistant",
       "eligibility_note": "Minimum permitted GPA: 3.0 on a 4-point scale or equivalent."
     },
